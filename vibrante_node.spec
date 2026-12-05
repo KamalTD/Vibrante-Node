@@ -31,8 +31,10 @@ datas = google_datas + grpc_datas + [
     # Node definitions
     ('nodes', 'nodes'),
     ('node_examples', 'node_examples'),
-    # P8: vendor plugin payload removed from distributed bundles.
-    # plugins/houdini/** remains in the source repository only (issue P8-19).
+    # Houdini plugin nodes and scripts (owner-authored; plugins/houdini/LICENSE)
+    ('plugins/houdini/v_nodes_houdini', 'plugins/houdini/v_nodes_houdini'),
+    ('plugins/houdini/v_scripts_houdini', 'plugins/houdini/v_scripts_houdini'),
+    ('plugins/houdini/LICENSE', 'plugins/houdini'),
     # Licence texts, policy documents and third-party notices
     ('LICENSES', 'LICENSES'),
     ('COMMERCIAL_LICENSE.md', '.'),

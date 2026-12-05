@@ -28,6 +28,7 @@ _DATA_DIRS = [
     'examples',
     'node_examples',
     'website_examples',
+    'plugins',
     'LICENSES',
 ]
 
@@ -40,6 +41,11 @@ _DATA_FILES = [
     'CLA.md',
     'packaging/THIRD_PARTY_NOTICES.txt',
 ]
+
+
+# Never ship bytecode or local credential overrides (vibrante_node.local.json
+# holds real tokens and is gitignored, but copytree reads the disk, not git).
+_IGNORE = shutil.ignore_patterns('__pycache__', '*.pyc', '*.pyo', '*.local.json')
 
 
 class build_py(_build_py):
@@ -71,7 +77,7 @@ class build_py(_build_py):
             if os.path.isdir(src):
                 if os.path.exists(dst):
                     shutil.rmtree(dst)
-                shutil.copytree(src, dst)
+                shutil.copytree(src, dst, ignore=_IGNORE)
                 print(f'vibrante-node build: bundled {dir_name}/ -> vibrante_node/{dir_name}/')
 
         for file_name in _DATA_FILES:

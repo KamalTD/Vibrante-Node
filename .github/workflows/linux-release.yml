@@ -1,14 +1,15 @@
 name: Linux Release Artifacts
 
+# Manual only.  The automatic `release: published` trigger was removed: the
+# AppImage and .deb embed or depend on PyQt5 (GPL-3.0) next to Commercial-
+# licensed node definitions, so they must not be attached to a release until
+# the GUI moves to PySide6 (LGPL).  See packaging/LICENSING_DECISIONS.md.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag to upload artifacts to (e.g. v2.4.0)"
+        description: "Release tag to upload artifacts to (e.g. v2.6.0)"
         required: true
-        default: "v2.4.0"
 
 permissions:
   contents: write

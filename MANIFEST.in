@@ -7,9 +7,11 @@ recursive-include src *.py
 # Node definitions (JSON)
 recursive-include nodes *.json
 
-# The Houdini integration plugin stays in the source repository only.  It is
-# deliberately NOT part of the sdist: its redistribution terms are Commercial
-# and its ownership evidence is unresolved (P8 issue P8-24).
+# Houdini integration plugin (owner-authored, Commercial terms; see
+# plugins/houdini/LICENSE and plugins/houdini/PROVENANCE.md)
+recursive-include plugins *.json *.py *.xml *.shelf *.pypanel *.png LICENSE *.md
+# Local credential overrides hold real tokens and must never ship.
+global-exclude *.local.json
 
 # Example workflows (all shipped in both wheel and sdist)
 recursive-include workflows *.json

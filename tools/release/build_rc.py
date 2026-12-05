@@ -52,11 +52,12 @@ DATA_DIRS = [
     "examples",
     "node_examples",
     "website_examples",
+    "plugins",
     "LICENSES",
 ]
-# NOTE: plugins/ is deliberately NOT a data directory.  plugins/houdini/** is
-# Commercial-licensed with unresolved ownership evidence (P8-19 / P8-24) and is
-# kept out of every published artifact; it stays in the source repository only.
+# plugins/houdini/** is owner-authored (see plugins/houdini/PROVENANCE.md) and
+# ships under plugins/houdini/LICENSE.  Local credential overrides
+# (*.local.json) hold real tokens and are excluded from every stage.
 
 # Individual files bundled into the GUI wheel under vibrante_node/.
 DATA_FILES = ["splash.png", "logo.png", "LICENSE"]
@@ -71,7 +72,8 @@ LICENCE_DIR = "LICENSES"
 RUNTIME_UTILS = ["__init__.py", "hou_bridge.py", "vibrante_config.py"]
 
 IGNORE = shutil.ignore_patterns(
-    "__pycache__", "*.pyc", "*.pyo", ".pytest_cache", ".mypy_cache", ".ruff_cache"
+    "__pycache__", "*.pyc", "*.pyo", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+    "*.local.json",
 )
 
 
@@ -341,9 +343,14 @@ def verify_artifacts(name: str, artifacts: list[Path], version: str) -> dict:
             "src/utils/hou_bridge.py",
             "src/utils/vibrante_config.py",
             "vibrante_mcp/",
-            "vibrante_node/plugins/",
         ):
             forbid(members, forbidden, label)
+        for required in (
+            "vibrante_node/plugins/houdini/LICENSE",
+            "vibrante_node/plugins/houdini/PROVENANCE.md",
+            "vibrante_node/plugins/houdini/v_nodes_houdini/",
+        ):
+            require(members, required, label)
         if not any(m.startswith("vibrante_node/examples/") and m.endswith(".md") for m in members):
             raise BuildError(f"{label}: examples/*.md not packaged")
         if f"vibrante-node-runtime=={version}" not in metadata:
@@ -375,9 +382,15 @@ def verify_artifacts(name: str, artifacts: list[Path], version: str) -> dict:
     for lic in ("LICENSE", "LICENSES/AGPL-3.0.txt", "COMMERCIAL_LICENSE.md", "CLA.md"):
         if not any(m.endswith(f".dist-info/licenses/{lic}") for m in members):
             raise BuildError(f"{label}: dist-info/licenses/{lic} missing")
-    leaked = [m for m in members if m.startswith("plugins/") or "/plugins/houdini/" in m]
-    if leaked:
-        raise BuildError(f"{label}: Commercial plugin files leaked into the wheel: {leaked[:5]}")
+    # The plugin belongs to the GUI distribution only, and no artifact may
+    # carry a local credential override.
+    if name != "gui":
+        leaked = [m for m in members if "plugins/houdini/" in m]
+        if leaked:
+            raise BuildError(f"{label}: plugin files belong to the GUI wheel only: {leaked[:5]}")
+    secrets = [m for m in members if m.endswith(".local.json")]
+    if secrets:
+        raise BuildError(f"{label}: local credential file in artifact: {secrets}")
 
     sdist_entries = sdist_members(sdist)
     if name == "runtime":
@@ -391,7 +404,10 @@ def verify_artifacts(name: str, artifacts: list[Path], version: str) -> dict:
         require(sdist_entries, "docs/validation.json", sdist.name)
         require(sdist_entries, "LICENSES/AGPL-3.0.txt", sdist.name)
         require(sdist_entries, "packaging/THIRD_PARTY_NOTICES.txt", sdist.name)
-        forbid(sdist_entries, "plugins/", sdist.name)
+        require(sdist_entries, "plugins/houdini/LICENSE", sdist.name)
+        require(sdist_entries, "plugins/houdini/PROVENANCE.md", sdist.name)
+    if any(e.endswith(".local.json") for e in sdist_entries):
+        raise BuildError(f"{sdist.name}: local credential file in sdist")
         forbid(sdist_entries, "src/runtime/", sdist.name)
     elif name == "mcp":
         require(sdist_entries, "vibrante_mcp/", sdist.name)

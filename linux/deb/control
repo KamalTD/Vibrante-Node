@@ -1,6 +1,6 @@
 Package: vibrante-node
 Version: __VERSION__
-Section: graphics
+Section: non-free/graphics
 Priority: optional
 Architecture: amd64
 Depends: python3 (>= 3.10), python3-pyqt5 (>= 5.15), python3-pydantic

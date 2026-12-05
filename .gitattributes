@@ -1,0 +1,7 @@
+# Shell scripts and Linux packaging files must keep LF endings: bash fails on
+# CRLF ("$'\r': command not found"), which broke the v2.5.1 linux-release run.
+*.sh                         text eol=lf
+linux/appimage/AppRun        text eol=lf
+linux/**/*.desktop           text eol=lf
+linux/deb/control            text eol=lf
+linux/deb/postinst           text eol=lf

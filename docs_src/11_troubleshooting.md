@@ -1,9 +1,5 @@
 ﻿# Troubleshooting Guide
 
-> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
-> wheels or source distributions. Install it from the source repository before
-> following this page.
-
 This guide covers the most common problems users and developers encounter with Vibrante-Node v2.5.0, organized by symptom. For each issue you will find: what causes it, how to diagnose it, and how to fix it.
 
 ---

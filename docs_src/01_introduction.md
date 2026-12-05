@@ -1,9 +1,5 @@
 ﻿# Vibrante-Node v2.5.0 — Introduction
 
-> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
-> wheels or source distributions. Install it from the source repository before
-> following this page.
-
 **Vibrante-Node** is a Python node-based visual framework for building modular systems through connected nodes and data flows. It provides an intuitive graph interface where complex logic can be constructed visually by linking nodes together.
 
 The platform focuses on flexibility, extensibility, and developer productivity — making it suitable for building visual pipelines, automation workflows, and data-processing graphs across any domain. Node-based systems allow complex operations to be organized as interconnected components rather than traditional linear code structures, improving clarity and scalability in large workflows.
