@@ -1,0 +1,160 @@
+# -*- coding: utf-8 -*-
+"""Generate packaging/THIRD_PARTY_NOTICES.txt from installed distribution metadata.
+
+The PyPI wheels declare their dependencies but bundle no third-party code, so
+notices are needed only for the standalone channels (Windows PyInstaller,
+AppImage, Debian) that embed third-party binaries.  This script copies each
+licence text verbatim from the installed distribution; it never writes
+attribution it cannot source.
+
+Run from the repository root:
+
+    python tools/gen_third_party_notices.py
+"""
+import importlib.metadata as imd
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT_PATH = os.path.join(ROOT, "packaging", "THIRD_PARTY_NOTICES.txt")
+
+# package -> channels in which the component is actually redistributed
+CHANNELS = {
+    "PyQt5": "Windows, AppImage",
+    "PyQt5-Qt5": "Windows, AppImage",
+    "PyQt5-sip": "Windows, AppImage",
+    "QScintilla": "Windows, AppImage",
+    "grpcio": "Windows",
+    "protobuf": "Windows",
+    "google-generativeai": "Windows (not installed - unverified)",
+    "pydantic": "not redistributed (dependency only)",
+    "pydantic-core": "not redistributed (dependency only)",
+    "annotated-types": "not redistributed (dependency only)",
+    "typing-extensions": "not redistributed (dependency only)",
+    "typing-inspection": "not redistributed (dependency only)",
+    "toposort": "not redistributed (dependency only)",
+    "networkx": "not redistributed (dependency only)",
+    "mcp": "not redistributed (dependency only)",
+    "pywin32": "not redistributed (dependency only)",
+}
+
+LICENCE_RE = re.compile(r"(licen[cs]e|copying|notice)", re.I)
+
+
+def licence_files(dist):
+    paths = []
+    for f in dist.files or []:
+        s = str(f)
+        if LICENCE_RE.search(s) and not s.endswith(".pyc"):
+            p = str(dist.locate_file(f))
+            if os.path.isfile(p):
+                paths.append((len(os.path.basename(s)), p))
+    paths.sort(reverse=True)
+    return [p for _n, p in paths]
+
+
+def main():
+    locked = []
+    lock_dir = os.path.join(ROOT, "packaging", "locks")
+    for f in sorted(os.listdir(lock_dir)):
+        if f.endswith(".lock"):
+            for line in open(os.path.join(lock_dir, f), encoding="utf-8"):
+                line = line.strip()
+                if "==" in line and not line.startswith("#"):
+                    locked.append(line.split("==")[0])
+    names = []
+    for n in list(CHANNELS) + sorted(set(locked)):
+        if n.lower() not in [x.lower() for x in names]:
+            names.append(n)
+
+    blocks = []
+    gaps = []
+    for name in names:
+        channels = CHANNELS.get(name, "not redistributed (dependency only)")
+        try:
+            dist = imd.distribution(name)
+        except Exception:
+            blocks.append(
+                "### %s - NOT INSTALLED\n"
+                "Channels: %s\n"
+                "Declared licence: UNVERIFIED\n"
+                "Licence text: NOT AVAILABLE - the distribution is not present in the\n"
+                "build environment, so neither its version nor its licence could be\n"
+                "checked.  This is a blocking gap for the channels above.\n"
+                % (name, channels)
+            )
+            gaps.append(name)
+            continue
+        meta = dist.metadata
+        declared = (meta.get("License-Expression") or meta.get("License") or "").strip()
+        declared = " ".join(declared.split())[:200] or "(not declared in metadata)"
+        cls = [c for c in (meta.get_all("Classifier") or [])
+               if c.startswith("License ::")]
+        files = licence_files(dist)
+        head = ["### %s %s" % (meta.get("Name") or name, dist.version),
+                "Channels: %s" % channels,
+                "Declared licence: %s" % declared]
+        if cls:
+            head.append("Classifiers: %s" % "; ".join(c.split("::")[-1].strip() for c in cls))
+        if not files:
+            head.append("Licence text: NO LICENCE TEXT - the upstream wheel ships none. "
+                        "Obtain the text from the upstream project before "
+                        "redistributing this component.")
+            gaps.append(name)
+            blocks.append("\n".join(head))
+            continue
+        head.append("Licence text source: %s" % os.path.basename(files[0]))
+        body = []
+        try:
+            with open(files[0], encoding="utf-8", errors="replace") as f:
+                text = f.read().strip()
+            body = ["", "----- BEGIN VERBATIM LICENCE TEXT -----", text,
+                    "----- END VERBATIM LICENCE TEXT -----"]
+        except Exception as exc:
+            head.append("Licence text: UNREADABLE (%s)" % exc)
+            gaps.append(name)
+        blocks.append("\n".join(head + body))
+
+    header = [
+        "THIRD-PARTY NOTICES",
+        "===================",
+        "Vibrante-Node 2.5.1",
+        "",
+        "Generated by tools/gen_third_party_notices.py from installed distribution",
+        "metadata.  Every licence text below is copied verbatim from the installed",
+        "distribution; nothing is paraphrased or invented.",
+        "",
+        "Scope",
+        "-----",
+        "The three PyPI distributions (vibrante-node, vibrante-node-runtime,",
+        "vibrante-mcp) declare dependencies but bundle no third-party code.  Notices",
+        "are therefore required only for the standalone channels that embed",
+        "third-party binaries: the Windows PyInstaller bundle and the Linux AppImage.",
+        "The Debian package uses --no-deps and relies on system packages, so it",
+        "redistributes no third-party code either.",
+        "",
+        "Status: INCOMPLETE for the standalone channels",
+        "----------------------------------------------",
+        "The following components have no verifiable licence text in this build",
+        "environment and MUST be resolved before a standalone channel is published:",
+        "",
+    ]
+    for g in sorted(set(gaps)):
+        header.append("  * %s" % g)
+    header += [
+        "",
+        "Consequently the Windows and AppImage channels are NO_GO for 2.5.1.",
+        "",
+        "-------------------------------------------------------------------------------",
+        "",
+    ]
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(header + blocks) + "\n")
+    print("wrote packaging/THIRD_PARTY_NOTICES.txt (%d components, %d gaps)"
+          % (len(blocks), len(set(gaps))))
+
+
+if __name__ == "__main__":
+    main()
