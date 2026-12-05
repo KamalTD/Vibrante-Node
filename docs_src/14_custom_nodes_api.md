@@ -1,9 +1,5 @@
 ﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.0
 
-> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
-> wheels or source distributions. Install it from the source repository before
-> following this page.
-
 This document is the authoritative reference for every class, method, attribute,
 and hook exposed to custom node authors. It covers the full lifecycle from
 `__init__` through execution, persistence, dynamic ports, and packaging.

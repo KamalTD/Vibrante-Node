@@ -51,8 +51,8 @@ workflow execution. Source checkouts continue to use them when present.
 `vfx_workflows/`, `website_examples/`, `examples/*.md`,
 `docs/validation.json`, `docs/portal/search.json`, `docs/LICENSE.txt`,
 `LICENSES/` and `COMMERCIAL_LICENSE.md` are all present in both artifacts.
-`plugins/houdini/**` is intentionally **absent** from both artifacts (see
-the licensing section). The docs portal
+`plugins/houdini/**` ships in both artifacts with its own `LICENSE` and
+`PROVENANCE.md`; local credential overrides (`*.local.json`) are excluded. The docs portal
 (including `search.json`) is regenerated into the build stage with
 `tools/build_docs_portal.py`; two independent runs produce byte-identical
 `search.json` and `index.html`.
@@ -77,9 +77,9 @@ do not by themselves discharge those obligations.
   Houdini logo. Five vendor-supplied images were replaced with neutral
   badges in 2.5.0; see `icons/README.md`.
 * The standalone channels (Windows PyInstaller, Linux AppImage, Debian) are
-  **not** released for 2.5.x. They bundle GPL-licensed PyQt5 binaries next to
-  Commercial-licensed node definitions, which requires an owner licensing
-  decision. See the P8 release decision.
+  **not** released for 2.5.x. The owner decision is recorded in
+  `packaging/LICENSING_DECISIONS.md`: move the GUI from PyQt5 (GPL) to
+  PySide6 (LGPL) before any of them ships.
 * No commit, tag, push, upload or publication is performed by the build or
   verification scripts. `dist/` is never read, written or deleted; its existing
   artifacts remain byte-identical.

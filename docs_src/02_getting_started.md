@@ -1,9 +1,5 @@
 ﻿# Vibrante-Node v2.5.0 — Getting Started
 
-> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
-> wheels or source distributions. Install it from the source repository before
-> following this page.
-
 This guide takes you from a fresh machine to running your first workflow. It covers installation, the project layout, a complete first-workflow tutorial, and a detailed explanation of what happens when you press F5.
 
 ---

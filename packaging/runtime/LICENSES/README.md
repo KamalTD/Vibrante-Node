@@ -43,9 +43,10 @@ distributions share one `LICENSE` because they are built from one repository,
 but each distribution's metadata asserts the `LicenseRef-Vibrante-Node-Hybrid`
 identifier, which points at that notice rather than at a single SPDX licence.
 
-`plugins/houdini/**` is **not** included in any published Python distribution.
-It remains in the source repository under the Commercial License because its
-redistribution rights inside a public package have not been established.
+`plugins/houdini/**` is owner-authored (chain of title in
+`plugins/houdini/PROVENANCE.md`) and ships with the GUI distribution under
+`plugins/houdini/LICENSE` and the Commercial License. It is not part of the
+runtime or MCP distributions.
 
 ## Why GPLv3 and LGPLv3 texts ship here
 

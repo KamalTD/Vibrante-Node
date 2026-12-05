@@ -111,16 +111,29 @@ def main():
         check(rel + " ships licence files",
               'license-files = ["LICENSE", "LICENSES/*"' in t)
 
-    # Commercial plugin payload must not be redistributed.
+    # Owner-authored Houdini plugin ships with its own notice and provenance
+    # record; local credential overrides never ship.
     setup_t = read("setup.py")
     data_dirs = re.search(r"_DATA_DIRS = \[(.*?)\]", setup_t, re.S).group(1)
-    check("setup.py does not bundle plugins/",
-          "'plugins'" not in data_dirs)
-    check("MANIFEST.in has no graft plugins",
-          "graft plugins" not in read("MANIFEST.in"))
+    manifest = read("MANIFEST.in")
     spec = read("vibrante_node.spec")
-    check("PyInstaller spec does not bundle plugins/",
-          "plugins/houdini/v_nodes_houdini" not in spec)
+    check("plugin provenance record present",
+          os.path.isfile(os.path.join(ROOT, "plugins", "houdini", "PROVENANCE.md"))
+          and os.path.isfile(os.path.join(ROOT, "plugins", "houdini", "LICENSE")))
+    check("setup.py bundles plugins/ without *.local.json",
+          "'plugins'" in data_dirs and "'*.local.json'" in setup_t)
+    check("MANIFEST.in ships plugins/ and excludes *.local.json",
+          "recursive-include plugins" in manifest
+          and "global-exclude *.local.json" in manifest)
+    check("PyInstaller spec bundles the plugin",
+          "plugins/houdini/v_nodes_houdini" in spec)
+    # LGPL (Qt / PySide6) requires the Qt libraries to stay replaceable, so the
+    # Windows bundle must remain a one-folder build (packaging/LICENSING_DECISIONS.md D-2).
+    check("PyInstaller spec is a one-folder build (Qt stays replaceable)",
+          "exclude_binaries=True" in spec and "COLLECT(" in spec)
+    _wf_head = read(".github/workflows/linux-release.yml").split("jobs:")[0]
+    check("Linux release workflow is manual-only",
+          not re.search(r"(?m)^\s*release:\s*$", _wf_head))
     check("PyInstaller spec bundles LICENSES/",
           "('LICENSES', 'LICENSES')" in spec)
 
