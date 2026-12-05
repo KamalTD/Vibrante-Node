@@ -200,7 +200,9 @@ class StudioKnowledgeDB:
                 and (environment is None or r.get("environment") == environment)
                 and (outcome is None or r.get("outcome") == outcome)
             ]
-            results.sort(key=lambda r: r.get("timestamp", 0), reverse=True)
+            # Iterate newest-insertion first so the stable sort keeps newest-first order
+            # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+            results = sorted(reversed(results), key=lambda r: r.get("timestamp", 0), reverse=True)
             return results[:limit]
 
     def get_studio_failures(
@@ -214,7 +216,9 @@ class StudioKnowledgeDB:
                 if r.get("record_type") == "failure"
                 and (environment is None or r.get("environment") == environment)
             ]
-            results.sort(key=lambda r: r.get("timestamp", 0), reverse=True)
+            # Iterate newest-insertion first so the stable sort keeps newest-first order
+            # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+            results = sorted(reversed(results), key=lambda r: r.get("timestamp", 0), reverse=True)
             return results[:limit]
 
     def get_studio_successes(

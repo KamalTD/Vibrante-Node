@@ -147,10 +147,11 @@ def test_validate_template_missing_required_field():
 def test_stats():
     pt = get_placement_templates()
     s = pt.stats()
-    assert s["builtin_count"] == 5
+    # The registry ships 12 built-in templates; the invariants below keep the
+    # counts internally consistent as templates are added.
+    assert s["builtin_count"] == len(s["template_names"]) == s["total"]
+    assert s["builtin_count"] >= 12
     assert s["custom_count"] == 0
-    assert s["total"] == 5
-    assert len(s["template_names"]) == 5
 
 
 # ---------------------------------------------------------------------------

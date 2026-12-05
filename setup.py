@@ -24,9 +24,11 @@ _DATA_DIRS = [
     'icons',
     'docs',
     'workflows',
+    'vfx_workflows',
     'examples',
     'node_examples',
-    'plugins',
+    'website_examples',
+    'LICENSES',
 ]
 
 # Individual files at the project root to bundle
@@ -34,11 +36,29 @@ _DATA_FILES = [
     'splash.png',
     'logo.png',
     'LICENSE',
+    'COMMERCIAL_LICENSE.md',
+    'CLA.md',
+    'packaging/THIRD_PARTY_NOTICES.txt',
 ]
 
 
 class build_py(_build_py):
     """Extended build_py that bundles runtime data into the wheel."""
+
+    # Package markers owned by the vibrante-node-runtime distribution.  The
+    # GUI wheel must not install them: both wheels share the same top-level
+    # ``src`` package directory, and duplicate ownership would let uninstalling
+    # one distribution delete files owned by the other.
+    _RUNTIME_OWNED = {
+        ('src', '__init__'),
+        ('src.utils', '__init__'),
+        ('src.utils', 'hou_bridge'),
+        ('src.utils', 'vibrante_config'),
+    }
+
+    def find_package_modules(self, package, package_dir):
+        modules = super().find_package_modules(package, package_dir)
+        return [m for m in modules if (m[0], m[1]) not in self._RUNTIME_OWNED]
 
     def run(self):
         super().run()

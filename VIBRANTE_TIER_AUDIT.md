@@ -77,7 +77,7 @@ ARGS: {}
 
 ## Phase 1 — Runtime Identity & Capability Surface
 
-> Verify version, capability count, and all 12 MCP tools are registered.
+> Verify version, capability count, and all 14 MCP tools are registered.
 
 ### 1.1 Capability Enumeration
 

@@ -1,0 +1,62 @@
+# Distribution: vibrante-node-runtime (Option C1 shared core)
+#
+# Owns the shared, Qt-free runtime modules:
+#   src/__init__.py
+#   src/runtime/**            (MCP server, tool registry, semantic runtime)
+#   src/utils/__init__.py
+#   src/utils/hou_bridge.py
+#   src/utils/vibrante_config.py
+#
+# It deliberately does NOT own any Qt-dependent module, the GUI package
+# (vibrante_node/), node definitions, plugins or documentation data.
+#
+# The distribution is an aggregate of AGPL-3.0-or-later runtime modules and
+# MIT-licensed src/utils/ modules, so a PEP 639 custom licence reference is
+# asserted instead of a single SPDX identifier.
+
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibrante-node-runtime"
+dynamic = ["version"]
+description = "Shared Qt-free runtime layer for Vibrante-Node (MCP server, semantic tools, DCC bridge)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "LicenseRef-Vibrante-Node-Hybrid"
+license-files = ["LICENSE", "LICENSES/*", "COMMERCIAL_LICENSE.md", "CLA.md"]
+authors = [
+    { name = "Mahmoud Kamal (KamalTD)", email = "m.kamalvfx@gmail.com" },
+]
+keywords = ["vfx", "pipeline", "mcp", "houdini", "automation"]
+
+# Hard runtime dependencies of the shared import closure:
+#   * networkx is imported at module level by src/runtime/asset_knowledge_graph.py
+# Optional heavy integrations are extras so a minimal MCP install stays small.
+dependencies = [
+    "networkx>=2.6",
+]
+
+[project.optional-dependencies]
+# Vector/semantic integrations (guarded imports in the runtime)
+vectors = [
+    "numpy>=1.24",
+    "faiss-cpu>=1.7",
+    "sentence-transformers>=2.2",
+]
+# LLM provider integrations (guarded imports in the runtime)
+llm = [
+    "anthropic>=0.25",
+]
+# MCP protocol dependency, for using the runtime without the vibrante-mcp dist
+mcp = [
+    "mcp>=2.0.0,<3",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "src.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.runtime*", "src.utils*"]

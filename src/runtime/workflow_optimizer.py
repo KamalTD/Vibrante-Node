@@ -359,7 +359,9 @@ class WorkflowOptimizer:
         """Return recent outcome records, newest first."""
         with self._lock:
             records = list(self._history)
-        records.sort(key=lambda r: r["timestamp"], reverse=True)
+        # Iterate newest-insertion first so the stable sort keeps newest-first order
+        # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+        records = sorted(reversed(records), key=lambda r: r["timestamp"], reverse=True)
         return records[:limit]
 
     # ------------------------------------------------------------------

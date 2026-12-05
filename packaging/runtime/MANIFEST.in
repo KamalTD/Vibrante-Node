@@ -1,0 +1,13 @@
+# sdist contents for vibrante-node-runtime.
+# The release staging step copies only runtime-owned source files here.
+recursive-include src *.py
+include LICENSE
+include LICENSES/*.txt
+include LICENSES/README.md
+include LICENSES/CC-BY-4.0-SCOPE.md
+include COMMERCIAL_LICENSE.md
+include CLA.md
+include pyproject.toml
+include setup.py
+include MANIFEST.in
+include README.md

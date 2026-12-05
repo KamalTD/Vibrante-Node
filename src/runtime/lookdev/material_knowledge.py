@@ -28,6 +28,16 @@ _MATERIAL_TYPE_KEYWORDS: Dict[str, List[str]] = {
     "industrial_metal":  ["metal", "steel", "iron", "machinery", "machine", "equipment", "gear", "tank", "frame", "strut", "beam", "industrial", "structure"],
 }
 
+# Evaluation order for infer_material_type: specific material types first, with
+# the generic "industrial_metal" checked last. Alphabetical order let a generic
+# keyword match (e.g. "industrial") tie-break ahead of a specific one (e.g.
+# "pipe"), so "industrial_pipe" inferred as industrial_metal instead of
+# oxidized_pipe. industrial_metal remains the fallback for unmatched input.
+_MATERIAL_TYPE_ORDER: List[str] = (
+    [k for k in sorted(_MATERIAL_TYPE_KEYWORDS) if k != "industrial_metal"]
+    + ["industrial_metal"]
+)
+
 _AGE_KEYWORDS: Dict[str, List[str]] = {
     "ancient": ["ancient", "ruin", "artifact", "archaic", "prehistoric", "historic"],
     "aged":    ["aged", "old", "worn", "weathered", "rusty", "corroded", "vintage", "antique", "decay", "decayed", "decrepit", "abandoned"],
@@ -114,8 +124,9 @@ class MaterialKnowledge:
             text = _extract_text(asset_dict)
             best_type = "industrial_metal"
             best_score = 0
-            # Iterate in a fixed order for determinism
-            for mat_type in sorted(_MATERIAL_TYPE_KEYWORDS.keys()):
+            # Iterate in a fixed order for determinism (specific types first;
+            # industrial_metal is the generic fallback and is evaluated last)
+            for mat_type in _MATERIAL_TYPE_ORDER:
                 score = _keyword_score(text, _MATERIAL_TYPE_KEYWORDS[mat_type])
                 if score > best_score:
                     best_score = score

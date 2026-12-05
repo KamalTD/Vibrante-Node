@@ -43,6 +43,13 @@ class _MockDownloadTransport:
 def reset_all(tmp_path, monkeypatch):
     monkeypatch.setenv("VIBRANTE_ASSET_CACHE", str(tmp_path))
     monkeypatch.setenv("VIBRANTE_MEGASCANS_TOKEN", "tok")
+    # T2.4: pin library roots to empty temp dirs so scanner fallbacks never
+    # enumerate real user libraries (deterministic + hermetic).
+    fab_dir, ms_dir = tmp_path / "fab_library", tmp_path / "megascans_library"
+    fab_dir.mkdir(exist_ok=True)
+    ms_dir.mkdir(exist_ok=True)
+    monkeypatch.setenv("VIBRANTE_FAB_LIBRARY", str(fab_dir))
+    monkeypatch.setenv("VIBRANTE_MEGASCANS_LIBRARY", str(ms_dir))
     reset_download_serializer_for_tests()
     reset_download_statistics_for_tests()
     reset_asset_provenance_tracker_for_tests()

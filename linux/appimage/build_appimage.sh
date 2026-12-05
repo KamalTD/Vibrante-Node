@@ -222,6 +222,21 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Licence payload
+# ---------------------------------------------------------------------------
+# The AppImage embeds PyQt5/Qt and QScintilla binaries, so the licence texts,
+# the hybrid notice, the commercial terms and the third-party notices must
+# travel inside the bundle.  (P8 remediation; the channel is still NO_GO until
+# the GPL/LGPL obligations tracked in the P8 issue register are discharged.)
+DOC_DIR="${APPDIR}/usr/share/doc/vibrante-node"
+mkdir -p "${DOC_DIR}"
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/COMMERCIAL_LICENSE.md" \
+   "${REPO_ROOT}/CLA.md" "${DOC_DIR}/"
+cp -r "${REPO_ROOT}/LICENSES" "${DOC_DIR}/LICENSES"
+cp "${REPO_ROOT}/packaging/THIRD_PARTY_NOTICES.txt" "${DOC_DIR}/"
+log "Licence payload: ${DOC_DIR}"
+
+# ---------------------------------------------------------------------------
 # Build the AppImage
 # ---------------------------------------------------------------------------
 

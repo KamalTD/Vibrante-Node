@@ -85,12 +85,22 @@ def test_transaction_ops_have_correct_format():
     for op in plan.transaction_ops:
         assert "op" in op, f"Op missing 'op' key: {op}"
         assert op["op"] in valid_ops, f"Unknown op type: {op['op']}"
-    # All set_parms ops must carry tx/ty/tz
     parm_ops = [op for op in plan.transaction_ops if op["op"] == "set_parms"]
     assert len(parm_ops) > 0
     for op in parm_ops:
         assert "parms" in op
+    # Object-level transform ops must carry tx/ty/tz (F-06: assertion scoped to
+    # transform ops; box-dimension ops legitimately use sizex/sizey/sizez only).
+    transform_ops = [op for op in parm_ops if "tx" in op["parms"]]
+    assert len(transform_ops) > 0
+    for op in transform_ops:
         for key in ("tx", "ty", "tz"):
+            assert key in op["parms"], f"Missing parm {key!r} in {op}"
+    # Box-dimension ops must carry sizex/sizey/sizez.
+    size_ops = [op for op in parm_ops if "sizex" in op["parms"]]
+    assert len(size_ops) > 0
+    for op in size_ops:
+        for key in ("sizex", "sizey", "sizez"):
             assert key in op["parms"], f"Missing parm {key!r} in {op}"
 
 

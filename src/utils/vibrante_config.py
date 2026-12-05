@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -198,9 +199,23 @@ def read_vibrante_config(path: Optional[Path] = None) -> Dict[str, str]:
         return {}
 
 
+# A template token such as "<VIBRANTE_ASSET_STORAGE>" or "<path to ...>".
+# Real filesystem paths never contain "<" or ">" (both are invalid in Windows
+# file names), so any value carrying such a token is unfilled template text.
+_TEMPLATE_TOKEN_RE = re.compile(r"<[^<>]*>")
+
+
 def _is_placeholder(value: str) -> bool:
+    """Return True when *value* is unfilled template text, not a real setting.
+
+    Covers empty values, whole-value tokens (``<PYTHON EXE PATH>``), embedded
+    tokens (``<VIBRANTE_ASSET_STORAGE>/production_memory.jsonl``) and
+    unexpanded ``$VAR`` references.  Embedded tokens must be rejected too:
+    otherwise the shipped template file would point the runtime databases at a
+    literal ``<VIBRANTE_ASSET_STORAGE>`` directory.
+    """
     v = value.strip()
-    return not v or (v.startswith("<") and v.endswith(">")) or v.startswith("$")
+    return not v or v.startswith("$") or bool(_TEMPLATE_TOKEN_RE.search(v))
 
 
 # ---------------------------------------------------------------------------

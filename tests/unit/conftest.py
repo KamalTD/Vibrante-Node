@@ -1,6 +1,77 @@
-"""Shared fixtures for tests/unit — §54 Reality Intelligence (Tier 15.0+)."""
+"""Shared fixtures for tests/unit — §54 Reality Intelligence (Tier 15.0+).
+
+Hermetic network guard (T2.4):
+  All unit tests run with live network I/O disabled at the transport boundary.
+  The online-acquisition modules are offline-safe by design (they return empty /
+  offline results when their HTTP / socket probes fail), so the guard turns the
+  multi-second blocking probes (Houdini bridge 18811, Quixel Bridge 28241,
+  fab.com search) into instant failures and makes test outcomes independent of
+  live services, credentials, and the local network. Response data is injected
+  through each module's existing `_transport` seam, which the guard does not
+  touch.
+
+  Seams (chosen so the asyncio ProactorEventLoop keeps working — do NOT patch
+  socket.socket.connect/connect_ex, CPython's socketpair() dispatches through
+  them and loop construction breaks on Windows):
+    * urllib.request — the HTTP transport for every online-acquisition module.
+    * socket.create_connection — raw TCP clients that bypass urllib.
+    * hou_bridge.get_bridge — the Houdini bridge transport probe performed
+      inside apply_vibrante_config(); get_bridge() is resolved lazily inside
+      read_from_houdini_session(), so one patch covers all callers.
+"""
+
+import socket
+import urllib.request
 
 import pytest
+
+from src.utils import hou_bridge
+
+
+class _NetworkDisabledError(RuntimeError):
+    """Raised when a unit test attempts live network I/O (T2.4 hermeticity)."""
+
+
+def _block_network(*args, **kwargs):  # noqa: ANN002, ANN003
+    raise _NetworkDisabledError(
+        "Live network I/O is disabled in unit tests (T2.4 hermetic guard). "
+        "Inject a mock at the transport boundary (e.g. `x._transport = Mock()`) "
+        "or add `@pytest.mark.allow_real_network` to opt out."
+    )
+
+
+class _FakeOfflineBridge:
+    """Stands in for a live Houdini session during unit tests (T2.4)."""
+
+    def run_code(self, code):  # noqa: ARG002
+        return {"result": {}}
+
+
+@pytest.fixture(autouse=True)
+def _hermetic_network_guard(monkeypatch, request):
+    """Block real network I/O at the urllib / TCP / Houdini-bridge boundary.
+
+    Opt out only when a test genuinely needs live networking:
+        @pytest.mark.allow_real_network
+    (No current unit test requires this.)
+    """
+    if request.node.get_closest_marker("allow_real_network"):
+        yield
+        return
+
+    # HTTP transport boundary — all online-acquisition modules go through urllib.
+    monkeypatch.setattr(urllib.request, "urlopen", _block_network)
+    monkeypatch.setattr(urllib.request, "urlretrieve", _block_network)
+
+    # Raw TCP clients that bypass urllib (second line of defense).
+    monkeypatch.setattr(socket, "create_connection", _block_network)
+
+    # Houdini bridge transport: read_from_houdini_session() resolves get_bridge()
+    # lazily, so patching hou_bridge.get_bridge covers every caller (megascans
+    # auth, fab/megascans scanners, MCP tools). Tests that deliberately exercise
+    # the bridge with their own fake override this in their fixtures.
+    monkeypatch.setattr(hou_bridge, "get_bridge", lambda: _FakeOfflineBridge())
+    yield
 
 
 def _asset(asset_id, name, tx, ty, tz, hx, hy, hz, ry=0.0, **extra):

@@ -55,6 +55,31 @@ def _isolate(monkeypatch, tmp_path):
     env_manager._initialized = original_init
 
 
+@pytest.fixture(autouse=True)
+def _isolate_autosave(monkeypatch, tmp_path):
+    """Keep MainWindow's crash-recovery autosave out of the real user home.
+
+    ``MainWindow.__init__`` resolves ``~/.vibrante_node_autosave.json``
+    (src/ui/window.py:133) and, when that file exists, opens a modal
+    ``QMessageBox.question`` during construction (window.py:1660) and can delete
+    the file (window.py:1648/1655 and closeEvent at 213). Neither behaviour may
+    depend on — or touch — the developer's real home file, and the modal dialog
+    crashes the interpreter offscreen on Windows (audit finding P6-01).
+
+    Redirect only that one path into this test's ``tmp_path`` so
+    ``_try_restore_autosave()`` finds no file and the normal "new workflow" path
+    runs. Every other ``expanduser`` call is passed through unchanged.
+    """
+    real_expanduser = os.path.expanduser
+
+    def _expanduser(path):
+        if str(path).endswith(".vibrante_node_autosave.json"):
+            return str(tmp_path / "vibrante_node_autosave.json")
+        return real_expanduser(path)
+
+    monkeypatch.setattr(os.path, "expanduser", _expanduser)
+
+
 # ===========================================================================
 # LEG 1 — SAVE  (config persistence)
 # ===========================================================================
@@ -113,10 +138,12 @@ def test_open_settings_refreshes_library_and_scripts_on_accept(qtbot):
 
         window._open_settings()
 
-        mock_lib.assert_called_once(), \
+        assert mock_lib.call_count == 1, (
             "library_panel.refresh() must be called after settings accepted"
-        mock_scripts.assert_called_once(), \
+        )
+        assert mock_scripts.call_count == 1, (
             "_populate_scripts_menu() must be called after settings accepted"
+        )
 
 
 def test_open_settings_no_refresh_on_cancel(qtbot):
@@ -140,6 +167,20 @@ def test_open_settings_no_refresh_on_cancel(qtbot):
 
         mock_lib.assert_not_called()
         mock_scripts.assert_not_called()
+
+
+def test_mainwindow_autosave_is_isolated_from_user_home(qtbot, tmp_path):
+    """MainWindow's autosave path must be redirected into this test's tmp_path
+    (never the real user home), so construction cannot read, delete, or offer to
+    restore the developer's autosave file (audit finding P6-01)."""
+    from src.ui.window import MainWindow
+
+    window = MainWindow()
+
+    assert window._autosave_path == str(tmp_path / "vibrante_node_autosave.json"), \
+        window._autosave_path
+    assert not os.path.exists(window._autosave_path), \
+        "autosave path must not pre-exist, or startup would offer recovery"
 
 
 def test_apply_loads_nodes_from_new_v_nodes_dir(tmp_path):

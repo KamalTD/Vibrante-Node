@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Release Notes v1.8.4 — Vibrante-Node v2.5.0</title>
+<title>Release Notes v1.8.4 — Vibrante-Node v2.5.1</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -184,6 +184,14 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <li><strong><code>for_loop</code> users</strong>: If your graph relied on <code>for_loop</code> firing <code>exec_out</code> per iteration, insert a <code>loop_body</code> node between <code>for_loop.exec_out</code> → <code>loop_body.exec_in</code> and connect <code>for_loop.indices</code> → <code>loop_body.items</code>. The <code>loop_body</code> fires <code>exec_out</code> once per item.</li>
 <li>The <code>docs/</code> folder is now required alongside the executable. It is included automatically in the PyInstaller build.</li>
 </ul>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

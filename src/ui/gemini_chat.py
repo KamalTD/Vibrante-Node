@@ -13,7 +13,6 @@ QHBoxLayout = QtWidgets.QHBoxLayout
 
 Qt = QtCore.Qt
 from src.utils.config_manager import config
-import google.generativeai as genai
 
 class GeminiChatWidget(QWidget):
     node_generated = Signal(dict) # Signal emitted when Gemini generates a node definition
@@ -21,6 +20,8 @@ class GeminiChatWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.get_context_callback = None # Callback to get current node definition
+        self.model = None
+        self.chat = None
         self._init_ui()
         self._setup_gemini()
 
@@ -46,6 +47,19 @@ class GeminiChatWidget(QWidget):
         layout.addLayout(input_layout)
 
     def _setup_gemini(self):
+        # Optional dependency: the base application installs without the
+        # `google-generativeai` extra. Import lazily so constructing the UI never
+        # fails when the AI feature is not installed (see audit F-09).
+        try:
+            import google.generativeai as genai
+        except ImportError:
+            self.chat_display.append(
+                "<font color='red'>Gemini support requires the optional "
+                "'google-generativeai' package. Install with: "
+                "pip install \"vibrante-node[ai]\"</font>"
+            )
+            return
+
         api_key = config.get_gemini_api_key()
         if api_key:
             genai.configure(api_key=api_key)

@@ -1,10 +1,19 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for Vibrante-Node v2.5.0 Windows 64-bit build
+# PyInstaller spec for Vibrante-Node v2.5.1 Windows 64-bit build
 # Run: pyinstaller vibrante_node.spec
 
+import importlib.util
 import os
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
+
+# P8: the AI extra is optional and its licence identity is unverified
+# (issue P8-09).  Fail loudly instead of silently building without it.
+if importlib.util.find_spec('google.generativeai') is None:
+    raise SystemExit(
+        'google-generativeai is not installed: install the "ai" extra '
+        'before building the Windows bundle'
+    )
 
 block_cipher = None
 
@@ -22,15 +31,20 @@ datas = google_datas + grpc_datas + [
     # Node definitions
     ('nodes', 'nodes'),
     ('node_examples', 'node_examples'),
-    # Houdini plugin nodes
-    ('plugins/houdini/v_nodes_houdini', 'plugins/houdini/v_nodes_houdini'),
-    ('plugins/houdini/v_scripts_houdini', 'plugins/houdini/v_scripts_houdini'),
+    # P8: vendor plugin payload removed from distributed bundles.
+    # plugins/houdini/** remains in the source repository only (issue P8-19).
+    # Licence texts, policy documents and third-party notices
+    ('LICENSES', 'LICENSES'),
+    ('COMMERCIAL_LICENSE.md', '.'),
+    ('CLA.md', '.'),
+    ('packaging/THIRD_PARTY_NOTICES.txt', '.'),
     # Example workflows
     ('workflows', 'workflows'),
     # Examples
     ('examples', 'examples'),
     # HTML documentation (Help menu) + full documentation portal
     ('docs', 'docs'),
+    ('docs/LICENSE.txt', 'docs'),
 ]
 
 a = Analysis(

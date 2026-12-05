@@ -24,7 +24,10 @@ class LookdevStatistics:
 
     def record_assignment(self, assignment_dict: Dict[str, Any]) -> None:
         try:
-            assignment_dict = assignment_dict if isinstance(assignment_dict, dict) else {}
+            # Ignore non-dict input (e.g. None) rather than recording a blank
+            # assignment, consistent with record_material_usage/record_pattern_usage.
+            if not isinstance(assignment_dict, dict):
+                return
             record = {
                 "asset_id":      str(assignment_dict.get("asset_id", "")),
                 "material_name": str(assignment_dict.get("material_name", "")),

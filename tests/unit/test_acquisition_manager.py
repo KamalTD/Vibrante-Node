@@ -19,10 +19,15 @@ from src.runtime.assets.acquisition import (
 
 
 @pytest.fixture(autouse=True)
-def reset_all(monkeypatch):
+def reset_all(tmp_path, monkeypatch):
     monkeypatch.delenv("VIBRANTE_ASSET_STORAGE", raising=False)
-    monkeypatch.delenv("VIBRANTE_FAB_LIBRARY", raising=False)
-    monkeypatch.delenv("VIBRANTE_MEGASCANS_LIBRARY", raising=False)
+    # T2.4: pin library roots to empty temp dirs so scanner fallbacks never
+    # enumerate real user libraries (deterministic + hermetic).
+    fab_dir, ms_dir = tmp_path / "fab_library", tmp_path / "megascans_library"
+    fab_dir.mkdir(exist_ok=True)
+    ms_dir.mkdir(exist_ok=True)
+    monkeypatch.setenv("VIBRANTE_FAB_LIBRARY", str(fab_dir))
+    monkeypatch.setenv("VIBRANTE_MEGASCANS_LIBRARY", str(ms_dir))
     reset_acquisition_manager_for_tests()
     reset_download_registry_for_tests()
     reset_library_index_for_tests()

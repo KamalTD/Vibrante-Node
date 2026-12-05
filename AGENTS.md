@@ -7,7 +7,7 @@ This file teaches Codex and Claude how to create nodes for this node-based visua
 The primary interface is the visual canvas — workflows are built by connecting nodes, executed via F5, and inspected through the log panel and live wire inspector. Advanced automation can also be done programmatically or via MCP:
 
 1. **Visual Workflow Orchestration** — build graphs on the canvas and run via F5.
-2. **Direct Runtime Orchestration** *(advanced)* — Claude, Codex, or Cursor connects to `scripts/run_vibrante_mcp.py` via MCP stdio and uses 12 semantic tools to inspect, plan, and execute Houdini scene operations.
+2. **Direct Runtime Orchestration** *(advanced)* — Claude, Codex, or Cursor connects to the MCP server (`vibrante-mcp` console entry point, or `scripts/run_vibrante_mcp.py` from a source checkout) via MCP stdio and uses 14 semantic tools to inspect, plan, and execute Houdini scene operations.
 
 ---
 
@@ -345,13 +345,15 @@ Vibrante-Node has a `src/runtime/` module that is the seam between nodes and DCC
 ### 6.1 Direct connection (Claude/Codex without canvas)
 
 ```bash
-# 1. Install dependencies
-pip install "mcp>=1.0.0" pydantic toposort
+# 1. Install the MCP extra (a base installation does not include it)
+pip install ".[mcp]"                  # or: pip install "vibrante-node[mcp]"
 
 # 2. Optional: start Houdini with the Vibrante plugin loaded and bridge running (port 18811)
 
-# 3. Start the MCP server
-python scripts/run_vibrante_mcp.py
+# 3. Start the MCP server (installed console entry point)
+vibrante-mcp
+# From a source checkout without installing:
+# python scripts/run_vibrante_mcp.py
 ```
 
 Configure Claude Desktop (`~/.claude/settings.json`):

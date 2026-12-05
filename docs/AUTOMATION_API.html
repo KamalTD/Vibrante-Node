@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Automation API — Vibrante-Node v2.5.0</title>
+<title>Automation API — Vibrante-Node v2.5.1</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -644,7 +644,7 @@ pip install &quot;mcp&gt;=1.0.0&quot; pydantic toposort
 
 python scripts/run_vibrante_mcp.py
 </code></pre>
-<p>The server starts on stdio and blocks until the client disconnects. All 12 semantic tools are immediately available. Houdini-dependent tools (<code>query_scene_context</code>, <code>execute_workflow_transaction</code>) connect to the live bridge automatically when a Houdini session is running.</p>
+<p>The server starts on stdio and blocks until the client disconnects. All 14 semantic tools are immediately available. Houdini-dependent tools (<code>query_scene_context</code>, <code>execute_workflow_transaction</code>) connect to the live bridge automatically when a Houdini session is running.</p>
 <h3 id="ai-client-configuration">AI Client Configuration</h3>
 <p><strong>Claude Desktop</strong> (<code>~/.claude/settings.json</code>):</p>
 <pre><code class="language-json">{
@@ -759,6 +759,14 @@ registry.register_tool(ToolDefinition(
 <li><code>examples/nodes/</code> — custom node Python source examples</li>
 <li><code>scripts/run_vibrante_mcp.py</code> — MCP server entry point</li>
 </ul>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

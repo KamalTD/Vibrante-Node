@@ -1,0 +1,35 @@
+Vibrante-Node documentation licence notice
+===========================================
+
+Copyright (C) 2024-2026 Mahmoud Kamal (KamalTD).
+
+The HTML files in this directory were generated from docs_src/ by
+tools/build_docs.py and tools/build_docs_portal.py. Together with docs_src/,
+examples/ and node_examples/, they are licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0).
+
+You may share and adapt this material for any purpose, including commercially,
+provided you give appropriate credit, link to the licence and indicate changes.
+
+Legal code:    LICENSES/CC-BY-4.0.txt (in the distribution root)
+Scope notice:  LICENSES/CC-BY-4.0-SCOPE.md
+Canonical:     https://creativecommons.org/licenses/by/4.0/legalcode.en
+
+Attribution string for reuse:
+  "Vibrante-Node documentation (c) 2024-2026 Mahmoud Kamal (KamalTD),
+   licensed under CC BY 4.0."
+
+Not covered by CC BY 4.0
+------------------------
+Source code, node definitions, plugins and icons are licensed under the terms
+in LICENSE. Third-party libraries keep their own licences.
+
+Third-party assets loaded at view time
+--------------------------------------
+The portal HTML references two scripts from the jsDelivr CDN:
+  * lunr.js 2.3.9            - MIT License
+  * highlight.js 11.9.0      - BSD 3-Clause License
+Neither library is redistributed with these files. The references are ordinary
+hyperlinks; no third-party source is copied into this distribution. Search and
+syntax highlighting require network access; without it the documentation
+remains fully readable.

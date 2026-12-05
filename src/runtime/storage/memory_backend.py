@@ -120,7 +120,9 @@ class InMemoryBackend(ProductionMemoryBackend):
                 and self._matches(r, filters or {})
             ]
         if order_desc:
-            results.sort(key=lambda r: r.get("timestamp", 0), reverse=True)
+            # Iterate newest-insertion first so the stable sort keeps newest-first order
+            # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+            results = sorted(reversed(results), key=lambda r: r.get("timestamp", 0), reverse=True)
         return results[:limit]
 
     def count(
@@ -212,7 +214,9 @@ class JSONLBackend(ProductionMemoryBackend):
                 and self._matches(r, filters or {})
             ]
         if order_desc:
-            results.sort(key=lambda r: r.get("timestamp", 0), reverse=True)
+            # Iterate newest-insertion first so the stable sort keeps newest-first order
+            # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+            results = sorted(reversed(results), key=lambda r: r.get("timestamp", 0), reverse=True)
         return results[:limit]
 
     def count(

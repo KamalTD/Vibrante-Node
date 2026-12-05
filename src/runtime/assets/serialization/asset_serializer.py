@@ -41,6 +41,17 @@ except ImportError:
             return {}
 
 
+def _validate_json(s: str) -> None:
+    """Raise ``json.JSONDecodeError`` for malformed input.
+
+    ``deserialize_record`` swallows parse errors and returns ``{}``, which would
+    make ``descriptor_from_json(..., lenient=True)`` fabricate a blank record
+    from corrupt input instead of honouring its ``None``-on-bad-input contract.
+    Validating narrows that gap without changing ``deserialize_record`` itself.
+    """
+    json.loads(s)
+
+
 class AssetSerializer:
     """Deterministic JSON serializer for Tier 8 models."""
 
@@ -57,6 +68,7 @@ class AssetSerializer:
 
     def descriptor_from_json(self, s: str, lenient: bool = False) -> Optional[AssetDescriptor]:
         try:
+            _validate_json(s)
             data = deserialize_record(s)
             data.pop("record_type", None)
             return AssetDescriptor.from_dict(data)
@@ -91,6 +103,7 @@ class AssetSerializer:
 
     def query_result_from_json(self, s: str, lenient: bool = False) -> Optional[AssetQueryResult]:
         try:
+            _validate_json(s)
             data = deserialize_record(s)
             data.pop("record_type", None)
             return AssetQueryResult.from_dict(data)
@@ -110,6 +123,7 @@ class AssetSerializer:
 
     def recommendation_from_json(self, s: str, lenient: bool = False) -> Optional[AssetRecommendation]:
         try:
+            _validate_json(s)
             data = deserialize_record(s)
             data.pop("record_type", None)
             return AssetRecommendation.from_dict(data)

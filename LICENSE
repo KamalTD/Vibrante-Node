@@ -4,6 +4,9 @@ Vibrante-Node — Hybrid License Notice
 Vibrante-Node uses an open-core licensing model. Different components of
 the project are licensed under different terms.
 
+Full licence texts and a per-path scope map are in LICENSES/ (see
+LICENSES/README.md).
+
 ────────────────────────────────────────────────────────────────────────
 
   COMPONENT                    LICENSE
@@ -32,7 +35,8 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU Affero General Public License for more details.
 
-The full text of the AGPLv3 is available at:
+The full text of the AGPLv3 is shipped with this distribution at
+LICENSES/AGPL-3.0.txt, and is also available at:
   https://www.gnu.org/licenses/agpl-3.0.en.html
 
 Network Use Clause (AGPLv3 §13)
@@ -41,6 +45,18 @@ If you run a modified version of Vibrante-Node's core runtime on a
 server and allow other users to interact with it over a network, you
 must make the complete source code of your modified version available to
 those users under the AGPLv3, at no charge.
+
+Scope of the Core Runtime
+-------------------------
+"Core Runtime" means every file in this repository except:
+
+  * src/utils/ and src/nodes/base.py, which are granted under the MIT
+    License in the "SDK / PUBLIC API" section below;
+  * the documentation and examples, which are licensed under CC BY 4.0;
+  * the official plugins, node definitions and enterprise integrations,
+    which are licensed under the Commercial License; and
+  * third-party components, which remain under their own licences (see
+    packaging/THIRD_PARTY_NOTICES.txt).
 
 ────────────────────────────────────────────────────────────────────────
 
@@ -70,6 +86,13 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Full MIT License text: https://opensource.org/licenses/MIT
 
+Scope of this grant
+-------------------
+For the avoidance of doubt, this MIT grant is the operative licence for
+every file under src/utils/ and for src/nodes/base.py, notwithstanding the
+AGPLv3 notice that applies to the rest of the Core Runtime. No other file
+is granted under the MIT License by this document.
+
 ────────────────────────────────────────────────────────────────────────
 
 DOCUMENTATION & EXAMPLES — CC BY 4.0
@@ -77,13 +100,17 @@ DOCUMENTATION & EXAMPLES — CC BY 4.0
 
 Copyright (C) 2024–2026 Mahmoud Kamal (KamalTD)
 
-The documentation (docs_src/, examples/, node_examples/) is licensed
-under the Creative Commons Attribution 4.0 International License.
+The documentation (docs_src/, the generated docs/ tree, examples/,
+node_examples/) is licensed under the Creative Commons Attribution 4.0
+International License.
 
 You are free to share, adapt, and build upon this material for any
 purpose, even commercially, provided you give appropriate credit.
 
-Full license text: https://creativecommons.org/licenses/by/4.0/
+The full legal code is shipped with this distribution at
+LICENSES/CC-BY-4.0.txt, together with the scope and attribution notice
+LICENSES/CC-BY-4.0-SCOPE.md. Canonical URL:
+  https://creativecommons.org/licenses/by/4.0/legalcode.en
 
 ────────────────────────────────────────────────────────────────────────
 
@@ -97,6 +124,13 @@ configurations — are available only under a commercial license.
 Free for:  individuals · students · open productions · research
 Paid for:  commercial studios · SaaS deployment · closed-source pipelines
 
+Bundled node definitions
+  nodes/*.json are "node libraries" within the meaning of the Commercial
+  License Agreement and are licensed under that agreement: free use for
+  individuals, students, open productions and research; a commercial
+  licence is required for commercial studio deployment. The agreement is
+  shipped with every distribution as COMMERCIAL_LICENSE.md.
+
 Houdini Integration Plugin (plugins/houdini/)
   The Houdini Integration Plugin bridges Vibrante-Node to a live SideFX
   Houdini session via a local JSON-RPC command server. It is an
@@ -106,16 +140,39 @@ Houdini Integration Plugin (plugins/houdini/)
   "Houdini" is a trademark of SideFX Software Inc. This integration is
   independent and is not endorsed by or affiliated with SideFX.
 
-See COMMERCIAL_LICENSE.md for full terms and pricing.
+See COMMERCIAL_LICENSE.md, shipped with this distribution, for full terms
+and pricing.
 Contact:   contact@vibrante-node.com
 
 ────────────────────────────────────────────────────────────────────────
 
-ADDITIONAL DOCUMENTS
-====================
+ADDITIONAL DOCUMENTS AND NOTICES
+================================
 
   COMMERCIAL_LICENSE.md   Commercial usage terms and restrictions
-  TRADEMARK_POLICY.md     Vibrante-Node branding and logo guidelines
+                          (shipped with every distribution)
   CLA.md                  Contributor License Agreement
+                          (shipped with every distribution)
+  THIRD_PARTY_NOTICES.txt Third-party dependency licences and attribution
+                          (shipped with every distribution)
+  LICENSES/               Verbatim licence texts:
+                            AGPL-3.0.txt   GNU AGPL v3 (Core Runtime)
+                            GPL-3.0.txt    GNU GPL v3
+                            LGPL-3.0.txt   GNU LGPL v3
+                            CC-BY-4.0.txt  CC BY 4.0 legal code
+                            CC-BY-4.0-SCOPE.md, README.md
 
-────────────────────────────────────────────────────────────────────────
+Trademarks
+----------
+No separate trademark policy document is currently published. The
+Vibrante-Node name and logo identify this project; nothing in this file grants
+any right to use them beyond factual, nominative reference (for example,
+stating that a work is derived from Vibrante-Node) or as required to
+redistribute an unmodified copy.
+
+Product names of third-party DCC applications (Houdini, Maya, Blender, Prism,
+Deadline and others) are trademarks of their respective owners.
+Vibrante-Node is independent and is not endorsed by or affiliated with those
+owners.
+
+================================================================================

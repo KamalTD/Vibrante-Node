@@ -153,28 +153,26 @@ def test_require_mcp_server_raises_when_unavailable():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.asyncio
-async def test_run_async_with_mocked_sdk():
-    """_run_async should call app.run with the streams from stdio_server."""
+async def test_run_async_registers_mcp2_handlers():
+    """_run_async must register the mcp 2.x request handlers and run stdio.
+
+    Guards audit finding F-01: the removed 1.x decorator API
+    (@app.list_tools / @app.call_tool) is replaced by
+    app.add_request_handler("tools/list"/"tools/call", ...).
+    """
+    import mcp.types as real_types
+
     transport = MCPTransport()
 
     # Register one tool so list_tools returns something
     transport.register_tool(ToolDefinition(
         name="ping", description="ping",
-        inputSchema={}, handler=_noop_handler,
+        inputSchema={"type": "object", "properties": {}}, handler=_noop_handler,
     ))
 
-    # Build mock types module
-    mock_types = MagicMock()
-    mock_types.Tool.side_effect = lambda **kw: kw
-    mock_types.TextContent.side_effect = lambda **kw: kw
-
-    # Build mock server
     mock_app = MagicMock()
     mock_app.create_initialization_options.return_value = {}
     mock_app.run = AsyncMock()
-    # list_tools / call_tool decorators return the fn unchanged
-    mock_app.list_tools.return_value  = lambda fn: fn
-    mock_app.call_tool.return_value   = lambda fn: fn
 
     # Fake stdio_server context manager returns (read, write)
     from contextlib import asynccontextmanager
@@ -190,7 +188,7 @@ async def test_run_async_with_mocked_sdk():
 
     mod._Server       = lambda name: mock_app
     mod._stdio_server = fake_stdio
-    mod._mcp_types    = mock_types
+    mod._mcp_types    = real_types
 
     try:
         await transport._run_async()
@@ -201,19 +199,33 @@ async def test_run_async_with_mocked_sdk():
 
     mock_app.run.assert_called_once()
 
+    # Both handlers registered via the mcp 2.x low-level API.
+    registered = {c.args[0]: c.args[2] for c in mock_app.add_request_handler.call_args_list}
+    assert "tools/list" in registered, "tools/list handler not registered"
+    assert "tools/call" in registered, "tools/call handler not registered"
+
+    # tools/list handler returns a real ListToolsResult carrying our tool.
+    list_result = await registered["tools/list"](None, None)
+    assert isinstance(list_result, real_types.ListToolsResult)
+    assert [t.name for t in list_result.tools] == ["ping"]
+
+    # tools/call handler dispatches to the registry and wraps the result.
+    call_result = await registered["tools/call"](
+        None, real_types.CallToolRequestParams(name="ping", arguments={})
+    )
+    assert isinstance(call_result, real_types.CallToolResult)
+    assert call_result.content and "ok" in call_result.content[0].text
+
 
 @pytest.mark.asyncio
 async def test_run_async_sets_and_clears_running_flag():
+    import mcp.types as real_types
+
     transport = MCPTransport()
 
-    mock_types = MagicMock()
-    mock_types.Tool.side_effect       = lambda **kw: kw
-    mock_types.TextContent.side_effect = lambda **kw: kw
     mock_app = MagicMock()
     mock_app.create_initialization_options.return_value = {}
     mock_app.run = AsyncMock()
-    mock_app.list_tools.return_value = lambda fn: fn
-    mock_app.call_tool.return_value  = lambda fn: fn
 
     from contextlib import asynccontextmanager
 
@@ -225,7 +237,7 @@ async def test_run_async_sets_and_clears_running_flag():
     orig_server, orig_stdio, orig_types = mod._Server, mod._stdio_server, mod._mcp_types
     mod._Server       = lambda name: mock_app
     mod._stdio_server = fake_stdio
-    mod._mcp_types    = mock_types
+    mod._mcp_types    = real_types
 
     try:
         await transport._run_async()
@@ -244,6 +256,7 @@ async def test_run_async_sets_and_clears_running_flag():
 def test_run_stdio_calls_asyncio_run():
     transport = MCPTransport()
     with patch("asyncio.run") as mock_run:
+        mock_run.side_effect = lambda coro: coro.close()  # avoid un-awaited coroutine
         transport.run_stdio()
         mock_run.assert_called_once()
 

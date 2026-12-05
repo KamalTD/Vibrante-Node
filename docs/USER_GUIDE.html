@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>User Guide — Vibrante-Node v2.5.0</title>
+<title>User Guide — Vibrante-Node v2.5.1</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -147,6 +147,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </nav>
 <main class="content">
 <h1 id="vibrante-node-user-guide">Vibrante-Node — User Guide</h1>
+<div style="border-left:4px solid #f9e2af;background:#2a2a1f;padding:10px 14px;margin:16px 0"><strong>Distribution note (2.5.0):</strong> <code>plugins/houdini/</code> is not shipped in the PyPI wheels or source distributions. Install it from the source repository before following this page.</div>
 <p><strong>Version:</strong> v2.5.0 | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DEVELOPER.md">Developer Guide</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
 <hr />
 <h2 id="contents">Contents</h2>
@@ -1028,7 +1029,7 @@ console_print           ── log outcome
 </code></pre>
 <p><strong>Step 3 — Configure your AI client.</strong> See <a href="README.md">README.md</a> for Claude Desktop, Codex CLI, and Cursor configuration.</p>
 <p><strong>Step 4 — In your AI client session:</strong></p>
-<p>Call <code>initialize_runtime_context</code> first, then use any of the 12 semantic tools:</p>
+<p>Call <code>initialize_runtime_context</code> first, then use any of the 14 semantic tools:</p>
 <table>
 <thead>
 <tr>
@@ -1039,7 +1040,7 @@ console_print           ── log outcome
 <tbody>
 <tr>
 <td>Runtime</td>
-<td><code>initialize_runtime_context</code>, <code>query_runtime_state</code>, <code>query_scene_context</code></td>
+<td><code>initialize_runtime_context</code>, <code>query_runtime_state</code>, <code>query_scene_context</code>, <code>check_vibrante_config</code></td>
 </tr>
 <tr>
 <td>Knowledge</td>
@@ -1051,7 +1052,7 @@ console_print           ── log outcome
 </tr>
 <tr>
 <td>Execution</td>
-<td><code>execute_workflow_transaction</code>, <code>review_execution</code></td>
+<td><code>execute_workflow_transaction</code>, <code>build_scene_from_assets</code>, <code>review_execution</code></td>
 </tr>
 <tr>
 <td>Node Info</td>
@@ -1380,6 +1381,14 @@ console_print           ── log outcome
 <li><a href="DEVELOPER.md">Developer Guide</a> — engine internals and architecture</li>
 <li><a href="DOCUMENTATION.md">Technical Reference</a> — complete API and schema reference</li>
 </ul>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

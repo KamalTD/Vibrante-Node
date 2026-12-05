@@ -51,7 +51,8 @@ def test_singleton():
 def test_builtin_packs_loaded():
     reg   = get_workflow_registry()
     stats = reg.get_statistics()
-    assert stats["builtin_pack_count"] == 5
+    # 5 original packs (§30) + 8 §39 packs.
+    assert stats["builtin_pack_count"] == 13
 
 
 def test_builtin_packs_retrievable():
@@ -134,7 +135,8 @@ def test_list_packs_builtin_only():
     reg   = get_workflow_registry()
     reg.register_pack(_custom_pack())
     packs = reg.list_packs(builtin_only=True)
-    assert len(packs) == 5
+    # 5 original packs (§30) + 8 §39 packs.
+    assert len(packs) == 13
     assert all(p.name != "my_custom_pack" for p in packs)
 
 

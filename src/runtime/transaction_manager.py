@@ -298,7 +298,9 @@ class TransactionManager:
             status = t.get("status", "pending")
             if status in counts:
                 counts[status] += 1
-        recent = [t["name"] for t in sorted(txns, key=lambda t: t["created_at"], reverse=True)[:5]]
+        # Iterate newest-insertion first so the stable sort keeps newest-first order
+        # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+        recent = [t["name"] for t in sorted(reversed(txns), key=lambda t: t["created_at"], reverse=True)[:5]]
         return {
             "pending_count": counts["pending"],
             "committed_count": counts["committed"],

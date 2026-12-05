@@ -1,0 +1,11 @@
+# sdist contents for vibrante-mcp.
+recursive-include vibrante_mcp *.py
+include LICENSE
+include LICENSES/*.txt
+include LICENSES/README.md
+include LICENSES/CC-BY-4.0-SCOPE.md
+include COMMERCIAL_LICENSE.md
+include CLA.md
+include pyproject.toml
+include MANIFEST.in
+include README.md

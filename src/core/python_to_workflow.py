@@ -10,7 +10,6 @@ import re
 import threading
 from src.utils.qt_compat import QtCore, Signal
 QObject = QtCore.QObject
-import google.generativeai as genai
 from src.utils.config_manager import config
 from src.core.models import WorkflowModel
 from src.core.registry import NodeRegistry
@@ -125,6 +124,18 @@ class PythonToWorkflowConverter(QObject):
 
     def _run_conversion(self, python_code: str):
         try:
+            # Optional dependency: import lazily so the module is importable
+            # without the `google-generativeai` extra (see audit F-09).
+            try:
+                import google.generativeai as genai
+            except ImportError:
+                self.conversion_finished.emit(
+                    None,
+                    "Gemini support requires the optional 'google-generativeai' "
+                    "package. Install with: pip install \"vibrante-node[ai]\"",
+                )
+                return
+
             api_key = config.get_gemini_api_key()
             if not api_key:
                 self.conversion_finished.emit(None, "Gemini API key not configured.\nGo to Help -> Link to Gemini.")

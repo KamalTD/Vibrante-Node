@@ -1,5 +1,9 @@
 ﻿# Vibrante-Node v2.5.0 — Getting Started
 
+> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
+> wheels or source distributions. Install it from the source repository before
+> following this page.
+
 This guide takes you from a fresh machine to running your first workflow. It covers installation, the project layout, a complete first-workflow tutorial, and a detailed explanation of what happens when you press F5.
 
 ---
@@ -42,7 +46,7 @@ This guide takes you from a fresh machine to running your first workflow. It cov
 | Prism Pipeline | Prism 2.x installed, `PrismCore` importable from Python |
 | Deadline | Thinkbox Deadline 10.x client installed |
 | Gemini AI | `google-generativeai` Python package, valid API key |
-| MCP Runtime (Claude/Codex/Cursor) | `mcp>=1.0.0` Python package (`pip install "mcp>=1.0.0"`) |
+| MCP Runtime (Claude/Codex/Cursor) | `mcp>=2.0.0,<3` Python package (`pip install "mcp>=2.0.0,<3"`) |
 
 ---
 
@@ -611,8 +615,15 @@ Vibrante-Node includes a headless MCP server that lets Claude Desktop, Codex CLI
 
 ### Prerequisites
 
+The MCP server is an **optional extra** — a base installation does not include it:
+
 ```bash
-pip install "mcp>=1.0.0" pydantic toposort
+# Installed distribution (adds mcp>=2.0.0,<3):
+pip install "vibrante-node[mcp]"
+
+# Source checkout (equivalent):
+pip install -r requirements.txt     # requirements.txt already includes mcp
+# or: pip install ".[mcp]"
 ```
 
 ### Optional: Start the Houdini bridge
@@ -624,11 +635,16 @@ pip install "mcp>=1.0.0" pydantic toposort
 ### Start the MCP server
 
 ```bash
-# From the repo root
+# Installed console entry point:
+vibrante-mcp
+
+# From a source checkout (no install required):
 python scripts/run_vibrante_mcp.py
 ```
 
 The server starts on stdio and stays running until the client disconnects.
+
+> If you installed the `mcp` extra, use the `vibrante-mcp` console script as your client's `command` (no `args`). The client configurations below use the source-checkout script.
 
 ### Configure your AI client
 

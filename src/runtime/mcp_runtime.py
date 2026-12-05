@@ -55,7 +55,7 @@ def _require_mcp() -> None:
     if _MCP_AVAILABLE is False:
         raise RuntimeError(
             "The 'mcp' Python package is not installed. "
-            "Run: pip install 'mcp>=1.0.0'. "
+            "Run: pip install 'mcp>=2.0.0,<3'. "
             f"Underlying import error: {_MCP_IMPORT_ERROR}"
         )
 
@@ -75,7 +75,7 @@ def _require_mcp() -> None:
         _MCP_IMPORT_ERROR = str(e)
         raise RuntimeError(
             "The 'mcp' Python package is not installed. "
-            "Run: pip install 'mcp>=1.0.0'. "
+            "Run: pip install 'mcp>=2.0.0,<3'. "
             f"Underlying import error: {_MCP_IMPORT_ERROR}"
         ) from e
 

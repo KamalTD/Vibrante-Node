@@ -780,7 +780,7 @@ result = await get_validation_engine().validate_operations(operations)
 
 ## 13. MCP Semantic Tools Reference
 
-The MCP server exposes 12 semantic tools via `scripts/run_vibrante_mcp.py`. All tools route through the validation and transaction system — raw Houdini API names are never exposed.
+The MCP server exposes 14 semantic tools via the `vibrante-mcp` console entry point (or `scripts/run_vibrante_mcp.py` from a source checkout). All tools route through the validation and transaction system — raw Houdini API names are never exposed.
 
 ### Runtime Tools
 
@@ -999,7 +999,7 @@ The following names are never registered as MCP tools and must not appear in the
 | `transaction_manager.py` | Transaction lifecycle + rollback dispatch (Tier 2) |
 | `semantic_execution.py` | Full semantic translation + execution pipeline (Tier 2.75) |
 | `ai_planner.py` | Plan generation from parsed intent + context (Tier 3) |
-| `mcp_tool_registry.py` | All 12 MCP semantic tool handlers (Tier 6) |
+| `mcp_tool_registry.py` | All 14 MCP semantic tool handlers (Tier 6) |
 | `mcp_transport.py` | MCP stdio server transport (Tier 6) |
 
-Entry point for external AI clients: `scripts/run_vibrante_mcp.py`
+Entry point for external AI clients: `vibrante-mcp` (or `scripts/run_vibrante_mcp.py` from a source checkout)

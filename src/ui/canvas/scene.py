@@ -500,13 +500,32 @@ class NodeScene(QGraphicsScene):
     @staticmethod
     def _serializable_params(params: dict) -> dict:
         import json
+        from pydantic import TypeAdapter
+        from typing import Any as _AnyType
+
+        # R10-1 (silent-loss fix): JSON-native values take the fast path unchanged.
+        # Any other value is converted via Pydantic JSON-mode serialization (same
+        # semantics as the subgraph-sync callback, window.py:1987) so supported
+        # values — e.g. UUID objects inside GroupNode.__workflow__ — are preserved
+        # instead of silently dropped from saved workflows.
+        # Values Pydantic also cannot render keep the pre-existing documented
+        # out-of-contract drop rather than failing the save (scene.py:501-508).
+        _any_adapter = TypeAdapter(_AnyType)
+
         result = {}
         for k, v in params.items():
             try:
                 json.dumps(v)
                 result[k] = v
-            except (TypeError, ValueError):
+                continue
+            except (TypeError, ValueError, RecursionError):
                 pass
+            try:
+                converted = _any_adapter.dump_python(v, mode="json")
+                json.dumps(converted)  # retain only genuinely JSON-safe output
+            except (TypeError, ValueError, RecursionError):
+                continue  # no JSON representation — preserved drop boundary
+            result[k] = converted
         return result
 
     def to_workflow_model(self) -> WorkflowModel:
@@ -983,9 +1002,6 @@ class NodeScene(QGraphicsScene):
     def add_node_by_name(self, node_id, pos):
         if isinstance(pos, tuple): pos = QPointF(pos[0], pos[1])
         node_class = NodeRegistry.get_class(node_id)
-        if not node_class:
-            from src.nodes.base import NodeRegistry as BaseRegistry
-            node_class = BaseRegistry.get_node_class(node_id)
         if node_class:
             try:
                 node_definition = node_class()

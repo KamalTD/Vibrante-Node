@@ -7,4 +7,5 @@ pytest
 pytest-qt
 google-generativeai
 pytest-asyncio
-mcp>=1.0.0
+pytest-cov>=7,<8
+mcp>=2.0.0,<3

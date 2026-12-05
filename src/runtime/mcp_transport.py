@@ -7,7 +7,7 @@ The transport:
   - accepts stdio connections from Claude Desktop, Codex CLI, Cursor, and
     any other MCP-compatible client
   - delegates tool listing and dispatch to MCPToolRegistry
-  - runs entirely in asyncio (compatible with the mcp SDK >= 1.0.0)
+  - runs entirely in asyncio (requires the mcp SDK 2.x low-level server API)
   - defers mcp SDK imports until run_stdio() is called (startup-safe)
 
 Public API:
@@ -59,7 +59,7 @@ def _require_mcp_server() -> None:
     except ImportError as exc:
         raise RuntimeError(
             "The 'mcp' package server-side APIs are not available. "
-            "Run: pip install 'mcp>=1.0.0'. "
+            "Run: pip install 'mcp>=2.0.0,<3'. "
             f"Underlying error: {exc}"
         ) from exc
 
@@ -113,29 +113,39 @@ class MCPTransport:
 
         app      = _Server("vibrante-node")
         registry = self._registry
+        types    = _mcp_types
 
-        # ── list_tools handler ──────────────────────────────────────────
-        @app.list_tools()
-        async def handle_list_tools():
-            return [
-                _mcp_types.Tool(
-                    name        = t["name"],
-                    description = t["description"],
-                    inputSchema = t.get("inputSchema", {"type": "object", "properties": {}}),
-                )
-                for t in registry.list_tools()
-            ]
+        # ── tools/list handler ──────────────────────────────────────────
+        # mcp 2.x low-level API: handlers are registered with
+        # `add_request_handler(method, params_type, handler)` and invoked as
+        # `handler(ctx, params) -> result`. Registering a "tools/list" handler
+        # makes the SDK advertise the `tools` capability automatically.
+        async def handle_list_tools(_ctx, _params):
+            return types.ListToolsResult(
+                tools=[
+                    types.Tool(
+                        name        = t["name"],
+                        description = t["description"],
+                        inputSchema = t.get("inputSchema", {"type": "object", "properties": {}}),
+                    )
+                    for t in registry.list_tools()
+                ]
+            )
 
-        # ── call_tool handler ───────────────────────────────────────────
-        @app.call_tool()
-        async def handle_call_tool(name: str, arguments):
-            result = await registry.dispatch_tool(name, arguments or {})
-            return [
-                _mcp_types.TextContent(
-                    type = "text",
-                    text = json.dumps(result, default=str, indent=2),
-                )
-            ]
+        # ── tools/call handler ──────────────────────────────────────────
+        async def handle_call_tool(_ctx, params):
+            result = await registry.dispatch_tool(params.name, params.arguments or {})
+            return types.CallToolResult(
+                content=[
+                    types.TextContent(
+                        type = "text",
+                        text = json.dumps(result, default=str, indent=2),
+                    )
+                ]
+            )
+
+        app.add_request_handler("tools/list", types.PaginatedRequestParams, handle_list_tools)
+        app.add_request_handler("tools/call", types.CallToolRequestParams, handle_call_tool)
 
         # ── run ─────────────────────────────────────────────────────────
         with self._lock:

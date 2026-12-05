@@ -1,0 +1,42 @@
+# PyPI: vibrante-mcp 2.5.1 (standalone MCP server)
+# Dependency lock (version pins only) for the 2.5.1 release.
+#
+# Generated: 2026-11-19 by tools/gen_locks.py
+# Environment: CPython 3.13.3, Windows-10-10.0.19045-SP0 / AMD64
+# Resolution: local site-packages of the verified P8 environment.  No
+# network access was available, so pip hashes are NOT recorded; versions
+# are the exact versions the P8 acceptance tests ran against.
+#
+# Declared dependency closure of vibrante-mcp plus the runtime's only hard
+# dependency (networkx).  No Qt component is involved.
+#
+# Format: name==version
+#
+annotated-types==0.7.0
+anyio==4.13.0
+attrs==26.1.0
+click==8.3.3
+colorama==0.4.6
+h11==0.16.0
+httpcore2==2.13.1
+httpx2==2.13.1
+idna==3.20
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+mcp==2.3.0
+mcp-types==2.3.0
+networkx==3.6.1
+opentelemetry-api==1.45.0
+pydantic==2.12.5
+pydantic-core==2.41.5
+pyjwt==2.15.1
+python-multipart==0.0.32
+pywin32==311
+referencing==0.37.0
+rpds-py==0.30.0
+sse-starlette==3.5.0
+starlette==1.0.0
+truststore==0.10.4
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+uvicorn==0.46.0

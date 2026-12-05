@@ -1,0 +1,16 @@
+# PyPI: vibrante-node-runtime 2.5.1
+# Dependency lock (version pins only) for the 2.5.1 release.
+#
+# Generated: 2026-11-19 by tools/gen_locks.py
+# Environment: CPython 3.13.3, Windows-10-10.0.19045-SP0 / AMD64
+# Resolution: local site-packages of the verified P8 environment.  No
+# network access was available, so pip hashes are NOT recorded; versions
+# are the exact versions the P8 acceptance tests ran against.
+#
+# Declared runtime dependency closure.  The MIT-licensed src/utils/ modules
+# and the AGPL-3.0-or-later runtime modules are part of the distribution
+# itself, not of this lock.
+#
+# Format: name==version
+#
+networkx==3.6.1

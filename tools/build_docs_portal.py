@@ -586,7 +586,7 @@ def make_page(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Vibrante-Node v2.5.0 — {title}">
+<meta name="description" content="Vibrante-Node v2.5.1 — {title}">
 <title>{title} — Vibrante-Node Docs</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
 <style>{PORTAL_CSS}</style>
@@ -597,7 +597,7 @@ def make_page(
 <!-- ── Header ─────────────────────────────────────────────────────────── -->
 <header class="header">
   <a class="header-logo" href="{base_path}index.html">Vibrante-Node</a>
-  <span class="header-version">v2.5.0</span>
+  <span class="header-version">v2.5.1</span>
   <div class="header-spacer"></div>
   <div class="search-wrap">
     <span class="search-icon">&#128269;</span>
@@ -620,6 +620,14 @@ def make_page(
       {prev_link}
       {next_link}
     </nav>
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="../LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
   </div>
 </main>
 
@@ -675,7 +683,7 @@ def make_index(groups, pages, base_path=""):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vibrante-Node v2.5.0 — Documentation</title>
+<title>Vibrante-Node v2.5.1 — Documentation</title>
 <style>{PORTAL_CSS}
 body {{ grid-template-columns: 0 1fr 0; }}
 .sidebar, .toc {{ display:none; }}
@@ -686,7 +694,7 @@ body {{ grid-template-columns: 0 1fr 0; }}
 <body>
 <header class="header">
   <a class="header-logo" href="index.html">Vibrante-Node</a>
-  <span class="header-version">v2.5.0</span>
+  <span class="header-version">v2.5.1</span>
   <div class="header-spacer"></div>
   <div class="search-wrap">
     <span class="search-icon">&#128269;</span>
@@ -700,7 +708,7 @@ body {{ grid-template-columns: 0 1fr 0; }}
     <div class="hero">
       <h1>Vibrante-Node</h1>
       <p class="tagline">Node-Based Visual Automation Platform</p>
-      <span class="version-badge">v2.5.0 Documentation</span>
+      <span class="version-badge">v2.5.1 Documentation</span>
     </div>
     {cards_by_group}
   </div>

@@ -14,9 +14,14 @@ Covers:
   • built-in handler routing (list_capabilities, list_templates)
   • handle_request with plan_workflow passes prompt validation
   • handle_request with preview_plan validates plan dict
+  • deprecation warning on direct construction / factory instantiation (R5 Phase 1)
+  • deprecation warning attributed to the caller via stacklevel
+  • cached singleton does not re-warn; functionality remains available
 """
 
 from __future__ import annotations
+
+import warnings
 
 import pytest
 
@@ -251,3 +256,44 @@ def test_reset_creates_fresh_singleton():
     reset_mcp_server_runtime_for_tests()
     b = get_mcp_server_runtime()
     assert a is not b
+
+
+# ---------------------------------------------------------------------------
+# Deprecation (R5 Phase 1 — warning only; nothing removed)
+# ---------------------------------------------------------------------------
+
+def test_direct_construction_emits_deprecation_warning():
+    with pytest.warns(DeprecationWarning, match="McpServerRuntime"):
+        srv = McpServerRuntime()
+    # Existing functionality remains available alongside the warning.
+    names = {t["name"] for t in srv.list_tools()}
+    assert "vibrante_plan_workflow"     in names
+    assert "vibrante_get_scene_status"  in names
+
+
+def test_factory_instantiation_emits_deprecation_warning():
+    reset_mcp_server_runtime_for_tests()
+    with pytest.warns(DeprecationWarning, match="McpServerRuntime"):
+        get_mcp_server_runtime()
+
+
+def test_deprecation_warning_attributed_to_caller():
+    reset_mcp_server_runtime_for_tests()
+    with pytest.warns(DeprecationWarning) as record:
+        _ = McpServerRuntime()
+    assert len(record) == 1
+    assert record[0].category is DeprecationWarning
+    # stacklevel=2 → the warning points at the caller's construction site,
+    # not at module internals.
+    assert record[0].filename == __file__
+
+
+def test_cached_singleton_does_not_warn_again():
+    reset_mcp_server_runtime_for_tests()
+    with pytest.warns(DeprecationWarning):
+        first = get_mcp_server_runtime()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        second = get_mcp_server_runtime()
+    assert first is second
+    assert caught == []

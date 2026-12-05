@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Vibrante-Node v2.5.0 — Houdini Bridge Integration">
+<meta name="description" content="Vibrante-Node v2.5.1 — Houdini Bridge Integration">
 <title>Houdini Bridge — Vibrante-Node Docs</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css">
 <style>
@@ -161,7 +161,7 @@ td code { font-size: .85em; }
 <!-- ── Header ─────────────────────────────────────────────────────────── -->
 <header class="header">
   <a class="header-logo" href="index.html">Vibrante-Node</a>
-  <span class="header-version">v2.5.0</span>
+  <span class="header-version">v2.5.1</span>
   <div class="header-spacer"></div>
   <div class="search-wrap">
     <span class="search-icon">&#128269;</span>
@@ -227,6 +227,7 @@ td code { font-size: .85em; }
     <div class="val-badge val-badge-ok">&#10003; Verified — v2.5.0</div>
 
     <h1 id="houdini-bridge">Houdini Bridge Integration</h1>
+<div style="border-left:4px solid #f9e2af;background:#2a2a1f;padding:10px 14px;margin:16px 0"><strong>Distribution note (2.5.0):</strong> <code>plugins/houdini/</code> is not shipped in the PyPI wheels or source distributions. Install it from the source repository before following this page.</div>
 
     <p>The Houdini Bridge is a <strong>live, bidirectional integration</strong> between Vibrante-Node and a running Houdini session. It operates over a local TCP JSON-RPC connection managed by <code>vibrante_hou_server.py</code> (running inside Houdini) and <code>src/utils/hou_bridge.py</code> (the client singleton in Vibrante-Node). Unlike the headless Maya/Blender patterns, the Houdini bridge is always-live — nodes interact with the live Houdini session in real time as the graph executes.</p>
 
@@ -680,6 +681,14 @@ bridge.layout_children(sop_context)
     </nav>
 
   </div>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="../LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </main>
 
 <!-- ── TOC ────────────────────────────────────────────────────────────── -->

@@ -36,7 +36,7 @@ class BaseNode(ABC):
             self.add_exec_input("exec_in")
             self.add_exec_output("exec_out")
 
-    def rebuild_ports(self):
+    def rebuild_ports(self) -> None:
         """Notifies the UI to rebuild the node's ports."""
         if self._on_ports_changed:
             self._on_ports_changed()
@@ -53,27 +53,27 @@ class BaseNode(ABC):
             return self._check_stopped()
         return False
 
-    async def set_output(self, name: str, value: Any):
+    async def set_output(self, name: str, value: Any) -> None:
         """Allows a node to push output data during execution (streaming)."""
         if name in self.outputs:
             self.parameters[name] = value
             if self._on_output:
                 await self._on_output(name, value)
 
-    def clear_outputs(self):
+    def clear_outputs(self) -> None:
         """Resets all output parameters to their defaults before a new execution."""
         for name, port in self.outputs.items():
             self.parameters[name] = port.default
 
-    def log_info(self, msg: str):
+    def log_info(self, msg: str) -> None:
         if self._on_log: self._on_log(msg, "info")
         else: self._pending_logs.append((msg, "info"))
 
-    def log_success(self, msg: str):
+    def log_success(self, msg: str) -> None:
         if self._on_log: self._on_log(msg, "success")
         else: self._pending_logs.append((msg, "success"))
 
-    def log_error(self, msg: str):
+    def log_error(self, msg: str) -> None:
         if self._on_log: self._on_log(msg, "error")
         else: self._pending_logs.append((msg, "error"))
 
@@ -83,7 +83,7 @@ class BaseNode(ABC):
                 self._on_log(msg, lvl)
             self._pending_logs.clear()
 
-    def add_input(self, name: str, data_type: str = "any", widget_type: str = None, options: List[str] = None, default: Any = None):
+    def add_input(self, name: str, data_type: str = "any", widget_type: str = None, options: List[str] = None, default: Any = None) -> None:
         # Provide sensible defaults instead of None for certain types
         if default is None:
             if data_type == "string": default = ""
@@ -96,10 +96,10 @@ class BaseNode(ABC):
         if name not in self.parameters:
             self.parameters[name] = default
 
-    def add_exec_input(self, name: str = "exec_in"):
+    def add_exec_input(self, name: str = "exec_in") -> None:
         self.add_input(name, data_type="exec")
 
-    def add_output(self, name: str, data_type: str = "any", default: Any = None):
+    def add_output(self, name: str, data_type: str = "any", default: Any = None) -> None:
         # Provide sensible defaults instead of None for certain types
         if default is None:
             if data_type == "string": default = ""
@@ -112,18 +112,18 @@ class BaseNode(ABC):
         if name not in self.parameters:
             self.parameters[name] = default
 
-    def add_exec_output(self, name: str = "exec_out"):
+    def add_exec_output(self, name: str = "exec_out") -> None:
         self.add_output(name, data_type="exec")
 
-    def add_parameter(self, name: str, param_type: Type, default: Any = None):
+    def add_parameter(self, name: str, param_type: Type, default: Any = None) -> None:
         self.parameter_types[name] = param_type
         self.parameters[name] = default
 
-    def restore_from_parameters(self, parameters: Dict[str, Any]):
+    def restore_from_parameters(self, parameters: Dict[str, Any]) -> None:
         """Optional hook to restore dynamic state (like ports) from saved parameters."""
         pass
 
-    def set_parameter(self, name: str, value: Any):
+    def set_parameter(self, name: str, value: Any) -> None:
         """Set a parameter value. If the port is a dropdown and value is a list, updates options
         and preserves the current selection when it still exists in the new list, otherwise
         falls back to the first item."""
@@ -144,23 +144,23 @@ class BaseNode(ABC):
         """Shortcut for get_parameter: node['param_name']"""
         return self.get_parameter(key)
 
-    async def on_plug(self, port_name: str, is_input: bool, other_node: 'BaseNode', other_port_name: str):
+    async def on_plug(self, port_name: str, is_input: bool, other_node: 'BaseNode', other_port_name: str) -> None:
         """Called when a connection is established (Async)."""
         pass
 
-    async def on_unplug(self, port_name: str, is_input: bool):
+    async def on_unplug(self, port_name: str, is_input: bool) -> None:
         """Called when a connection is removed (Async)."""
         pass
 
-    def on_plug_sync(self, port_name: str, is_input: bool, other_node: 'BaseNode', other_port_name: str):
+    def on_plug_sync(self, port_name: str, is_input: bool, other_node: 'BaseNode', other_port_name: str) -> None:
         """Called when a connection is established (Sync)."""
         pass
 
-    def on_unplug_sync(self, port_name: str, is_input: bool):
+    def on_unplug_sync(self, port_name: str, is_input: bool) -> None:
         """Called when a connection is removed (Sync)."""
         pass
 
-    async def on_parameter_changed(self, name: str, value: Any):
+    async def on_parameter_changed(self, name: str, value: Any) -> None:
         """Called when a parameter/widget value is changed."""
         pass
 
@@ -172,18 +172,3 @@ class BaseNode(ABC):
         :return: Dictionary of output data.
         """
         pass
-
-class NodeRegistry:
-    _nodes: Dict[str, Type[BaseNode]] = {}
-
-    @classmethod
-    def register(cls, node_class: Type[BaseNode]):
-        cls._nodes[node_class.name] = node_class
-
-    @classmethod
-    def get_node_class(cls, name: str) -> Optional[Type[BaseNode]]:
-        return cls._nodes.get(name)
-
-    @classmethod
-    def list_nodes(cls) -> List[str]:
-        return list(cls._nodes.keys())

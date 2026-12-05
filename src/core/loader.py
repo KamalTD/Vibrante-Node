@@ -2,7 +2,8 @@ import importlib.util
 import os
 import sys
 from typing import Type, List
-from src.nodes.base import BaseNode, NodeRegistry
+from src.nodes.base import BaseNode
+from src.core.registry import NodeRegistry
 
 class ScriptLoader:
     @staticmethod
@@ -10,6 +11,10 @@ class ScriptLoader:
         """
         Dynamically loads a node from a Python script and registers it.
         The script must contain a 'register_node' function that returns a BaseNode class.
+
+        Registration goes through the core ``src.core.registry.NodeRegistry``
+        (class-only, hidden from node discovery). The legacy
+        ``src.nodes.base.NodeRegistry`` was removed in R4 Phase 2.
         """
         if not os.path.exists(file_path) or not file_path.endswith('.py'):
             return False

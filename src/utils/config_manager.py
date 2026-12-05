@@ -1,5 +1,11 @@
 import os
 import json
+import logging
+
+# R9: route config diagnostics through the standard logging contract instead of
+# print-only sinks (ConfigManager is Qt-free and may run before QApplication).
+logger = logging.getLogger(__name__)
+
 
 class ConfigManager:
     _instance = None
@@ -18,7 +24,7 @@ class ConfigManager:
                 with open(self._config_path, "r") as f:
                     self._data = json.load(f)
             except Exception as e:
-                print(f"Error loading config: {e}")
+                logger.error("Error loading config: %s", e)
                 self._data = {}
         else:
             self._data = {}
@@ -28,7 +34,7 @@ class ConfigManager:
             with open(self._config_path, "w") as f:
                 json.dump(self._data, f, indent=4)
         except Exception as e:
-            print(f"Error saving config: {e}")
+            logger.error("Error saving config: %s", e)
 
     # --- Generic key/value helpers ---
 

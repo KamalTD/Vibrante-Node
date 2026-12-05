@@ -4,6 +4,8 @@ tests/unit/test_runtime_prompt_context.py
 Unit tests for src.runtime.runtime_prompt_context.
 """
 
+import re
+
 import pytest
 
 from src.runtime.runtime_prompt_context import (
@@ -62,10 +64,13 @@ def test_recommended_flow_block_contains_header():
     assert "Preferred Execution Flow" in block
 
 
-def test_recommended_flow_block_has_8_steps():
+def test_recommended_flow_block_lists_all_steps():
     block = get_recommended_flow_block()
-    steps = [line for line in block.splitlines() if line.strip().startswith(("1.", "2.", "3.", "4.", "5.", "6.", "7.", "8."))]
+    # Count every numbered step rather than hard-coding the range, so the test
+    # tracks RECOMMENDED_EXECUTION_FLOW as the flow grows.
+    steps = [line for line in block.splitlines() if re.match(r"^\s*\d+\.", line)]
     assert len(steps) == len(RECOMMENDED_EXECUTION_FLOW)
+    assert len(RECOMMENDED_EXECUTION_FLOW) >= 9
 
 
 # ---------------------------------------------------------------------------

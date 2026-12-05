@@ -1,4 +1,4 @@
-from src.nodes.base import BaseNode, NodeRegistry
+from src.nodes.base import BaseNode
 from typing import Dict, Any
 import os
 import asyncio
@@ -450,13 +450,3 @@ class WhileLoopNode(BaseNode):
 
         await self.set_output("exec_on_finished", True)
         return {"completed": not is_broken, "broken": is_broken, "current_index": i}
-
-def register_builtins():
-    NodeRegistry.register(FileLoaderNode)
-    NodeRegistry.register(DataProcessorNode)
-    NodeRegistry.register(ConsoleSinkNode)
-    NodeRegistry.register(SequenceNode)
-    NodeRegistry.register(SetVariableNode)
-    NodeRegistry.register(GetVariableNode)
-    NodeRegistry.register(TwoWaySwitchNode)
-    NodeRegistry.register(ForEachNode)

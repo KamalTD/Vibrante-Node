@@ -42,10 +42,12 @@ def test_to_json_valid_json():
 def test_to_json_sorted_keys():
     ks = KnowledgeSerializer()
     s = ks.to_json({"z": 1, "a": 2, "m": 3})
-    lines = s.split("\n")
-    key_lines = [l for l in lines if ": " in l and '"' in l]
-    keys = [l.strip().split('"')[1] for l in key_lines if l.strip().startswith('"')]
-    assert keys == sorted(keys)
+    data = json.loads(s)
+    # Each object is emitted with sorted keys; the payload is nested under the
+    # "data" envelope, so both levels must be checked.
+    assert list(data.keys()) == sorted(data.keys())
+    assert list(data["data"].keys()) == sorted(data["data"].keys())
+    assert data["data"] == {"a": 2, "m": 3, "z": 1}
 
 
 def test_to_json_embeds_schema_version():

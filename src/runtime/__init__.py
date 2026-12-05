@@ -49,7 +49,7 @@ external services. Modules:
     runtime_bootstrap        — runtime warm-up + bootstrap payload (§19)
     runtime_prompt_context   — operational system-prompt generator (§19)
     mcp_session              — connected LLM session lifecycle (§19)
-    mcp_tool_registry        — semantic tool registry + 11 MCP handlers (§19)
+    mcp_tool_registry        — semantic tool registry + 14 MCP handlers (§19)
     mcp_transport            — stdio MCP transport wrapping the mcp SDK (§19)
 
     goal_decomposer          — cinematic goal → ordered workflow + stage sequence (§20)
