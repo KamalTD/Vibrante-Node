@@ -34,6 +34,9 @@ EXPECTED_TOOLS = {
     "validate_execution_plan",
     "execute_workflow_transaction",
     "review_execution",
+    # Added after this list was written (registry is the source of truth).
+    "check_vibrante_config",
+    "build_scene_from_assets",
 }
 
 FORBIDDEN_TOOLS = {
@@ -308,7 +311,7 @@ def test_stats_by_category():
     register_all_tools()
     registry = get_mcp_tool_registry()
     stats    = registry.stats()
-    assert stats["by_category"]["runtime"]   == 3
+    assert stats["by_category"]["runtime"]   == 4
     assert stats["by_category"]["knowledge"] == 4
     assert stats["by_category"]["planning"]  == 3
-    assert stats["by_category"]["execution"] == 2
+    assert stats["by_category"]["execution"] == 3

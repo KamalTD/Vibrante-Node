@@ -61,12 +61,13 @@ def test_chairs_face_table_center():
 
 
 def test_bottle_on_tabletop_y():
-    """Bottle relative_position y=0 → same level as anchor (height handled by surface realizer)."""
+    """'supports' members are lifted to the anchor surface height by the cluster realizer."""
     cluster = _saloon_cluster()
     result = get_cluster_realizer().realize_cluster(cluster, anchor_world_pos=[0.0, 0.0, 0.0])
     bottle = next(m for m in result.member_transforms if "bottle" in m.asset_id)
-    # relative y is 0.0 for cluster member (surface height not yet applied here)
-    assert bottle.ty == pytest.approx(0.0)
+    # The cluster realizer owns surface height for 'supports' members: the
+    # fixture stores a floor-level Y (0.0), so the table safety height is applied.
+    assert bottle.ty == pytest.approx(0.75)
     assert bottle.relationship == "supports"
 
 

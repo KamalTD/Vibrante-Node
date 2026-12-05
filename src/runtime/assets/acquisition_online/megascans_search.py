@@ -11,7 +11,8 @@ Public search endpoint (no auth required):
   GET https://www.fab.com/i/listings/search?q={query}&limit={n}
 
 Output: normalized AssetDescriptor-compatible dicts.
-Offline-safe: returns empty results with advisory when no token or network.
+Offline-safe: returns empty results when the network is unavailable. The public
+Fab search requires no token; the token is only used for "my assets" queries.
 Injectable transport for tests.
 """
 from __future__ import annotations
@@ -189,7 +190,10 @@ class MegascansSearch:
             return []
         raw_list = data.get("results") or data.get("assets") or []
         if not isinstance(raw_list, list):
-            return []
+            raw_list = []
+        # A direct ID lookup may return a single asset object rather than a list.
+        if not raw_list and (data.get("id") or data.get("uid") or data.get("asset_id")):
+            raw_list = [data]
         records = [self._normalize_record(r) for r in raw_list if isinstance(r, dict)]
         with self._lock:
             self._search_count += 1
@@ -207,10 +211,17 @@ class MegascansSearch:
         listing_type = str(raw.get("listingType") or raw.get("type") or raw.get("assetType") or "").lower()
         # Map "3d-model" → "3d" for category lookup
         ms_type = listing_type.replace("3d-model", "3d").replace("-", "_")
-        category_info = raw.get("category") or {}
-        if isinstance(category_info, dict):
-            category = str(category_info.get("slug") or category_info.get("name") or ms_type or "prop")
+        category_raw = raw.get("category")
+        if isinstance(category_raw, dict):
+            category = str(category_raw.get("slug") or category_raw.get("name") or "").strip()
+        elif isinstance(category_raw, str):
+            category = category_raw.strip()
         else:
+            category = ""
+        # Fall back to the Fab/Megascans type → Vibrante category map. This must
+        # run when the raw record has no usable category; treating a missing
+        # category as an empty dict previously skipped it.
+        if not category:
             category = _MS_TYPE_TO_CATEGORY.get(ms_type, ms_type or "prop")
 
         # Tags: Fab returns [{"slug": "...", "uid": "...", "name": "..."}]

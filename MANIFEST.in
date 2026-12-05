@@ -7,26 +7,38 @@ recursive-include src *.py
 # Node definitions (JSON)
 recursive-include nodes *.json
 
-# Houdini plugin nodes and scripts
-recursive-include plugins *.json *.py *.xml *.shelf *.json
+# The Houdini integration plugin stays in the source repository only.  It is
+# deliberately NOT part of the sdist: its redistribution terms are Commercial
+# and its ownership evidence is unresolved (P8 issue P8-24).
 
-# Example workflows
+# Example workflows (all shipped in both wheel and sdist)
 recursive-include workflows *.json
 recursive-include vfx_workflows *.json
-recursive-include examples *.json *.py
-recursive-include node_examples *.json *.py
+recursive-include examples *.py *.md
+recursive-include node_examples *.json
 recursive-include website_examples *.json
 
-# Documentation (HTML portal)
-recursive-include docs *.html *.css *.js *.png *.svg *.ico
+# Documentation (HTML portal + generated search index + validation report)
+recursive-include docs *.html *.json *.txt
 
 # Icons and images
-recursive-include icons *.png *.svg *.jpg *.ico
+recursive-include icons *.png *.svg *.jpg *.md
 include splash.png
 include logo.png
 
 # Licence and metadata
 include LICENSE
+include LICENSES/AGPL-3.0.txt
+include LICENSES/CC-BY-4.0.txt
+include LICENSES/CC-BY-4.0-SCOPE.md
+include LICENSES/GPL-3.0.txt
+include LICENSES/LGPL-3.0.txt
+include LICENSES/README.md
+include COMMERCIAL_LICENSE.md
+include CLA.md
+include packaging/THIRD_PARTY_NOTICES.txt
+include packaging/locks/*.lock
+include packaging/locks/README.md
 include README.md
 include CHANGELOG.md
 

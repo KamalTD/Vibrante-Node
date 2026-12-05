@@ -89,8 +89,9 @@ The platform focuses on flexibility, extensibility, and developer productivity �
 | PyQt5 | latest | Required for UI mode |
 | pydantic | latest | Required |
 | toposort | latest | Required |
-| mcp | ≥ 1.0.0 | Required for MCP server mode |
-| QScintilla | latest | Optional — full code editor |
+| networkx | latest | Required (graph algorithms) |
+| mcp | ≥ 2.0.0, < 3 | Optional — MCP server mode (extra: `mcp`) |
+| QScintilla | latest | Optional — full code editor (extra: `editor`) |
 
 ### From Source
 
@@ -178,7 +179,7 @@ python src/main.py
 | Maya | 24 | open/save scene, import/export, render, custom Python |
 | Blender | 20 | Alembic, FBX, glTF, OBJ, USD, render |
 | Houdini (headless) | 17 | open/save HIP, Alembic/FBX import-export, headless executor |
-| Houdini AI (MCP) | 23 | scene context, AI planning, transaction, diff, graph builder |
+| Houdini AI (MCP) | 181 | scene context, AI planning, transaction, diff, graph builder |
 | Generic MCP | 3 | `mcp_server_init`, `mcp_list_tools`, `mcp_call_tool` |
 | Network | 1 | `http_request` — async GET/POST with headers, timeout |
 | Control Flow | — | `if_condition`, `for_loop`, `while_loop`, `branch` |
@@ -196,7 +197,7 @@ python src/main.py
 
 ### AI Orchestration Runtime *(Advanced, v2.4.0+)*
 
-- **MCP Server Mode** — run `scripts/run_vibrante_mcp.py`; Claude Desktop, Codex CLI, and Cursor connect via stdio and receive 12 tools for scene inspection, planning, validation, and execution
+- **MCP Server Mode** — run the `vibrante-mcp` console entry point (or `python scripts/run_vibrante_mcp.py` from a source checkout); Claude Desktop, Codex CLI, and Cursor connect via stdio and receive 14 tools for scene inspection, planning, validation, and execution
 - **Safe Transactional Mutations** — all operations are validated, recorded, and reversible; high-risk plans require explicit approval before execution
 - **AI Planning Pipeline** — natural language → plan → preview → approved execution; no arbitrary scene mutation
 - **200+ Houdini AI Nodes** — full semantic assembly pipeline from `hou_mcp_scene_intent_extract` through `hou_mcp_reality_check`
@@ -232,7 +233,7 @@ Workflows scale naturally — a small 3-node graph and a 50-node production pipe
 
 ### Mode 2 — Direct AI Orchestration *(Advanced)*
 
-Run `scripts/run_vibrante_mcp.py` to start a headless MCP server. Claude Desktop, Codex CLI, and Cursor connect via stdio and receive 12 semantic tools covering scene inspection, planning, validation, and transactional Houdini execution — no visual canvas required. See [AI Runtime & MCP Integration](#ai-runtime--mcp-integration-advanced) for setup instructions.
+Run `vibrante-mcp` (or `python scripts/run_vibrante_mcp.py` from a source checkout) to start a headless MCP server. Claude Desktop, Codex CLI, and Cursor connect via stdio and receive 14 semantic tools covering scene inspection, planning, validation, and transactional Houdini execution — no visual canvas required. See [AI Runtime & MCP Integration](#ai-runtime--mcp-integration-advanced) for setup instructions.
 
 ---
 
@@ -263,12 +264,12 @@ Vibrante-Node/
 │   └── main.py             # Application entry point (UI mode)
 │
 ├── nodes/                  # 200+ bundled node definitions (JSON + Python)
-├── plugins/                # DCC plugins — houdini/, maya/, blender/
+├── plugins/                # DCC plugin — houdini/ (Maya/Blender action nodes are bundled in nodes/)
 │   └── houdini/
 │       ├── v_nodes_houdini/          # Houdini-specific nodes (bridge + AI runtime)
 │       └── houdini/scripts/python/   # In-Houdini server + launch scripts
 ├── scripts/
-│   └── run_vibrante_mcp.py           # Headless MCP server entry point (advanced)
+│   └── run_vibrante_mcp.py           # Headless MCP server (source checkout; installed console script: vibrante-mcp)
 │
 ├── workflows/              # General-purpose workflow JSON files
 ├── vfx_workflows/          # Production VFX pipeline workflows
@@ -311,7 +312,7 @@ Vibrante-Node is a layered execution platform. The workflow graph drives the exe
 
 **Visual Canvas** (`src/ui/`) is a `QGraphicsScene`/`QGraphicsView` pair with thread-safe reactive propagation, mini-map, canvas search, live wire inspector, and the Node Builder authoring tool.
 
-**Advanced Runtime Extensions** (`src/runtime/`) is an optional standalone Python module — MCP server, AI planning, transaction management, validation, and analytics (Tiers 1–6). It has no Qt dependency and can run headlessly. Used by `hou_mcp_*` nodes and the `scripts/run_vibrante_mcp.py` entry point.
+**Advanced Runtime Extensions** (`src/runtime/`) is an optional standalone Python module — MCP server, AI planning, transaction management, validation, and analytics (Tiers 1–6). It has no Qt dependency and can run headlessly. Used by `hou_mcp_*` nodes and the `vibrante-mcp` console entry point (`scripts/run_vibrante_mcp.py` from a source checkout).
 
 ---
 
@@ -345,13 +346,25 @@ Same action-list pattern as Maya. `blender_action_*` nodes + `blender_headless` 
 
 ## AI Runtime & MCP Integration *(Advanced)*
 
-Vibrante-Node can run as a headless MCP server, letting Claude Desktop, Codex CLI, and Cursor plan, validate, and execute Houdini operations through 12 structured tools. No Qt or display server required.
+Vibrante-Node can run as a headless MCP server, letting Claude Desktop, Codex CLI, and Cursor plan, validate, and execute Houdini operations through 14 structured tools. No Qt or display server required.
+
+**Install the MCP extra** (a base installation does not include the server):
+
+```bash
+pip install "vibrante-node[mcp]"     # adds mcp>=2.0.0,<3
+
+# From a source checkout, the same extra is available locally:
+pip install -r requirements.txt     # requirements.txt already includes mcp
+# or: pip install ".[mcp]"
+```
+
+> If the `mcp` extra is installed, the `vibrante-mcp` console script is on your `PATH` — point your client at it directly (no `args`, no absolute script path). The client examples below use the source-checkout script.
 
 **Start the MCP server:**
 
 ```bash
-pip install "mcp>=1.0.0" pydantic toposort
-python scripts/run_vibrante_mcp.py
+vibrante-mcp                          # installed console entry point
+python scripts/run_vibrante_mcp.py    # source checkout (no install required)
 ```
 
 On Windows, use the full interpreter path (e.g. `C:/Python311/python.exe`) and forward slashes in all paths below.
@@ -404,7 +417,7 @@ args    = ["/path/to/Vibrante-Node/scripts/run_vibrante_mcp.py"]
 | `VIBRANTE_ASSET_CACHE` | Local asset cache directory used by the download pipeline |
 | `VIBRANTE_MEGASCANS_LIBRARY` / `VIBRANTE_FAB_LIBRARY` | Paths to your local Megascans / Fab libraries for scanning and indexing |
 
-The server exposes 12 semantic tools across four categories — Runtime, Knowledge, Planning, and Execution. Planning and knowledge tools work without Houdini; only `execute_workflow_transaction` touches the scene, and only after validation passes. All 40+ runtime modules run headlessly without Qt — CI/CD pipelines can import `src.runtime` directly.
+The server exposes 14 semantic tools across four categories — Runtime, Knowledge, Planning, and Execution. Planning and knowledge tools work without Houdini; only `execute_workflow_transaction` touches the scene, and only after validation passes. All 40+ runtime modules run headlessly without Qt — CI/CD pipelines can import `src.runtime` directly. The `initialize`/`tools/list` handshake is verified headlessly (14 tools); live scene tools (`tools/call`) require a running Houdini bridge on port 18811 and are not validated outside a real host session.
 
 For the full tool reference, Codex CLI / Cursor configuration, and safety model, see [Getting Started § 11](docs_src/02_getting_started.md#11-direct-runtime-orchestration--mcp-quick-start-advanced).
 
@@ -544,7 +557,7 @@ This was fixed in v2.3.0. Update to the latest release.
 ```bash
 # Verify mcp is installed
 python -c "import mcp; print(mcp.__version__)"
-# If missing: pip install "mcp>=1.0.0"
+# If missing: pip install "mcp>=2.0.0,<3"
 ```
 
 **`query_scene_context` returns "bridge not available"** *(Advanced)*
@@ -579,7 +592,7 @@ Pass approver="your_name" to authorize execution.
 | Version | Type | Highlights |
 |---|---|---|
 | [v2.5.0](RELEASE_v2.5.0.md) | Minor | Semantic Scene Intent System; 200+ Houdini AI nodes; full environment assembly pipeline (Tiers 8–15.0+); networkx dependency; 250+ new tests |
-| [v2.4.0](releases/RELEASE_v2.4.0.md) | Minor | 26 new nodes (3 generic MCP client + 23 Houdini AI); runtime extensions layer (Tiers 1–6): MCP server, AI planning, transactions; node ID cleanup; 3 bug fixes |
+| [v2.4.0](RELEASE_v2.4.0.md) | Minor | 26 new nodes (3 generic MCP client + 23 Houdini AI); runtime extensions layer (Tiers 1–6): MCP server, AI planning, transactions; node ID cleanup; 3 bug fixes |
 | [v2.3.0](releases/RELEASE_v2.3.0.md) | Minor | HTTP Request node; Authenticode signing tools; Node Builder fixes; canvas drag-trail fix |
 | [v2.2.1](releases/RELEASE_v2.2.1.md) | Patch | About dialog crash fix; LICENSE bundled in exe |
 | [v2.2.0](releases/RELEASE_v2.2.0.md) | Minor | Settings dialog; EnvManager; reactive propagation fix; 10 new website examples |
@@ -595,7 +608,7 @@ Pass approver="your_name" to authorize execution.
 Contributions are welcome. The project is under active development; new integrations, nodes, and runtime improvements are ongoing priorities.
 
 1. Fork the repository and create a feature branch from `main`
-2. Run the test suite before submitting: `pytest tests/`
+2. Run the test suite before submitting (per directory — do not run the whole tree in a single process): `pytest tests/unit`
 3. Follow the node authoring conventions documented in [NODE_BUILDER_API.md](NODE_BUILDER_API.md)
 4. Open a pull request with a concise description of the change and motivation
 

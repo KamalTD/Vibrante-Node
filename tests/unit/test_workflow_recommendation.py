@@ -193,5 +193,9 @@ def test_stats_increments():
 
 def test_default_pack_names_cover_all_envs():
     from src.runtime.workflows.workflow_pack import VALID_ENVIRONMENT_TYPES
-    for env in VALID_ENVIRONMENT_TYPES:
-        assert env in _DEFAULT_PACK_NAMES, f"No default pack name for {env}"
+    from src.runtime.workflows.workflow_recommendation import _INTENT_KEYWORDS
+    # The recommender ships default packs for its core environments only. Every
+    # one of them must be a valid environment type, and the keyword map must
+    # cover exactly the same environments as the default-pack map.
+    assert set(_DEFAULT_PACK_NAMES) <= VALID_ENVIRONMENT_TYPES
+    assert set(_DEFAULT_PACK_NAMES) == set(_INTENT_KEYWORDS)

@@ -1,0 +1,53 @@
+# Distribution: vibrante-mcp (Option C1 standalone MCP entry point)
+#
+# Owns only the thin `vibrante_mcp/` entry-point package.  All server
+# implementation is provided by `vibrante-node-runtime`, so this distribution
+# has no Qt/PyQt5 dependency and does not depend on the GUI distribution.
+#
+# The distribution is an aggregate of AGPL-3.0-or-later runtime modules and
+# MIT-licensed src/utils/ modules, so a PEP 639 custom licence reference is
+# asserted instead of a single SPDX identifier.
+
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vibrante-mcp"
+dynamic = ["version"]
+description = "Standalone MCP stdio server for Vibrante-Node (no Qt/GUI dependency)"
+requires-python = ">=3.10"
+license = "LicenseRef-Vibrante-Node-Hybrid"
+license-files = ["LICENSE", "LICENSES/*", "COMMERCIAL_LICENSE.md", "CLA.md"]
+authors = [
+    { name = "Mahmoud Kamal (KamalTD)", email = "m.kamalvfx@gmail.com" },
+]
+keywords = ["vfx", "pipeline", "mcp", "houdini", "automation"]
+
+dependencies = [
+    "vibrante-node-runtime==2.5.0",
+    "mcp>=2.0.0,<3",
+]
+
+[project.optional-dependencies]
+# Forward the runtime's optional integrations without installing them by default.
+vectors = [
+    "vibrante-node-runtime[vectors]==2.5.0",
+]
+llm = [
+    "vibrante-node-runtime[llm]==2.5.0",
+]
+
+[project.scripts]
+vibrante-mcp = "vibrante_mcp.entry:main"
+
+[project.urls]
+Homepage = "https://vibrante-node.com"
+Repository = "https://github.com/KamalTD/Vibrante-Node"
+
+[tool.setuptools.dynamic]
+version = { attr = "vibrante_mcp.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vibrante_mcp*"]

@@ -2,7 +2,7 @@
 reality_serializer.py — §54 Reality Intelligence (Tier 15.0+)
 ==============================================================
 Sorted-key JSON serializer for Reality Intelligence results.
-Schema version 1.0.0 — same convention as every other tier.
+Schema version 1.0.0. NOTE: the envelope key is "schema_version" (no underscore) — deliberate divergence from the "_schema_version" convention used by the other tiers.
 
 Public API:
     RealitySerializer

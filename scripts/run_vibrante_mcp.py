@@ -76,7 +76,7 @@ Cursor  (.cursor/mcp.json in workspace root or ~/.cursor/mcp.json globally)
 Prerequisites
 ──────────────────────────────────────────────────────────────────────────────
 
-  pip install "mcp>=1.0.0" pydantic toposort
+  pip install "mcp>=2.0.0,<3" pydantic toposort
 
 For Houdini scene operations:
   1. Open Houdini with the Vibrante-Node plugin installed.
@@ -86,6 +86,16 @@ For Houdini scene operations:
 
 Without Houdini, planning/knowledge tools work fully; scene/execution
 tools return a clear "bridge not available" message.
+
+─── Legacy note (R5 Phase 1, 2026-10-11) ──────────────────────────────────
+
+    This script is the CURRENT MCP stdio entry point (14 semantic tools via
+    `register_all_tools()`). The legacy `src.runtime.mcp_server_runtime`
+    module (`McpServerRuntime` — 6 `vibrante_*` tools) is DEPRECATED: it
+    remains functional and emits a `DeprecationWarning` at construction, but
+    is scheduled for removal after separate approval. The legacy
+    `vibrante_query_audit` capability has NO confirmed direct replacement in
+    the current 14-tool surface.
 """
 
 import os
@@ -117,7 +127,7 @@ if __name__ == "__main__":
     # Warm up runtime singletons (fast — just touches the singleton instances)
     initialize_runtime()
 
-    # Register all 11 semantic orchestration tools
+    # Register all 14 semantic orchestration tools
     register_all_tools(transport)
 
     # Block and serve over stdio

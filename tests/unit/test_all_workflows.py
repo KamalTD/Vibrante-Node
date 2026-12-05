@@ -85,6 +85,19 @@ def _ensure_registry():
         _REGISTRY_LOADED = True
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _load_registry_for_module():
+    """P6-R4: load the bundled + plugin node set once per module.
+
+    Module-scoped so pytest sets it up *before* the function-scoped
+    registry-isolation fixture in tests/conftest.py; the loaded baseline is
+    then part of every test's snapshot and is restored intact between tests.
+    (The module-global ``_REGISTRY_LOADED`` flag alone would otherwise skip
+    the reload after an isolation reset.)
+    """
+    _ensure_registry()
+
+
 # ---------------------------------------------------------------------------
 # Workflow discovery
 # ---------------------------------------------------------------------------

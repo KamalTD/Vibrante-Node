@@ -1,27 +1,68 @@
 import asyncio
 from typing import Dict, Any, List, Set, Optional
 from uuid import UUID
-from PyQt5.QtCore import QObject, pyqtSignal, pyqtSlot
+from src.core.events import EngineSink
 from src.core.graph import GraphManager
 from src.core.registry import NodeRegistry
+from src.utils.qt_compat import QtCore, Signal
 from src.utils.runtime import SafeRuntime
 from src.nodes.base import BaseNode
 
+QObject = QtCore.QObject
+
+
+class _QtSignalSink:
+    """Default event sink: forwards engine events to the public Qt signals.
+
+    The QObject facade — node_started, node_finished, node_error, node_output,
+    node_log, execution_finished — remains the production delivery channel.
+    This adapter is how the engine's internal event boundary reaches that
+    facade, so existing ``executor.node_*.connect(...)`` consumers (window.py,
+    group_node.py, tests) are unaffected.
+    """
+
+    def __init__(self, executor: "NetworkExecutor") -> None:
+        self._executor = executor
+
+    def on_node_started(self, node_id: UUID) -> None:
+        self._executor.node_started.emit(node_id)
+
+    def on_node_finished(self, node_id: UUID, status: str) -> None:
+        self._executor.node_finished.emit(node_id, status)
+
+    def on_node_error(self, node_id: UUID, error_message: str) -> None:
+        self._executor.node_error.emit(node_id, error_message)
+
+    def on_node_output(self, node_id: UUID, output_data: Dict[str, Any]) -> None:
+        self._executor.node_output.emit(node_id, output_data)
+
+    def on_node_log(self, node_id: UUID, message: str, level: str) -> None:
+        self._executor.node_log.emit(node_id, message, level)
+
+    def on_execution_finished(self, success: bool) -> None:
+        self._executor.execution_finished.emit(success)
+
+
 class NetworkExecutor(QObject):
     # Signals for UI feedback
-    node_started = pyqtSignal(UUID)
-    node_finished = pyqtSignal(UUID, str) # node_id, status ('success' or 'failed')
-    node_error = pyqtSignal(UUID, str)    # node_id, error_message
-    node_output = pyqtSignal(UUID, dict)  # node_id, output_data
-    node_log = pyqtSignal(UUID, str, str) # node_id, message, level
-    execution_finished = pyqtSignal(bool) # success
+    node_started = Signal(UUID)
+    node_finished = Signal(UUID, str) # node_id, status ('success' or 'failed')
+    node_error = Signal(UUID, str)    # node_id, error_message
+    node_output = Signal(UUID, dict)  # node_id, output_data
+    node_log = Signal(UUID, str, str) # node_id, message, level
+    execution_finished = Signal(bool) # success
 
-    def __init__(self, graph_manager: GraphManager):
+    def __init__(self, graph_manager: GraphManager, sink: Optional[EngineSink] = None):
         super().__init__()
         self.graph_manager = graph_manager
+        # Event boundary (R3): every engine emission is routed through a typed
+        # sink. The default sink forwards to the public Qt signals (facade);
+        # a recording/headless sink can be injected without consumers changing.
+        self._sink: EngineSink = sink if sink is not None else _QtSignalSink(self)
         self.node_instances: Dict[UUID, Any] = {}
         self.node_results: Dict[UUID, Dict[str, Any]] = {}
         self._executed_nodes: Set[UUID] = set() # Nodes that finished successfully
+        self._skipped_nodes: Set[UUID] = set()  # Nodes skipped as unknown node types (F-04b)
         self._currently_executing: Set[UUID] = set() # Nodes currently in the stack
         self._is_stopped = False
         self._active_tasks: Set[asyncio.Task] = set()
@@ -31,7 +72,7 @@ class NetworkExecutor(QObject):
         self._incoming_data_conns: Dict[UUID, List[Any]] = {} 
         self._driven_by_flow: Set[UUID] = set()
 
-    def stop(self):
+    def stop(self) -> None:
         self._is_stopped = True
         for task in self._active_tasks:
             task.cancel()
@@ -50,7 +91,7 @@ class NetworkExecutor(QObject):
         task.add_done_callback(on_done)
         return task
 
-    async def run(self, init_only: bool = False):
+    async def run(self, init_only: bool = False) -> None:
         """
         Executes the graph. Standardizes on flow-based execution via output triggers.
 
@@ -62,6 +103,7 @@ class NetworkExecutor(QObject):
         BaseNode.memory.clear()
         
         self._executed_nodes.clear()
+        self._skipped_nodes.clear()
         self._currently_executing.clear()
         self._is_stopped = False
         self._active_tasks.clear()
@@ -82,19 +124,20 @@ class NetworkExecutor(QObject):
         
         for node_id, node_model in self.graph_manager.nodes.items():
             if self._is_stopped:
-                self.execution_finished.emit(False)
+                self._sink.on_execution_finished(False)
                 return
             
             node_class = NodeRegistry.get_class(node_model.node_id)
             if not node_class:
-                from src.nodes.base import NodeRegistry as BaseRegistry
-                node_class = BaseRegistry.get_node_class(node_model.node_id)
-                
-            if not node_class:
-                err = f"Unknown node type: {node_model.node_id}"
-                self.node_error.emit(node_id, err)
-                self.execution_finished.emit(False)
-                return
+                # F-04b: an unknown node type must NOT abort the whole run.
+                # Flag it per-node and continue so the remaining graph can
+                # still execute (pipeline-style partial-failure semantics).
+                err = f"Unknown node type: {node_model.node_id} (skipped)"
+                self._skipped_nodes.add(node_id)
+                self._sink.on_node_error(node_id, err)
+                self._sink.on_node_log(node_id, err, "error")
+                self.node_results[node_id] = {}
+                continue
             
             instance = node_class()
             instance.name = node_model.node_id
@@ -127,7 +170,7 @@ class NetworkExecutor(QObject):
             # SETUP HOOKS
             instance._check_stopped = lambda: self._is_stopped
             def create_logger(nid):
-                return lambda msg, lvl: self.node_log.emit(nid, msg, lvl)
+                return lambda msg, lvl: self._sink.on_node_log(nid, msg, lvl)
             instance._on_log = create_logger(node_id)
             instance._flush_pending_logs()
 
@@ -137,7 +180,7 @@ class NetworkExecutor(QObject):
                     
                     # Store result immediately
                     self.node_results[nid][name] = value
-                    self.node_output.emit(nid, {name: value})
+                    self._sink.on_node_output(nid, {name: value})
                     
                     # 1. REACTIVE DATA PROPAGATION
                     # exec_conns is defined below, but Python closures will find it
@@ -182,13 +225,13 @@ class NetworkExecutor(QObject):
         # 2.5 INIT NODES — run before the main graph (login, auth, data-init, etc.)
         await self._run_init_nodes()
         if self._is_stopped:
-            self.execution_finished.emit(False)
+            self._sink.on_execution_finished(False)
             return
 
         # If init_only, stop here — caller wants the init phase only
         # (e.g. immediately after loading a saved workflow).
         if init_only:
-            self.execution_finished.emit(True)
+            self._sink.on_execution_finished(True)
             return
 
         # 3. IDENTIFY ENTRY NODES
@@ -243,23 +286,38 @@ class NetworkExecutor(QObject):
                         continue
 
                     # Track each node execution as a task so it can be cancelled
-                    tasks = [self._track_task(self._run_single_node(nid)) for nid in layer]
-                    # Filter out None if _track_task returned None due to stop
-                    tasks = [t for t in tasks if t is not None]
-                    
-                    if tasks:
-                        results = await asyncio.gather(*tasks, return_exceptions=True)
-                        
-                        # Check for errors or cancellation in layer
-                        for res in results:
+                    task_pairs = []
+                    for nid in layer:
+                        task = self._track_task(self._run_single_node(nid))
+                        # Filter out None if _track_task returned None due to stop
+                        if task is not None:
+                            task_pairs.append((nid, task))
+
+                    if task_pairs:
+                        results = await asyncio.gather(*(t for _, t in task_pairs), return_exceptions=True)
+
+                        # Check for errors or cancellation in layer. Node-level
+                        # failures (exceptions caught by SafeRuntime) and escaped
+                        # plumbing exceptions are now signalled per node inside
+                        # _run_single_node_impl (R1/R1.1), so results here are
+                        # normally booleans. This loop remains as a task-level
+                        # backstop: if anything still reaches it as an Exception,
+                        # report it per node instead of printing and silently
+                        # dropping it. Cancellation means the user requested a
+                        # stop — that is not a node failure and keeps the stop
+                        # semantics intact.
+                        for (nid, _task), res in zip(task_pairs, results):
                             if isinstance(res, asyncio.CancelledError):
                                 self._is_stopped = True
                                 break
                             if isinstance(res, Exception):
-                                print(f"Error in layer execution: {res}")
+                                err = f"Node execution failed: {res}"
+                                self._sink.on_node_error(nid, err)
+                                self._sink.on_node_log(nid, err, "error")
+                                self._sink.on_node_finished(nid, "failed")
 
         finally:
-            self.execution_finished.emit(not self._is_stopped)
+            self._sink.on_execution_finished(not self._is_stopped)
 
     async def _run_init_nodes(self):
         """Execute init-priority nodes (init_priority > 0) sequentially before the main graph.
@@ -302,7 +360,7 @@ class NetworkExecutor(QObject):
                         show_ui=show_ui,
                     )
                 except Exception as e:
-                    self.node_log.emit(node_id, f"Prism bootstrap failed: {e}", "error")
+                    self._sink.on_node_log(node_id, f"Prism bootstrap failed: {e}", "error")
                 break
 
     async def _execute_flow(self, node_id: UUID):
@@ -333,13 +391,24 @@ class NetworkExecutor(QObject):
         self._currently_executing.add(node_id)
 
         try:
-            instance = self.node_instances[node_id]
             node_model = self.graph_manager.nodes.get(node_id)
+            instance = self.node_instances.get(node_id)
+            if instance is None:
+                # F-04b: node was skipped during prepare (unknown type). Stop this
+                # chain quietly — never raise a KeyError or abort the whole run.
+                if node_id not in self._skipped_nodes:
+                    self._skipped_nodes.add(node_id)
+                    name = node_model.node_id if node_model else node_id
+                    err = f"Unknown node type: {name} (skipped)"
+                    self._sink.on_node_error(node_id, err)
+                    self._sink.on_node_log(node_id, err, "error")
+                    self.node_results[node_id] = {}
+                return False
 
             # BYPASS: skip execution but pass exec flow through so the chain continues.
             if node_model and getattr(node_model, 'bypassed', False):
-                self.node_started.emit(node_id)
-                self.node_finished.emit(node_id, "success")
+                self._sink.on_node_started(node_id)
+                self._sink.on_node_finished(node_id, "success")
                 # Fire every exec_out so downstream nodes still run.
                 for conn in self.graph_manager.connections:
                     if conn.from_node == node_id and conn.is_exec:
@@ -360,7 +429,7 @@ class NetworkExecutor(QObject):
                             if not is_driven_by_flow:
                                 await self._run_single_node_impl(from_id, is_data_pull=True)
 
-            self.node_started.emit(node_id)
+            self._sink.on_node_started(node_id)
 
             # Reset all exec outputs
             for name, port in instance.outputs.items():
@@ -381,12 +450,35 @@ class NetworkExecutor(QObject):
                 self._executed_nodes.add(node_id)
                 result = result or {}
                 self.node_results[node_id].update(result)
-                self.node_output.emit(node_id, result)
-                self.node_finished.emit(node_id, "success")
+                self._sink.on_node_output(node_id, result)
+                self._sink.on_node_finished(node_id, "success")
                 return True
             else:
-                self.node_error.emit(node_id, error)
-                self.node_finished.emit(node_id, "failed")
+                self._sink.on_node_error(node_id, error)
+                self._sink.on_node_finished(node_id, "failed")
                 return False
+        except asyncio.CancelledError:
+            # R1.1: user-driven stop / cancellation is not a node failure — let
+            # the stop machinery report it (execution_finished(False)).
+            raise
+        except Exception as e:
+            # R1.1: an exception escaped the per-node safe wrapper (engine
+            # plumbing outside SafeRuntime — e.g. prepare, data-pull recursion,
+            # bypass chain, flow routing, or post-execute bookkeeping). In flow
+            # mode such an exception used to bubble out of the entry/init task
+            # and was dropped silently by asyncio ("Task exception was never
+            # retrieved") with no signals at all — or, when nested inside another
+            # node's execute, it was caught by the ANCESTOR's SafeRuntime and
+            # mis-attributed to the wrong node. Report it here for the node on
+            # the stack — correct attribution, exactly once — and let the run
+            # continue (F-04b pipeline semantics), the same way SafeRuntime
+            # handles node-execute failures. Duplicates cannot occur: SafeRuntime
+            # failures are returned (False, error), never raised, so they never
+            # reach this clause.
+            err = f"Node execution failed: {e}"
+            self._sink.on_node_error(node_id, err)
+            self._sink.on_node_log(node_id, err, "error")
+            self._sink.on_node_finished(node_id, "failed")
+            return False
         finally:
             self._currently_executing.discard(node_id)

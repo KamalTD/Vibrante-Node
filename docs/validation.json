@@ -15,20 +15,45 @@
       "errors": 0,
       "warnings": 0
     },
-    "06_backend_architecture.md": {
-      "ok": true,
-      "errors": 0,
-      "warnings": 4
-    },
     "01_introduction.md": {
       "ok": true,
       "errors": 0,
       "warnings": 2
     },
+    "12_examples_library.md": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
     "02_getting_started.md": {
       "ok": true,
       "errors": 0,
       "warnings": 3
+    },
+    "14_custom_nodes_api.md": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "08_api_reference.md": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "06_backend_architecture.md": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 4
+    },
+    "03_user_guide.md": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "09_advanced_topics.md": {
+      "ok": true,
+      "errors": 0,
+      "warnings": 0
     },
     "10_contribution_guide.md": {
       "ok": true,
@@ -45,32 +70,7 @@
       "errors": 0,
       "warnings": 0
     },
-    "09_advanced_topics.md": {
-      "ok": true,
-      "errors": 0,
-      "warnings": 0
-    },
     "05_node_development.md": {
-      "ok": true,
-      "errors": 0,
-      "warnings": 0
-    },
-    "03_user_guide.md": {
-      "ok": true,
-      "errors": 0,
-      "warnings": 0
-    },
-    "12_examples_library.md": {
-      "ok": true,
-      "errors": 0,
-      "warnings": 0
-    },
-    "14_custom_nodes_api.md": {
-      "ok": true,
-      "errors": 0,
-      "warnings": 0
-    },
-    "08_api_reference.md": {
       "ok": true,
       "errors": 0,
       "warnings": 0
@@ -87,35 +87,35 @@
       "category": "node",
       "message": "Node `build_scene_from_assets` mentioned in docs but not found in nodes/ or builtins.",
       "file": "01_introduction.md",
-      "line": 272
+      "line": 276
     },
     {
       "severity": "warning",
       "category": "node",
       "message": "Node `review_execution` mentioned in docs but not found in nodes/ or builtins.",
       "file": "01_introduction.md",
-      "line": 272
+      "line": 276
     },
     {
       "severity": "warning",
       "category": "node",
       "message": "Node `initialize_runtime_context` mentioned in docs but not found in nodes/ or builtins.",
       "file": "02_getting_started.md",
-      "line": 660
+      "line": 676
     },
     {
       "severity": "warning",
       "category": "node",
       "message": "Node `query_scene_context` mentioned in docs but not found in nodes/ or builtins.",
       "file": "02_getting_started.md",
-      "line": 661
+      "line": 677
     },
     {
       "severity": "warning",
       "category": "node",
       "message": "Node `plan_scene` mentioned in docs but not found in nodes/ or builtins.",
       "file": "02_getting_started.md",
-      "line": 662
+      "line": 678
     },
     {
       "severity": "warning",
@@ -319,6 +319,7 @@
     "prism_usd_update_department_layer",
     "prism_usd_update_sublayer",
     "python_script",
+    "scene_intent_extractor",
     "set_dict_value",
     "string_concat",
     "string_length",

@@ -24,7 +24,7 @@ from typing import Any, Dict, Optional
 
 
 class EnvironmentSerializer:
-    """JSON serializer with sorted keys and schema versioning."""
+    """JSON serializer with sorted keys. The schema version is reported via get_schema_version(); serialize() does not embed a version key in its output."""
 
     _schema_version = "1.0.0"
 

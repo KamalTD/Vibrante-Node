@@ -121,6 +121,15 @@ def add_ids(html_body):
         return f'<{tag} id="{hid}">{content}</{tag}>'
     return re.sub(r'<(h[123])>(.*?)</\1>', replacer, html_body, flags=re.S)
 
+LICENCE_FOOTER = '''<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>'''
+
 md = markdown.Markdown(extensions=['tables', 'fenced_code', 'toc', 'nl2br'])
 
 for filename, title in ALL_DOCS:
@@ -158,6 +167,7 @@ for filename, title in ALL_DOCS:
 {body}
 </main>
 <script>{JS}</script>
+{LICENCE_FOOTER}
 </body>
 </html>"""
     out_path = os.path.join(DOCS_OUT, out_name)
@@ -207,6 +217,7 @@ index_html = f"""<!DOCTYPE html>
 {release_cards}
 </div>
 </main>
+{LICENCE_FOOTER}
 </body>
 </html>"""
 with open(os.path.join(DOCS_OUT, "index.html"), "w", encoding="utf-8") as f:

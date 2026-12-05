@@ -137,31 +137,7 @@
             "node_id": "console_print",
             "position": [1360.0, 0.0],
             "parameters": {
-                "message": ""
-            },
-            "state": "idle"
-        },
-        {
-            "instance_id": "b2000001-0000-4000-8000-00000000000a",
-            "node_id": "sticky_note",
-            "position": [-1250.0, -180.0],
-            "parameters": {
-                "text": "TIER 6–7: Scene Intent + Plan\n\nExtract a SceneIntent from the prompt,\nenrich it, then generate a ScenePlan\nwith asset queries per zone.",
-                "color": "#2d5a8e",
-                "width": 660.0,
-                "height": 140.0
-            },
-            "state": "idle"
-        },
-        {
-            "instance_id": "b2000001-0000-4000-8000-00000000000b",
-            "node_id": "sticky_note",
-            "position": [-20.0, -180.0],
-            "parameters": {
-                "text": "TIER 8: Asset Intelligence\n\nDiscover → Validate → Rank → Recommend\nAll steps are deterministic, provider-agnostic,\nand inspection-ready. No downloads.",
-                "color": "#2d8e5a",
-                "width": 800.0,
-                "height": 140.0
+                "data": ""
             },
             "state": "idle"
         }
@@ -249,7 +225,7 @@
             "from_node": "b2000001-0000-4000-8000-000000000007",
             "from_port": "recommendations_json",
             "to_node":   "b2000001-0000-4000-8000-000000000009",
-            "to_port":   "message"
+            "to_port":   "data"
         },
         {
             "from_node": "b2000001-0000-4000-8000-000000000003",
@@ -262,6 +238,22 @@
             "from_port": "enriched_intent_json",
             "to_node":   "b2000001-0000-4000-8000-000000000008",
             "to_port":   "scene_intent_json"
+        }
+    ],
+    "sticky_notes": [
+        {
+            "id": "b2000001-0000-4000-8000-00000000000a",
+            "position": [-1250.0, -180.0],
+            "size": [660.0, 140.0],
+            "text": "TIER 6–7: Scene Intent + Plan\n\nExtract a SceneIntent from the prompt,\nenrich it, then generate a ScenePlan\nwith asset queries per zone.",
+            "color": "#2d5a8e"
+        },
+        {
+            "id": "b2000001-0000-4000-8000-00000000000b",
+            "position": [-20.0, -180.0],
+            "size": [800.0, 140.0],
+            "text": "TIER 8: Asset Intelligence\n\nDiscover → Validate → Rank → Recommend\nAll steps are deterministic, provider-agnostic,\nand inspection-ready. No downloads.",
+            "color": "#2d8e5a"
         }
     ]
 }

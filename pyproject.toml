@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,8 +7,13 @@ name = "vibrante-node"
 dynamic = ["version"]
 description = "VFX pipeline visual node editor — build, connect, and run DCC workflows without writing pipeline code"
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+# The GUI wheel aggregates components with different terms (AGPL-3.0-or-later,
+# MIT, Commercial, CC BY 4.0).  A single SPDX identifier would misrepresent the
+# aggregate, so a PEP 639 custom licence reference is asserted instead.  It
+# points at the hybrid notice in LICENSE; the per-path scope map lives in
+# LICENSES/README.md and packaging/DISTRIBUTION_NOTES.md.
+license = "LicenseRef-Vibrante-Node-Hybrid"
+license-files = ["LICENSE", "LICENSES/*", "COMMERCIAL_LICENSE.md", "CLA.md"]
 requires-python = ">=3.10"
 authors = [
     { name = "Mahmoud Kamal (KamalTD)", email = "m.kamalvfx@gmail.com" },
@@ -29,8 +34,12 @@ classifiers = [
     "Environment :: X11 Applications :: Qt",
 ]
 
-# Core runtime dependencies (no QScintilla, no AI — those are extras)
+# Core GUI dependencies (no QScintilla, no AI — those are extras).
+# The shared Qt-free runtime (including networkx, which is a hard runtime
+# dependency) is supplied by the vibrante-node-runtime distribution.  Pinning
+# the exact version keeps the three distributions in lockstep.
 dependencies = [
+    "vibrante-node-runtime==2.5.0",
     "PyQt5>=5.15,<6",
     "pydantic>=2.0",
     "toposort>=1.5",
@@ -45,19 +54,43 @@ editor = [
 ai = [
     "google-generativeai>=0.5",
 ]
-# Everything
+# MCP protocol dependency for the in-tree GUI compatibility shim
+# (`vibrante-mcp` -> vibrante_node.mcp_cli).  Guarded imports live in
+# src/runtime/mcp_runtime.py and mcp_transport.py.
+mcp = [
+    "mcp>=2.0.0,<3",
+]
+# Standalone Qt-free MCP entry point (Option C1).  Installs the vibrante-mcp
+# distribution, which owns the `vibrante_mcp` package and the canonical
+# `vibrante-mcp` console script.
+mcp-standalone = [
+    "vibrante-mcp==2.5.0",
+]
+# Test tooling - unit/integration tests with coverage (pytest-cov pulls coverage[toml])
+test = [
+    "pytest>=7",
+    "pytest-qt>=4",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=7,<8",
+    "networkx",
+    "mcp>=2.0.0,<3",
+]
+# Everything - union of the optional extras (core deps incl. runtime always installed)
 all = [
     "QScintilla>=2.13",
     "google-generativeai>=0.5",
+    "mcp>=2.0.0,<3",
+    "vibrante-mcp==2.5.0",
 ]
 
 [project.scripts]
 vibrante-node = "vibrante_node.app:main"
+vibrante-mcp = "vibrante_node.mcp_cli:main"
 
 [project.urls]
 Homepage = "https://vibrante-node.com"
-Repository = "https://github.com/KamalTDev/vibrante-node"
-"Bug Tracker" = "https://github.com/KamalTDev/vibrante-node/issues"
+Repository = "https://github.com/KamalTD/Vibrante-Node"
+"Bug Tracker" = "https://github.com/KamalTD/Vibrante-Node/issues"
 
 # ---------------------------------------------------------------------------
 # setuptools configuration
@@ -76,3 +109,10 @@ include = ["vibrante_node*", "src*"]
 # The wildcard below ensures setuptools includes whatever the hook copied.
 [tool.setuptools.package-data]
 vibrante_node = ["*", "**/*"]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true

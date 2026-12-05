@@ -16,7 +16,7 @@
 
 ## Known Nodes in Source
 
-Total: **181** node IDs
+Total: **182** node IDs
 
 ```
 Console Sink
@@ -191,6 +191,7 @@ prism_usd_sublayer_path
 prism_usd_update_department_layer
 prism_usd_update_sublayer
 python_script
+scene_intent_extractor
 set_dict_value
 string_concat
 string_length
@@ -206,14 +207,14 @@ while_loop
 
 ### `01_introduction.md`
 
-- 🟡 **[node]** line 272: Node `build_scene_from_assets` mentioned in docs but not found in nodes/ or builtins.
-- 🟡 **[node]** line 272: Node `review_execution` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 276: Node `build_scene_from_assets` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 276: Node `review_execution` mentioned in docs but not found in nodes/ or builtins.
 
 ### `02_getting_started.md`
 
-- 🟡 **[node]** line 660: Node `initialize_runtime_context` mentioned in docs but not found in nodes/ or builtins.
-- 🟡 **[node]** line 661: Node `query_scene_context` mentioned in docs but not found in nodes/ or builtins.
-- 🟡 **[node]** line 662: Node `plan_scene` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 676: Node `initialize_runtime_context` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `query_scene_context` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 678: Node `plan_scene` mentioned in docs but not found in nodes/ or builtins.
 
 ### `06_backend_architecture.md`
 

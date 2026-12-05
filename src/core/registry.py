@@ -32,7 +32,7 @@ class NodeRegistry:
         return definition
 
     @classmethod
-    def load_all(cls, directory: str):
+    def load_all(cls, directory: str) -> None:
         """
         Scans directory and subdirectories for .json files and registers them.
         """
@@ -46,7 +46,7 @@ class NodeRegistry:
         cls._load_directory(directory)
 
     @classmethod
-    def load_all_with_extras(cls, default_directory: str):
+    def load_all_with_extras(cls, default_directory: str) -> None:
         """
         Load nodes from the default directory plus any directories
         specified in the v_nodes_dir environment variable.
@@ -71,7 +71,7 @@ class NodeRegistry:
                     cls.load_node(path)
 
     @classmethod
-    def register_builtins(cls):
+    def register_builtins(cls) -> None:
         from src.nodes.builtins.nodes import (
             FileLoaderNode, DataProcessorNode, ConsoleSinkNode, 
             SequenceNode, SetVariableNode, GetVariableNode, 
@@ -265,8 +265,45 @@ class NodeRegistry:
     def list_node_ids(cls) -> List[str]:
         return list(cls._definitions.keys())
 
+    # ------------------------------------------------------------------
+    # Backward-compatible class-registry API
+    # (the class-registry surface formerly on ``src.nodes.base.NodeRegistry``)
+    #
+    # Registration and UI visibility are intentionally decoupled: ``register``
+    # only populates ``_classes`` (like the group-node registration in
+    # ``register_builtins``), so class-only nodes stay executable and loadable
+    # from saved workflows while remaining hidden from node discovery (the node
+    # search popup and library panel enumerate ``list_node_ids``/_definitions).
+    # ------------------------------------------------------------------
     @classmethod
-    def delete_node(cls, node_id: str, directory: str):
+    def register(cls, node_class: Type[BaseNode]) -> None:
+        """Register a node *class* directly (class-registry compatibility API).
+
+        The class is stored under ``node_class.name`` and its ``node_id`` is set
+        to the same value so the engine can resolve saved workflows by node id.
+        No ``NodeDefinitionJSON`` is created, so the node is **not** exposed to
+        the node search popup or the library panel.
+        """
+        node_class.node_id = node_class.name
+        cls._classes[node_class.name] = node_class
+
+    @classmethod
+    def get_node_class(cls, name: str) -> Optional[Type[BaseNode]]:
+        """Legacy alias for :meth:`get_class` (keyed by class name)."""
+        return cls._classes.get(name)
+
+    @classmethod
+    def list_nodes(cls) -> List[str]:
+        """Legacy listing of every registered *class* (includes hidden nodes).
+
+        Returns ``_classes`` keys — a superset of :meth:`list_node_ids` that also
+        contains hidden registrations (group nodes, script-loaded classes). Use
+        :meth:`list_node_ids` for the UI-visible definition list.
+        """
+        return list(cls._classes.keys())
+
+    @classmethod
+    def delete_node(cls, node_id: str, directory: str) -> None:
         if node_id in cls._definitions:
             del cls._definitions[node_id]
         if node_id in cls._classes:

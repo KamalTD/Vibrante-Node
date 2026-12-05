@@ -90,8 +90,18 @@ def test_chairs_assigned_to_table_cluster():
 
 def test_bottle_placed_on_table_surface():
     plan = get_semantic_layout_engine().build_layout(_western_room_assets(), "western_room")
-    assert len(plan.surface_placements) >= 1
-    # Bottle should be above floor (y > 0.5)
+    # Surface props that belong to a furniture cluster carry their surface height
+    # on the cluster member transform; the dedicated surface-placement stage only
+    # handles props that are not part of a cluster.
+    bottle_members = [
+        m for c in plan.clusters
+        for m in c.get("members", [])
+        if "bottle" in m.get("asset_id", "")
+    ]
+    assert bottle_members, "whiskey_bottle should be assigned to the table cluster"
+    for m in bottle_members:
+        assert m["relative_position"][1] > 0.5, "surface items must be above floor"
+    # Any surface placement that does occur must also be above the floor.
     for sp in plan.surface_placements:
         assert sp["position"][1] > 0.5, "surface items must be above floor"
 

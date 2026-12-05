@@ -186,3 +186,56 @@ def test_reset_restores_builtins():
     r.deregister_capability("karma")
     reset_capability_registry_for_tests()
     assert get_capability_registry().supports("karma")
+
+
+# ---------------------------------------------------------------------------
+# Catalog cohesion split (P4-1)
+# ---------------------------------------------------------------------------
+
+def test_catalog_module_is_importable_without_registry():
+    # The data catalog is a self-contained data-only module: it must not depend
+    # on the registry (no import cycle, no hidden coupling).
+    import importlib
+
+    catalog = importlib.import_module("src.runtime.capability_catalog")
+    assert isinstance(catalog.BUILTIN_CAPABILITIES, list)
+    assert isinstance(catalog.CAPABILITY_TYPES, frozenset)
+
+
+def test_registry_seeds_exactly_the_catalog():
+    from src.runtime.capability_catalog import BUILTIN_CAPABILITIES
+
+    # Reproduce the documented seeding contract (last write wins by id) so the
+    # registry's built-in set is pinned to the extracted catalog data.
+    expected = {}
+    for cap in BUILTIN_CAPABILITIES:
+        expected[cap["id"]] = {
+            "type": cap["type"],
+            "id": cap["id"],
+            "metadata": dict(cap.get("metadata", {})),
+        }
+    expected_sorted = sorted(expected.values(), key=lambda c: (c["type"], c["id"]))
+
+    assert get_capability_registry().query_capabilities() == expected_sorted
+
+
+def test_registry_reexports_catalog_objects():
+    # Backward-compatible surface: the same objects must remain importable from
+    # capability_registry after the catalog extraction.
+    from src.runtime.capability_catalog import (
+        BUILTIN_CAPABILITIES as CATALOG_BUILTINS,
+    )
+    from src.runtime.capability_catalog import CAPABILITY_TYPES as CATALOG_TYPES
+    from src.runtime import capability_registry as cr
+
+    assert CAPABILITY_TYPES is CATALOG_TYPES
+    assert cr._BUILTIN_CAPABILITIES is CATALOG_BUILTINS
+
+
+def test_public_behavior_consistent_with_catalog():
+    # Public behavior stays internally consistent: stats total equals the query
+    # length and every reported capability is resolvable via supports().
+    r = get_capability_registry()
+    caps = r.query_capabilities()
+    assert r.stats()["total"] == len(caps)
+    assert all(r.supports(c["id"]) for c in caps)

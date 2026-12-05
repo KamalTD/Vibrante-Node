@@ -1,28 +1,22 @@
-# Vibrante-Node AppImage requirements
+# Vibrante-Node AppImage dependency lock (exact pins)
 # ---------------------------------------------------------------------------
-# These are the MINIMUM version bounds used when building the AppImage.
-# The build script installs the vibrante-node wheel first (which brings in
-# PyQt5, pydantic, toposort), then installs the extras listed below.
+# This file is the reproducible build input for linux/appimage/build_appimage.sh.
+# Every requirement is pinned with ==; do not add ranges here.  Regenerate with
+#   python tools/gen_locks.py
+# after re-verifying the versions in a clean build environment.
 #
-# For a bit-for-bit reproducible rebuild, capture the post-install state:
-#   pip freeze > requirements-appimage.lock
-# and substitute this file with the .lock file in build_appimage.sh.
-# ---------------------------------------------------------------------------
-
-# Core GUI toolkit — pinned to the 5.15 LTS series
-PyQt5>=5.15,<6
-PyQt5-sip>=12.12
-
-# Data validation
-pydantic>=2.0
-
-# Topological sort for execution ordering
-toposort>=1.5
-
-# Optional: full code editor with Python syntax highlighting + autocomplete
-# Comment this line out to reduce the AppImage size by ~5 MB.
-QScintilla>=2.13
-
+# Python: 3.13.3 (the interpreter shipped inside the AppImage runtime)
 # Note: google-generativeai (AI features) is deliberately excluded from the
-# AppImage to keep the download size manageable (~50 MB vs ~200 MB with grpc).
-# Users who need AI features should install via pip instead.
+# AppImage.  Users who need AI features should install via pip.
+# ---------------------------------------------------------------------------
+PyQt5==5.15.11
+PyQt5-Qt5==5.15.2
+PyQt5-sip==12.18.0
+pydantic==2.12.5
+pydantic-core==2.41.5
+annotated-types==0.7.0
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+toposort==1.10
+networkx==3.6.1
+QScintilla==2.14.1

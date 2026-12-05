@@ -101,14 +101,31 @@ class RealizationStatistics:
             return [r.to_dict() for r in self._records[-n:]]
 
     def summary(self) -> Dict[str, Any]:
+        # Compute from the already-held snapshot instead of calling the
+        # public accessors: _lock is a non-reentrant threading.Lock, so
+        # re-entering it here would deadlock the caller.
         with self._lock:
-            n = len(self._records)
+            records = list(self._records)
+        n = len(records)
+        if not n:
             return {
-                "total":                 n,
-                "production_ready_rate": round(self.production_ready_rate(), 4),
-                "average_score":         round(self.average_score(), 4),
-                "average_collisions":    round(self.average_collisions(), 4),
+                "total":                 0,
+                "production_ready_rate": 0.0,
+                "average_score":         0.0,
+                "average_collisions":    0.0,
             }
+        return {
+            "total":                 n,
+            "production_ready_rate": round(
+                sum(1 for r in records if r.production_ready) / n, 4
+            ),
+            "average_score":         round(
+                sum(r.overall_score for r in records) / n, 4
+            ),
+            "average_collisions":    round(
+                sum(r.collision_count for r in records) / n, 4
+            ),
+        }
 
 
 # ---------------------------------------------------------------------------

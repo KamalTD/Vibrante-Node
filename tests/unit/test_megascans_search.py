@@ -87,7 +87,9 @@ def test_search_by_category():
     assert len(results) >= 1
 
 
-def test_search_returns_empty_when_no_token(monkeypatch):
+def test_search_works_without_token_public_catalogue(monkeypatch):
+    # The Fab public search API needs no auth for general catalogue searches;
+    # the token is only used for "my assets" queries (see module docstring).
     monkeypatch.delenv("VIBRANTE_MEGASCANS_TOKEN", raising=False)
     reset_megascans_auth_for_tests()
     reset_megascans_search_for_tests()
@@ -95,7 +97,7 @@ def test_search_returns_empty_when_no_token(monkeypatch):
     transport = _MockTransport()
     search._transport = transport
     results = search.search_assets("anything")
-    assert results == []
+    assert len(results) == 2
 
 
 def test_search_returns_empty_on_api_failure():

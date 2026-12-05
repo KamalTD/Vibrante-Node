@@ -37,8 +37,9 @@ def _minimal_pack(env="industrial_hangar") -> WorkflowPack:
 # ---------------------------------------------------------------------------
 
 def test_builtin_packs_count():
+    # 5 original packs (§30) + 8 §39 packs = 13 built-ins.
     packs = get_builtin_packs()
-    assert len(packs) == 5
+    assert len(packs) == 13
 
 
 def test_builtin_packs_names():
@@ -52,7 +53,14 @@ def test_builtin_packs_names():
 
 def test_builtin_packs_environments():
     envs = {p.environment_type for p in get_builtin_packs()}
-    assert envs == VALID_ENVIRONMENT_TYPES
+    # Every built-in pack must name a valid environment. Not every valid
+    # environment type has a dedicated built-in pack (VALID_ENVIRONMENT_TYPES
+    # is the broader catalogue), so this is a subset check.
+    assert envs <= VALID_ENVIRONMENT_TYPES
+    assert envs >= {
+        "industrial_hangar", "robotics_lab", "control_room",
+        "sci_fi_corridor", "abandoned_factory",
+    }
 
 
 def test_builtin_packs_are_valid():

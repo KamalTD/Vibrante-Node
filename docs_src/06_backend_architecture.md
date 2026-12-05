@@ -769,9 +769,11 @@ Every path through the Runtime Layer enforces:
 
 ### Running the MCP server (standalone)
 
+The MCP server is an optional extra. Install it and start the console entry point (or the source-checkout script):
+
 ```bash
-pip install "mcp>=1.0.0"
-python scripts/run_vibrante_mcp.py
+pip install "vibrante-node[mcp]"     # from a checkout: pip install ".[mcp]"
+vibrante-mcp                          # or: python scripts/run_vibrante_mcp.py
 ```
 
 The server blocks on stdio until the client disconnects. All 14 semantic tools are available. Houdini-dependent tools connect to the live bridge automatically when port 18811 is reachable.

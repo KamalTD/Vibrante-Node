@@ -113,8 +113,12 @@ class TestSketchfabProvider:
 
     def test_search_category_filter(self):
         result = SketchfabProvider().search(category="vehicle")
+        assert result.normalized_assets  # the filter must match something
         for asset in result.normalized_assets:
-            assert asset.category == "vehicle"
+            # Category search matches any category the asset is tagged with; the
+            # descriptor exposes the primary category and the optional secondary
+            # one, so the requested category must appear in one of them.
+            assert "vehicle" in {asset.category, asset.subcategory}
 
     def test_search_tag_filter(self):
         result = SketchfabProvider().search(category="", tags=["robot"])

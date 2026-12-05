@@ -1751,7 +1751,7 @@ async def _handle_review_execution(args: Dict[str, Any]) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def register_all_tools(transport=None) -> "MCPToolRegistry":
-    """Register all 12 semantic orchestration tools.
+    """Register all 14 semantic orchestration tools.
 
     If `transport` is supplied (an MCPTransport instance) the tools are also
     forwarded to it via transport.register_tool(). This allows callers to do

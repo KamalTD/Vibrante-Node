@@ -9,6 +9,18 @@ SAFETY RULE: No tool may expose arbitrary Python execution, raw Houdini
 mutations, or bypass the validation / approval / transaction pipeline.
 All requests are routed through the existing Tier 1–3 pipeline.
 
+DEPRECATED (2026-10-11, R5 Phase 1 — read-only audit + approved deprecation):
+    This module and ``McpServerRuntime`` are deprecated and scheduled for
+    removal in a future release (after separate user approval). The current MCP
+    stdio server is ``scripts/run_vibrante_mcp.py`` — ``MCPTransport``
+    (src.runtime.mcp_transport) + ``register_all_tools()``
+    (src.runtime.mcp_tool_registry) — exposing 14 semantic tools.
+    The class below remains fully functional: all six ``vibrante_*`` tool IDs,
+    schemas, handlers, and dispatch/lifecycle behavior are unchanged; only a
+    ``DeprecationWarning`` is emitted at construction time.
+    NOTE: the legacy ``vibrante_query_audit`` tool has no confirmed direct
+    replacement in the current 14-tool surface.
+
 Exposed tools:
     vibrante_plan_workflow        — intent → validated execution plan
     vibrante_preview_plan         — validate a plan without executing
@@ -28,7 +40,19 @@ Public API:
 
 import json
 import threading
+import warnings
 from typing import Any, Callable, Coroutine, Dict, List, Optional
+
+# Deprecation notice (R5 Phase 1, 2026-10-11). Emitted once per construction at
+# the public boundary (McpServerRuntime.__init__); the singleton factory caches
+# the instance, so ordinary use warns a single time per process.
+_DEPRECATION_MSG = (
+    "McpServerRuntime (src.runtime.mcp_server_runtime) is deprecated. "
+    "Use the current MCP stdio server: `scripts/run_vibrante_mcp.py` "
+    "(MCPTransport + register_all_tools — 14 semantic tools). "
+    "Note: the legacy `vibrante_query_audit` tool has no confirmed direct "
+    "replacement in the current 14-tool surface."
+)
 
 # ---------------------------------------------------------------------------
 # Built-in tool schemas (MCP-format inputSchema)
@@ -197,11 +221,20 @@ _BUILTIN_HANDLERS: Dict[str, Callable[..., Coroutine]] = {
 class McpServerRuntime:
     """Virtual MCP server exposing structured Vibrante runtime tools.
 
+    DEPRECATED (R5 Phase 1, 2026-10-11) — scheduled for removal after separate
+    user approval. Prefer the current MCP stdio server:
+    ``scripts/run_vibrante_mcp.py`` (MCPTransport + register_all_tools, 14
+    semantic tools). The legacy ``vibrante_query_audit`` capability has no
+    confirmed direct replacement in the current 14-tool surface.
+    A ``DeprecationWarning`` is emitted when this class is instantiated; all
+    tool IDs, schemas, handlers, and behavior remain unchanged.
+
     Provides the tool registry and request dispatch layer. Actual transport
     (stdio / SSE) is wired by the caller when connecting to real MCP clients.
     """
 
     def __init__(self) -> None:
+        warnings.warn(_DEPRECATION_MSG, DeprecationWarning, stacklevel=2)
         self._lock    = threading.Lock()
         self._tools:    Dict[str, Dict[str, Any]] = {}
         self._handlers: Dict[str, Callable]        = {}

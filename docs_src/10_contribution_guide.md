@@ -1,5 +1,9 @@
 ﻿# Contribution Guide
 
+> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
+> wheels or source distributions. Install it from the source repository before
+> following this page.
+
 This guide covers everything you need to contribute to Vibrante-Node — from setting up your environment to submitting a pull request. Read it fully before opening your first PR.
 
 ---
@@ -19,7 +23,7 @@ Vibrante-Node is built on three commitments:
 ## 2. Repository Structure
 
 ```
-node_based_app/
+Vibrante-Node/
 ├── src/                        # Core application source
 │   ├── core/
 │   │   ├── engine.py           # Async execution engine (NetworkExecutor)
@@ -53,16 +57,14 @@ node_based_app/
 │   └── qt_compat.py            # PyQt5/PyQt6 compatibility shim
 ├── nodes/                      # JSON node definitions (user-visible)
 ├── plugins/
-│   ├── houdini/                # Houdini plugin package
-│   │   ├── vibrante_node.json  # Houdini package file
-│   │   ├── v_nodes_houdini/    # Houdini-specific JSON nodes
-│   │   ├── v_scripts_houdini/  # Scripts menu .py files
-│   │   └── houdini/            # Added to HOUDINI_PATH
-│   └── maya/                   # Maya headless plugin
+│   └── houdini/                # Houdini plugin package (the only DCC plugin)
+│       ├── vibrante_node.json  # Houdini package file
+│       ├── v_nodes_houdini/    # Houdini-specific JSON nodes
+│       ├── v_scripts_houdini/  # Scripts menu .py files
+│       └── houdini/            # Added to HOUDINI_PATH
 ├── tests/                      # pytest test suite
 │   ├── unit/                   # Unit tests for individual nodes and utilities
-│   ├── integration/            # Multi-node workflow tests
-│   └── ui/                     # pytest-qt UI tests
+│   └── integration/            # Multi-node workflow tests
 ├── docs_src/                   # Documentation source (Markdown)
 ├── examples/                   # Example workflows (.json files)
 ├── icons/                      # SVG/PNG icons for nodes
@@ -85,8 +87,8 @@ node_based_app/
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/vibrante-node.git
-cd vibrante-node/node_based_app
+git clone https://github.com/KamalTD/Vibrante-Node.git
+cd Vibrante-Node
 
 # Create and activate a virtual environment
 python -m venv .venv
@@ -106,8 +108,8 @@ pip install QScintilla
 # Run the application
 python -m src.main
 
-# Run the test suite
-pytest
+# Run the test suite (per directory — see the Testing section)
+pytest tests/unit
 ```
 
 ### requirements.txt Key Dependencies
@@ -116,11 +118,14 @@ pytest
 |---------|---------|
 | `PyQt5` | UI framework |
 | `pydantic>=2.0` | Data models and validation |
-| `urllib.request` | HTTP (stdlib, no install required) |
-| `Pillow` | PIL image processing node |
+| `toposort` | Topological sort for execution order |
+| `networkx` | Graph algorithms |
+| `mcp>=2.0.0,<3` | MCP server mode (optional `mcp` extra) |
+| `QScintilla` | Full code editor (optional `editor` extra) |
 | `pytest` | Test runner |
 | `pytest-qt` | Qt widget testing |
 | `pytest-asyncio` | Async test support |
+| `pytest-cov` | Coverage reporting |
 
 ### IDE Configuration
 
@@ -413,10 +418,8 @@ tests/
 │   ├── test_registry.py        # Registry load tests
 │   ├── test_models.py          # Pydantic model validation
 │   └── test_engine.py          # Execution engine tests
-├── integration/
-│   └── test_workflows.py       # End-to-end workflow execution
-└── ui/
-    └── test_canvas.py          # pytest-qt widget tests
+└── integration/
+    └── test_workflows.py       # End-to-end workflow execution
 ```
 
 ### Writing a node test
@@ -499,23 +502,22 @@ def test_canvas_search_opens(main_window, qtbot):
 ### Running tests
 
 ```bash
-# Run all tests
-pytest
+# Run a single module (recommended)
+pytest tests/unit/test_registry.py -v
 
-# Run with verbose output
-pytest -v
-
-# Run a specific file
-pytest tests/unit/test_nodes.py
+# Run a whole directory
+pytest tests/unit
+pytest tests/integration
 
 # Run with coverage
-pytest --cov=src --cov-report=term-missing
-
-# Run only UI tests (requires display)
-pytest tests/ui/ -v
+pytest tests/unit --cov=src --cov-report=term-missing
 ```
 
-All tests in `tests/unit/` and `tests/integration/` must pass before a PR is merged. UI tests are optional in headless CI environments but must pass locally.
+All tests in `tests/unit/` and `tests/integration/` must pass before a PR is merged.
+
+> **Do not run the entire test tree in a single `pytest` process** (documented host constraint F-05). Run per-directory or per-file as shown above; CI shards the suite across separate processes, one pytest process per shard.
+
+> **Registered markers only.** `pytest` runs with `--strict-markers` (set in `pytest.ini`), so any custom marker must be declared in the `markers` section of `pytest.ini`. An unregistered marker fails the run with `'<marker>' not found in 'markers' configuration option`.
 
 ---
 
@@ -549,7 +551,7 @@ Reference issue numbers where applicable: `Fixes #42`.
 
 ### What reviewers check
 
-1. **Does it break existing tests?** Run `pytest` and confirm all pass.
+1. **Does it break existing tests?** Run `pytest tests/unit` (or the affected modules) and confirm all pass.
 2. **Does it break existing workflows?** Load the sample workflows in `examples/` and verify they still run.
 3. **Is the API additive?** No removed or renamed public methods or signals.
 4. **Is the JSON format backward-compatible?** New fields must be optional with defaults.

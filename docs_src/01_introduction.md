@@ -1,5 +1,9 @@
 ﻿# Vibrante-Node v2.5.0 — Introduction
 
+> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
+> wheels or source distributions. Install it from the source repository before
+> following this page.
+
 **Vibrante-Node** is a Python node-based visual framework for building modular systems through connected nodes and data flows. It provides an intuitive graph interface where complex logic can be constructed visually by linking nodes together.
 
 The platform focuses on flexibility, extensibility, and developer productivity — making it suitable for building visual pipelines, automation workflows, and data-processing graphs across any domain. Node-based systems allow complex operations to be organized as interconnected components rather than traditional linear code structures, improving clarity and scalability in large workflows.
@@ -9,7 +13,7 @@ The platform focuses on flexibility, extensibility, and developer productivity �
 - **Visual Workflow Orchestration** — build, run, and inspect complex multi-step workflows by wiring together reusable node blocks on an interactive PyQt5 canvas. Data flows left-to-right, execution flows via exec pins, and every wire value is inspectable after a run.
 - **Programmatic Automation** — drive the execution engine via the scripting console or Python API without UI interaction.
 - **DCC Integration** — build and control Houdini, Maya, and Blender scenes through live bridge and headless executor nodes.
-- **AI-Assisted Orchestration** *(optional advanced feature)* — Claude, Codex CLI, Cursor, or any MCP-compatible AI client connects to the built-in MCP server (`scripts/run_vibrante_mcp.py`), accessing tools for scene inspection, planning, validation, and structured scene execution.
+- **AI-Assisted Orchestration** *(optional advanced feature)* — Claude, Codex CLI, Cursor, or any MCP-compatible AI client connects to the built-in MCP server (`vibrante-mcp` console entry point, or `scripts/run_vibrante_mcp.py` from a source checkout), accessing tools for scene inspection, planning, validation, and structured scene execution.
 
 ---
 
@@ -80,7 +84,7 @@ Developers who want to build automated systems with a visual interface without w
 
 ### AI Developers and ML Engineers
 
-Developers who want Claude, Codex CLI, Cursor, or another MCP-compatible AI to build, inspect, and modify Houdini scenes autonomously under human supervision. They run `scripts/run_vibrante_mcp.py`, configure their AI client, and then describe in natural language what they want built. The AI uses the planning and validation tools; the human reviews the generated plan and approves high-risk operations before execution.
+Developers who want Claude, Codex CLI, Cursor, or another MCP-compatible AI to build, inspect, and modify Houdini scenes autonomously under human supervision. They run `vibrante-mcp` (or `scripts/run_vibrante_mcp.py` from a source checkout), configure their AI client, and then describe in natural language what they want built. The AI uses the planning and validation tools; the human reviews the generated plan and approves high-risk operations before execution.
 
 **Typical tasks**: AI-driven scene assembly, iterative procedural content generation, natural-language Houdini automation, multi-agent production pipelines.
 
@@ -121,11 +125,11 @@ Developers who want Claude, Codex CLI, Cursor, or another MCP-compatible AI to b
 
 ### Advanced Runtime Extensions *(optional — v2.4.0+)*
 
-Available when `mcp>=1.0.0` is installed. Headless — no Qt or display server required.
+Available when `mcp>=2.0.0,<3` is installed. Headless — no Qt or display server required.
 
 | Feature | Description | Entry Point |
 |---|---|---|
-| **MCP Server** | 14 tools for Claude Desktop, Codex CLI, and Cursor: scene inspection, planning, validation, scene building, and execution | `scripts/run_vibrante_mcp.py` |
+| **MCP Server** | 14 tools for Claude Desktop, Codex CLI, and Cursor: scene inspection, planning, validation, scene building, and execution | `vibrante-mcp` (or `scripts/run_vibrante_mcp.py`) |
 | **Generic MCP Client Nodes** | Connect any MCP server from inside a workflow | `mcp_server_init`, `mcp_list_tools`, `mcp_call_tool` |
 | **Houdini AI Nodes** | 200+ nodes across 18 intelligence tiers: semantic scene intent, asset intelligence, spatial layout, environment construction, lighting, lookdev, and reality validation | `hou_mcp_*` nodes |
 | **Transaction System** | Validated, recorded, reversible mutations with optional rollback | `hou_mcp_transaction` |

@@ -54,15 +54,15 @@ Vibrante-Node is organized into four required layers plus one optional extension
 └─────────────────────────────────────────────────────────┘
 ```
 
-The Runtime Extensions are an optional addition in v2.4.0 — `scripts/run_vibrante_mcp.py` starts the full runtime without importing Qt.
+The Runtime Extensions are an optional addition in v2.4.0 — the `vibrante-mcp` console entry point (or `scripts/run_vibrante_mcp.py` from a source checkout) starts the full runtime without importing Qt.
 
 ### Key Files
 
 | File | Responsibility |
 |------|---------------|
-| `scripts/run_vibrante_mcp.py` | MCP server entry point (headless mode) |
+| `vibrante-mcp` (`scripts/run_vibrante_mcp.py` from a checkout) | MCP server entry point (headless mode) |
 | `src/runtime/mcp_transport.py` | MCP stdio server — list/call tool handlers |
-| `src/runtime/mcp_tool_registry.py` | 12 semantic MCP tools, `register_all_tools()` |
+| `src/runtime/mcp_tool_registry.py` | 14 semantic MCP tools, `register_all_tools()` |
 | `src/runtime/semantic_execution.py` | `SemanticExecutor` — intent → ops → transaction |
 | `src/runtime/ai_planner.py` | `AIPlanner` — NL → structured execution plan |
 | `src/runtime/intent_parser.py` | `IntentParser` — keyword → intent with LLM enhancement |
@@ -93,7 +93,7 @@ The Runtime Extensions are an optional addition in v2.4.0 — `scripts/run_vibra
 
 ## 2. Runtime Layer — AI Orchestration (Tiers 1–6)
 
-The `src/runtime/` module is the orchestration seam between AI/graph nodes and the Houdini bridge. It operates fully independently of the Qt UI and can be started headlessly via `scripts/run_vibrante_mcp.py`.
+The `src/runtime/` module is the orchestration seam between AI/graph nodes and the Houdini bridge. It operates fully independently of the Qt UI and can be started headlessly via the `vibrante-mcp` console entry point (or `scripts/run_vibrante_mcp.py` from a source checkout).
 
 ### Design Rules (Non-Negotiable)
 
@@ -114,7 +114,7 @@ The `src/runtime/` module is the orchestration seam between AI/graph nodes and t
 | 3 | `llm_provider`, `intent_parser`, `contextual_reasoning`, `ai_planner`, `plan_validator`, `approval_pipeline`, `planning_memory` | Controlled AI planning pipeline with approval gate |
 | 4 | `agent_runtime`, `distributed_runtime`, `multi_dcc_runtime`, `knowledge_graph`, `workflow_federation`, `runtime_federation_api` | Supervised agents, distributed workers, multi-DCC routing, federated workflows |
 | 5 | `workflow_optimizer`, `runtime_analytics`, `predictive_execution`, `recommendation_engine`, `execution_quality`, `studio_knowledge` | Advisory analytics — no execution authority |
-| 6 | `runtime_identity`, `runtime_bootstrap`, `runtime_prompt_context`, `mcp_session`, `mcp_tool_registry`, `mcp_transport` | Full MCP server: 12 semantic tools, stdio transport, session management |
+| 6 | `runtime_identity`, `runtime_bootstrap`, `runtime_prompt_context`, `mcp_session`, `mcp_tool_registry`, `mcp_transport` | Full MCP server: 14 semantic tools, stdio transport, session management |
 
 ### MCP Transport Architecture (Tier 6)
 
@@ -699,7 +699,7 @@ Every keystroke in a widget triggers `_propagate_all_outputs()`. For deeply conn
 - [Automation API](AUTOMATION_API.md) — `NodeRegistry` hot-reload, scene manipulation from scripts, MCP runtime API
 - [Technical Reference](DOCUMENTATION.md) — complete signal catalogue, model schemas, MCP tool reference
 - `src/runtime/` — Runtime Layer source (40+ modules, Tiers 1–6)
-- `scripts/run_vibrante_mcp.py` — MCP server entry point
+- `vibrante-mcp` (`scripts/run_vibrante_mcp.py` from a checkout) — MCP server entry point
 - `src/core/engine.py` — `NetworkExecutor` source
 - `src/core/registry.py` — `NodeRegistry` source
 - `src/core/models.py` — Pydantic models source

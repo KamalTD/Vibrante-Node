@@ -147,6 +147,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </nav>
 <main class="content">
 <h1 id="vibrante-node-developer-guide">Vibrante-Node — Developer Guide</h1>
+<div style="border-left:4px solid #f9e2af;background:#2a2a1f;padding:10px 14px;margin:16px 0"><strong>Distribution note (2.5.0):</strong> <code>plugins/houdini/</code> is not shipped in the PyPI wheels or source distributions. Install it from the source repository before following this page.</div>
 <p><strong>Version:</strong> v2.5.0 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
 <p>This guide describes the internal architecture of Vibrante-Node: the execution engine, node registry, serialization system, Qt threading model, runtime layer, environment management, and plugin architecture. It is written for contributors, pipeline TDs, and developers who need to understand what happens between a user pressing Run (or an automation script triggering execution) and the last node completing.</p>
 <hr />
@@ -213,7 +214,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </tr>
 <tr>
 <td><code>src/runtime/mcp_tool_registry.py</code></td>
-<td>12 semantic MCP tools, <code>register_all_tools()</code></td>
+<td>14 semantic MCP tools, <code>register_all_tools()</code></td>
 </tr>
 <tr>
 <td><code>src/runtime/semantic_execution.py</code></td>
@@ -376,7 +377,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <tr>
 <td>6</td>
 <td><code>runtime_identity</code>, <code>runtime_bootstrap</code>, <code>runtime_prompt_context</code>, <code>mcp_session</code>, <code>mcp_tool_registry</code>, <code>mcp_transport</code></td>
-<td>Full MCP server: 12 semantic tools, stdio transport, session management</td>
+<td>Full MCP server: 14 semantic tools, stdio transport, session management</td>
 </tr>
 </tbody>
 </table>
@@ -864,6 +865,14 @@ async def execute(self, inputs):
 <li><code>docs_src/06_backend_architecture.md</code> — deeper execution flow detail with ASCII diagrams</li>
 <li><code>docs_src/07_frontend_architecture.md</code> — Qt canvas architecture in full depth</li>
 </ul>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {

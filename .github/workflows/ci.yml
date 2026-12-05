@@ -1,0 +1,261 @@
+name: CI
+
+# Audit remediation T2.2 (findings F-05 / F-20) + P6-R3.
+# This workflow is intended to be a BLOCKING quality gate:
+#   * `syntax` and `build` are hard gates;
+#   * `tests` is a hard gate sharded into independent, bounded jobs — one pytest
+#     process per shard — so the whole suite is never run in a single process
+#     (documented F-05 host constraint);
+#   * coverage is accumulated across shards and published as a coverage.xml
+#     artifact, but is NOT a gate (no --cov-fail-under in this phase);
+#   * lint is advisory and lives in its own job, separate from the test/build gates.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Fast, hermetic checks — hard gate.
+  # ---------------------------------------------------------------------------
+  syntax:
+    name: Syntax / import check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile all sources
+        run: python -m compileall -q src vibrante_node scripts tests
+
+  # ---------------------------------------------------------------------------
+  # Lint — advisory and isolated from the test/build gates (this phase).
+  # ---------------------------------------------------------------------------
+  lint:
+    name: Lint (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ruff (advisory)
+        run: |
+          pip install ruff
+          ruff check src --output-format=github || echo "::warning::ruff reported findings (advisory)"
+
+  # ---------------------------------------------------------------------------
+  # Test suite — BLOCKING, offscreen Qt, sharded into independent bounded jobs.
+  # Each matrix leg is one pytest process over a disjoint 1/6 slice of the test
+  # files (round-robin over the sorted file list), bounded by `timeout`.
+  # ---------------------------------------------------------------------------
+  tests:
+    name: Tests (py${{ matrix.python }} shard ${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      COVERAGE_FILE: .coverage.${{ matrix.python }}.${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python }}"
+          cache: pip
+
+      - name: Install Qt system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libegl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+
+      - name: Install dependencies (declared, reproducible)
+        # Installs the project's declared dependency set (runtime + test tooling,
+        # including pytest-cov); the AI extra is lazily imported (F-09).
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests (shard ${{ matrix.shard }}/6)
+        # `timeout` bounds each shard; the whole suite is never a single process.
+        run: |
+          mapfile -t FILES < <(find tests -name 'test_*.py' | sort)
+          total=${#FILES[@]}
+          sel=()
+          for ((i = ${{ matrix.shard }} - 1; i < total; i += 6)); do
+            sel+=("${FILES[$i]}")
+          done
+          timeout 1200 python -m pytest "${sel[@]}" -q \
+            --junitxml="junit-py${{ matrix.python }}-shard${{ matrix.shard }}.xml" \
+            --cov=src --cov-branch --cov-report= \
+            -p no:cacheprovider
+
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-py${{ matrix.python }}-shard${{ matrix.shard }}
+          path: junit-py${{ matrix.python }}-shard${{ matrix.shard }}.xml
+          if-no-files-found: ignore
+
+      - name: Upload coverage data
+        # Only on success, so a failed shard never contributes to the union.
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-py${{ matrix.python }}-shard${{ matrix.shard }}
+          path: ${{ env.COVERAGE_FILE }}
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true   # .coverage* is a hidden file (upload-artifact v4)
+
+  # ---------------------------------------------------------------------------
+  # Windows compatibility leg — BLOCKING and sharded (F-05: exactly one pytest
+  # process per shard). Windows is a declared OS (classifier "Operating System ::
+  # Microsoft :: Windows") and PyQt5 / QScintilla publish win_amd64 wheels, so
+  # the suite is exercised on a real Windows runner. Only the primary
+  # interpreter (3.12) is covered, keeping the matrix smallest-viable.
+  #
+  # macOS is deliberately NOT added here (P6-R7): QScintilla 2.14.1 ships only a
+  # macosx_10_13_x86_64 wheel, so `pip install -r requirements.txt` fails on the
+  # arm64 `macos-latest` runner, and macOS is not a declared classifier. See
+  # REMEDIATION_PLAN.md 9.37 for the blocker and the recommended next action.
+  # ---------------------------------------------------------------------------
+  tests-windows:
+    name: Tests (windows-latest py${{ matrix.python }} shard ${{ matrix.shard }}/6)
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12"]
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "${{ matrix.python }}"
+          cache: pip
+
+      - name: Install dependencies (declared, reproducible)
+        # Same declared set as the Linux leg; the AI extra is lazily imported
+        # (F-09). No apt/Qt system libraries are needed on Windows (wheels bundle
+        # Qt). No coverage here, so the Linux coverage union is untouched.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests (shard ${{ matrix.shard }}/6)
+        # Portable, OS-independent shard selector: bash `mapfile` and the GNU
+        # `timeout` binary are unavailable on the Windows runner, so the
+        # round-robin selection and the 1200 s bound are expressed in Python.
+        # The selection is identical to the Linux `find tests -name 'test_*.py'
+        # | sort` + `i % 6` scheme (verified locally: 352 files, disjoint,
+        # complete, same first-entry order).
+        shell: bash
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: "6"
+          PYVER: ${{ matrix.python }}
+        run: |
+          python - <<'PY'
+          import os, subprocess, sys
+          shard = int(os.environ["SHARD"]); shards = int(os.environ["SHARDS"])
+          files = sorted(
+              os.path.join(root, f).replace(os.sep, "/")
+              for root, _, fs in os.walk("tests")
+              for f in fs
+              if f.startswith("test_") and f.endswith(".py")
+          )
+          sel = [f for i, f in enumerate(files) if i % shards == shard - 1]
+          print(f"shard {shard}/{shards}: selected {len(sel)}/{len(files)} files")
+          assert sel, "no test files selected for this shard"
+          cmd = [sys.executable, "-m", "pytest", *sel, "-q",
+                 f"--junitxml=junit-windows-py{os.environ['PYVER']}-shard{shard}.xml",
+                 "-p", "no:cacheprovider"]
+          try:
+              sys.exit(subprocess.run(cmd, timeout=1200).returncode)
+          except subprocess.TimeoutExpired:
+              print("shard exceeded the 1200 s bound", file=sys.stderr)
+              sys.exit(124)
+          PY
+
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-windows-py${{ matrix.python }}-shard${{ matrix.shard }}
+          path: junit-windows-py${{ matrix.python }}-shard${{ matrix.shard }}.xml
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # Coverage — combine the shards of the primary interpreter only. Runs only
+  # when every test shard passed (needs: tests), so partial runs are never
+  # published as a complete report. No threshold.
+  # ---------------------------------------------------------------------------
+  coverage:
+    name: Combine coverage
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Download coverage data (primary interpreter only)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-py3.12-shard*
+          merge-multiple: true
+      - name: Combine and report
+        run: |
+          python -m coverage combine
+          python -m coverage report -m
+          python -m coverage xml -o coverage.xml
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Packaging smoke test — hard gate (wheel/sdist must build). Release packaging
+  # (linux-release.yml) is unchanged.
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build wheel + sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build wheel setuptools
+          python -m build
+      - name: Upload dist artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: warn

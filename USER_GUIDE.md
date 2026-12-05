@@ -590,23 +590,24 @@ Run the Vibrante runtime as a standalone MCP server and connect Claude Desktop, 
 Houdini → Vibrante-Node menu → Launch Vibrante-Node
 ```
 
-**Step 2 — Start the MCP server:**
+**Step 2 — Start the MCP server** (install the optional `mcp` extra first: `pip install "vibrante-node[mcp]"`, or `pip install -r requirements.txt` from a checkout):
 ```bash
-python scripts/run_vibrante_mcp.py
+vibrante-mcp                          # installed console entry point
+python scripts/run_vibrante_mcp.py    # source checkout
 ```
 
 **Step 3 — Configure your AI client.** See [README.md](README.md) for Claude Desktop, Codex CLI, and Cursor configuration.
 
 **Step 4 — In your AI client session:**
 
-Call `initialize_runtime_context` first, then use any of the 12 semantic tools:
+Call `initialize_runtime_context` first, then use any of the 14 semantic tools:
 
 | Category | Tools |
 |---|---|
-| Runtime | `initialize_runtime_context`, `query_runtime_state`, `query_scene_context` |
+| Runtime | `initialize_runtime_context`, `query_runtime_state`, `query_scene_context`, `check_vibrante_config` |
 | Knowledge | `query_capabilities`, `query_workflow_templates`, `query_examples` |
 | Planning | `plan_scene`, `preview_execution`, `validate_execution_plan` |
-| Execution | `execute_workflow_transaction`, `review_execution` |
+| Execution | `execute_workflow_transaction`, `build_scene_from_assets`, `review_execution` |
 | Node Info | `query_node_parameters` |
 
 ### Runtime Safety Rules
@@ -729,7 +730,7 @@ Two buttons at the bottom-left of the Preferences dialog:
 | "Unknown publisher" on exe | Unsigned binary | Expected for dev builds; see `tools/sign_release.ps1` |
 | Loop appears to hang | While loop condition never becomes False | Add a `loop_break` node or verify condition logic |
 | Type mismatch warning in log | Connected ports of different types | Informational only — connection still works; `any` ports are always compatible |
-| MCP server won't start | `mcp` package missing | `pip install "mcp>=1.0.0"` |
+| MCP server won't start | `mcp` package missing | `pip install "mcp>=2.0.0,<3"` |
 | `query_scene_context` returns "bridge not available" | Houdini bridge not running | Launch Vibrante-Node from Houdini menu bar; verify `VIBRANTE_HOU_PORT` |
 | `execute_workflow_transaction` returns `pending_approval` | Plan marked as high-risk | Supply `approver="your_name"` argument to authorize execution |
 | `hou_mcp_ai_plan` not in library | Houdini plugin path missing | Set `v_nodes_dir` to `plugins/houdini/v_nodes_houdini/` in Preferences → Application Paths |

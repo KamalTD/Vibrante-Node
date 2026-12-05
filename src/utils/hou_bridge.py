@@ -31,7 +31,7 @@ class HouBridge:
         self._id = 0
         self._lock = __import__("threading").Lock()
 
-    def connect(self):
+    def connect(self) -> None:
         if self._sock:
             return
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -40,7 +40,7 @@ class HouBridge:
         sock.connect((self.host, self.port))
         self._sock = sock
 
-    def disconnect(self):
+    def disconnect(self) -> None:
         if self._sock:
             try:
                 self._sock.close()
@@ -104,102 +104,102 @@ class HouBridge:
     # High-level API
     # ------------------------------------------------------------------
 
-    def ping(self):
+    def ping(self) -> dict:
         """Check if the server is alive."""
         return self._send("ping")
 
-    def create_node(self, parent, node_type, name=""):
+    def create_node(self, parent, node_type, name="") -> dict:
         """Create a new node in the Houdini scene."""
         return self._send("create_node", {
             "parent": parent, "type": node_type, "name": name
         })
 
-    def delete_node(self, path):
+    def delete_node(self, path) -> dict:
         """Delete a node."""
         return self._send("delete_node", {"path": path})
 
-    def set_parm(self, node, parm, value):
+    def set_parm(self, node, parm, value) -> dict:
         """Set a single parameter value."""
         return self._send("set_parm", {"node": node, "parm": parm, "value": value})
 
-    def get_parm(self, node, parm):
+    def get_parm(self, node, parm) -> dict:
         """Get a single parameter value."""
         return self._send("get_parm", {"node": node, "parm": parm})
 
-    def set_parms(self, node, parms):
+    def set_parms(self, node, parms) -> dict:
         """Set multiple parameters at once."""
         return self._send("set_parms", {"node": node, "parms": parms})
 
-    def get_parms(self, node):
+    def get_parms(self, node) -> dict:
         """Get all parameter values."""
         return self._send("get_parms", {"node": node})
 
-    def connect_nodes(self, from_node, to_node, output=0, input_idx=0):
+    def connect_nodes(self, from_node, to_node, output=0, input_idx=0) -> dict:
         """Connect output of one node to input of another."""
         return self._send("connect_nodes", {
             "from": from_node, "to": to_node,
             "output": output, "input": input_idx
         })
 
-    def cook_node(self, path, force=False):
+    def cook_node(self, path, force=False) -> dict:
         """Force cook a node."""
         return self._send("cook_node", {"path": path, "force": force})
 
-    def run_code(self, code):
+    def run_code(self, code) -> dict:
         """Execute arbitrary Python code in Houdini."""
         return self._send("run_code", {"code": code})
 
-    def scene_info(self):
+    def scene_info(self) -> dict:
         """Get current scene information."""
         return self._send("scene_info")
 
-    def node_info(self, path):
+    def node_info(self, path) -> dict:
         """Get detailed info about a node."""
         return self._send("node_info", {"path": path})
 
-    def children(self, path="/obj"):
+    def children(self, path="/obj") -> list:
         """List child nodes."""
         return self._send("children", {"path": path})
 
-    def node_exists(self, path):
+    def node_exists(self, path) -> dict:
         """Check if a node exists."""
         return self._send("node_exists", {"path": path})
 
-    def set_display_flag(self, path, on=True):
+    def set_display_flag(self, path, on=True) -> dict:
         """Set the display flag on a node."""
         return self._send("set_display_flag", {"path": path, "on": on})
 
-    def set_render_flag(self, path, on=True):
+    def set_render_flag(self, path, on=True) -> dict:
         """Set the render flag on a node."""
         return self._send("set_render_flag", {"path": path, "on": on})
 
-    def layout_children(self, path="/obj"):
+    def layout_children(self, path="/obj") -> dict:
         """Auto-layout child nodes."""
         return self._send("layout_children", {"path": path})
 
-    def save_hip(self, path=""):
+    def save_hip(self, path="") -> dict:
         """Save the current HIP file."""
         return self._send("save_hip", {"path": path})
 
-    def set_expression(self, node, parm, expression, language="hscript"):
+    def set_expression(self, node, parm, expression, language="hscript") -> dict:
         """Set a parameter expression."""
         return self._send("set_expression", {
             "node": node, "parm": parm,
             "expression": expression, "language": language
         })
 
-    def set_keyframe(self, node, parm, frame, value):
+    def set_keyframe(self, node, parm, frame, value) -> dict:
         """Set a keyframe on a parameter."""
         return self._send("set_keyframe", {
             "node": node, "parm": parm,
             "frame": frame, "value": value
         })
 
-    def set_frame(self, frame):
+    def set_frame(self, frame) -> dict:
         """Set the current frame."""
         return self._send("set_frame", {"frame": frame})
 
-    def set_playback_range(self, start, end):
+    def set_playback_range(self, start, end) -> dict:
         """Set the playback frame range."""
         return self._send("set_playback_range", {"start": start, "end": end})
 
@@ -207,7 +207,7 @@ class HouBridge:
         """Fetch auto-complete suggestions from Houdini."""
         return self._send("get_completions", {"prefix": prefix})
 
-    def get_selection(self):
+    def get_selection(self) -> list:
         """Return the list of currently selected node paths.
 
         In headless / batch Houdini there is no UI selection, so this always
@@ -218,7 +218,7 @@ class HouBridge:
             return list(result.get("paths") or [])
         return list(result or [])
 
-    def network_summary(self, path):
+    def network_summary(self, path) -> list:
         """Return children of `path` with name + type + path + category in one call.
 
         Cheaper than calling children() and then node_info() per child, because

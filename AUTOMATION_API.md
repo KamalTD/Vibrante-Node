@@ -590,14 +590,17 @@ Vibrante Runtime exposes a full MCP server that external AI clients (Claude Desk
 
 ### Starting the MCP Server
 
-```bash
-# From the repo root
-pip install "mcp>=1.0.0" pydantic toposort
+The MCP server is an optional extra. Install it and start the console entry point (or the source-checkout script):
 
-python scripts/run_vibrante_mcp.py
+```bash
+pip install "vibrante-node[mcp]"     # from a checkout: pip install ".[mcp]"
+
+vibrante-mcp                          # or: python scripts/run_vibrante_mcp.py
 ```
 
-The server starts on stdio and blocks until the client disconnects. All 12 semantic tools are immediately available. Houdini-dependent tools (`query_scene_context`, `execute_workflow_transaction`) connect to the live bridge automatically when a Houdini session is running.
+> If you installed the `mcp` extra, use the `vibrante-mcp` console script as your client's `command` (no `args`). The client configurations below use the source-checkout script.
+
+The server starts on stdio and blocks until the client disconnects. All 14 semantic tools are immediately available. Houdini-dependent tools (`query_scene_context`, `execute_workflow_transaction`) connect to the live bridge automatically when a Houdini session is running.
 
 ### AI Client Configuration
 
@@ -734,4 +737,4 @@ All mutations routed through the runtime respect these invariants regardless of 
 - [Technical Reference](DOCUMENTATION.md) — Runtime Layer API reference, MCP Semantic Tools reference
 - `examples/automation/` — full collection of automation scripts
 - `examples/nodes/` — custom node Python source examples
-- `scripts/run_vibrante_mcp.py` — MCP server entry point
+- `vibrante-mcp` (or `scripts/run_vibrante_mcp.py`) — MCP server entry point

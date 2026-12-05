@@ -128,6 +128,21 @@ pip3 install \
     err "Wheel install failed — vibrante_node package not found in ${OPT_DIR}/lib/"
 
 # ---------------------------------------------------------------------------
+# Licence payload
+# ---------------------------------------------------------------------------
+# /usr/share/doc/<package>/ is the Debian-mandated location for copyright and
+# licence material.  (P8 remediation.)
+DOC_DIR="${SHARE_DIR}/doc/vibrante-node"
+mkdir -p "${DOC_DIR}"
+cp "${REPO_ROOT}/LICENSE" "${REPO_ROOT}/COMMERCIAL_LICENSE.md" \
+   "${REPO_ROOT}/CLA.md" "${DOC_DIR}/"
+cp -r "${REPO_ROOT}/LICENSES" "${DOC_DIR}/LICENSES"
+cp "${REPO_ROOT}/packaging/THIRD_PARTY_NOTICES.txt" "${DOC_DIR}/"
+# Debian policy expects a copyright file alongside the licence texts.
+cp "${REPO_ROOT}/LICENSE" "${DOC_DIR}/copyright"
+log "Licence payload: ${DOC_DIR}"
+
+# ---------------------------------------------------------------------------
 # Create the launcher script at /usr/bin/vibrante-node
 # ---------------------------------------------------------------------------
 

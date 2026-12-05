@@ -137,7 +137,7 @@ The Licensee must not:
 1. Use the Software to develop a competing visual node-graph automation product without a separate written agreement.
 2. Reverse-engineer, decompile, or disassemble any commercially licensed binary component.
 3. Circumvent the AGPLv3 network-use disclosure obligation for modified open-source components.
-4. Use the Vibrante-Node trademark in a manner prohibited by the Trademark Policy.
+4. Use the Vibrante-Node name or logo in a manner that infringes trademark law or falsely implies endorsement by the Licensor.
 
 ---
 
@@ -167,4 +167,4 @@ For commercial licensing inquiries, please include:
 
 ---
 
-*See also: [LICENSE](LICENSE) · [TRADEMARK_POLICY.md](TRADEMARK_POLICY.md) · [CLA.md](CLA.md)*
+*See also: [LICENSE](LICENSE) - [CLA.md](CLA.md) - [THIRD_PARTY_NOTICES](packaging/THIRD_PARTY_NOTICES.txt)*

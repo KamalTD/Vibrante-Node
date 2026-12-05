@@ -1,5 +1,9 @@
 ﻿# 09 — Advanced Topics
 
+> **Distribution note (2.5.0):** `plugins/houdini/` is not shipped in the PyPI
+> wheels or source distributions. Install it from the source repository before
+> following this page.
+
 **Vibrante-Node v2.5.0 — Technical Reference**
 
 This document covers advanced usage patterns, production deployment, DCC integration deep-dives, headless execution, custom executors, security considerations, and version migration. It is intended for pipeline TDs, tool developers, and studio engineers who need to go beyond the basic node-authoring workflow.
