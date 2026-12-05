@@ -223,7 +223,9 @@ class AssetProvenance:
                 r for r in self._records
                 if r.asset_id == asset_id and r.provider == provider
             ]
-        sorted_recs = sorted(recs, key=lambda r: r.timestamp, reverse=True)
+        # Iterate newest-insertion first so the stable sort keeps newest-first order
+        # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+        sorted_recs = sorted(reversed(recs), key=lambda r: r.timestamp, reverse=True)
         return [r.to_dict() for r in sorted_recs[:limit]]
 
     def get_statistics(self) -> Dict[str, Any]:

@@ -208,7 +208,9 @@ class ProjectMemory:
                 if r.get("project_id") == project_id
                 and (record_type is None or r.get("record_type") == record_type)
             ]
-            results.sort(key=lambda r: r.get("timestamp", 0), reverse=True)
+            # Iterate newest-insertion first so the stable sort keeps newest-first order
+            # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+            results = sorted(reversed(results), key=lambda r: r.get("timestamp", 0), reverse=True)
             return results[:limit]
 
     def get_project_statistics(self, project_id: Optional[str] = None) -> Dict[str, Any]:

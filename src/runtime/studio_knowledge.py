@@ -169,7 +169,9 @@ class StudioKnowledge:
         if outcome:
             results = [p for p in results if p["outcome"] == outcome]
 
-        results.sort(key=lambda p: p["timestamp"], reverse=True)
+        # Iterate newest-insertion first so the stable sort keeps newest-first order
+        # for records that share a timestamp (coarse clocks, e.g. Windows CI VMs).
+        results = sorted(reversed(results), key=lambda p: p["timestamp"], reverse=True)
         return results[:limit]
 
     def get_optimization_insights(self, intent: str) -> Dict[str, Any]:
