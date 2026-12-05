@@ -8,6 +8,26 @@ Full release notes for each version: see `RELEASE_vX.Y.Z.md` / `releases/` direc
 
 ---
 
+## [v2.5.1] — 2026-12-05
+
+**Type:** Patch — licensing, packaging and distribution hygiene (no functional runtime change)
+
+### Added
+- `LICENSES/` (AGPL-3.0, GPL-3.0, LGPL-3.0, CC BY 4.0 notice, scope map) shipped in all three distributions.
+- `packaging/THIRD_PARTY_NOTICES.txt`, dependency locks (`packaging/locks/`), `tools/check_build_inputs.py`, `tools/gen_locks.py`, `tools/gen_third_party_notices.py`.
+- CC BY 4.0 attribution footer on all documentation pages; `docs/LICENSE.txt`.
+
+### Changed
+- All wheels declare `License-Expression: LicenseRef-Vibrante-Node-Hybrid` and ship `LICENSE`, `LICENSES/*`, `COMMERCIAL_LICENSE.md`, `CLA.md`.
+- `LICENSE` scope clarified (Core Runtime vs MIT `src/utils/`; `nodes/*.json` under Commercial terms; CC BY scope covers `docs/`).
+- Five vendor images replaced with original neutral badges (same filenames/sizes).
+- `tools/release/build_rc.py` gates on licence metadata/files and absence of `plugins/`.
+
+### Removed
+- `plugins/houdini/` from the PyPI wheel and sdist (still in the source repository).
+
+---
+
 ## [v2.5.0] — 2026-06-13
 
 **Type:** Minor — Semantic Scene Intent System, full environment assembly pipeline (Tiers 8–15.0+), 200+ Houdini AI nodes, 250+ new tests

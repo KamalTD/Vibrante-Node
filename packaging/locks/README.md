@@ -4,7 +4,7 @@ Each `*.lock` file is the pinned build input for one release channel.  The
 format is deliberately plain `name==version` so that it can be used with
 `pip install -r` and diffed in review.
 
-| Lock | Channel | Status for 2.5.0 |
+| Lock | Channel | Status for 2.5.1 |
 |---|---|---|
 | `pypi-runtime.lock` | PyPI `vibrante-node-runtime` | released |
 | `pypi-gui.lock` | PyPI `vibrante-node` (GUI wheel) | released |

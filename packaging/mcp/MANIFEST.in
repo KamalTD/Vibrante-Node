@@ -8,3 +8,4 @@ include COMMERCIAL_LICENSE.md
 include CLA.md
 include pyproject.toml
 include MANIFEST.in
+include README.md

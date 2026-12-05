@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Notes v2.5.1 — Vibrante-Node v2.5.1</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+       background: #1e1e2e; color: #cdd6f4; line-height: 1.7; }
+.sidebar { position: fixed; top: 0; left: 0; width: 220px; height: 100vh;
+           background: #181825; overflow-y: auto; padding: 20px 0; z-index: 100; }
+.sidebar h2 { font-size: 13px; color: #6c7086; text-transform: uppercase;
+              letter-spacing: .08em; padding: 0 18px 10px; }
+.sidebar a  { display: block; padding: 6px 18px; color: #a6adc8; text-decoration: none;
+              font-size: 13px; border-left: 3px solid transparent; transition: all .15s; }
+.sidebar a:hover, .sidebar a.active { color: #cba6f7; border-left-color: #cba6f7;
+                                       background: #1e1e2e; }
+.sidebar .nav-release { font-size: 12px; padding: 4px 18px; }
+.content { margin-left: 220px; max-width: 920px; padding: 40px 48px; }
+h1 { font-size: 2em; color: #cba6f7; border-bottom: 2px solid #313244; padding-bottom: 10px; margin: 28px 0 16px; }
+h2 { font-size: 1.45em; color: #89b4fa; margin: 32px 0 12px; }
+h3 { font-size: 1.15em; color: #94e2d5; margin: 22px 0 8px; }
+h4 { font-size: 1em; color: #f5c2e7; margin: 16px 0 6px; }
+p  { margin-bottom: 14px; color: #cdd6f4; }
+a  { color: #89b4fa; }
+ul, ol { margin: 10px 0 14px 22px; }
+li { margin-bottom: 5px; }
+code { background: #313244; color: #f38ba8; padding: 2px 6px; border-radius: 4px; font-size: .88em; font-family: 'Consolas','Courier New',monospace; }
+pre  { background: #181825; border: 1px solid #313244; border-radius: 8px;
+       padding: 18px 20px; overflow-x: auto; margin: 14px 0 20px; }
+pre code { background: none; color: #a6e3a1; padding: 0; font-size: .9em; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0 20px; font-size: .92em; }
+th { background: #313244; color: #cba6f7; padding: 9px 14px; text-align: left; }
+td { border-top: 1px solid #313244; padding: 8px 14px; }
+tr:nth-child(even) td { background: #1e1e2e; }
+hr { border: none; border-top: 1px solid #313244; margin: 28px 0; }
+blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8; margin: 14px 0; }
+@media (max-width: 700px) { .sidebar { display: none; } .content { margin-left: 0; padding: 24px 18px; } }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <h2>Vibrante-Node</h2>
+  <a href="USER_GUIDE.html">User Guide</a>
+<a href="NODE_BUILDER_API.html">Node Builder API</a>
+<a href="AUTOMATION_API.html">Automation API</a>
+<a href="DEVELOPER.html">Developer Documentation</a>
+<a href="DOCUMENTATION.html">Technical Feature List</a>
+  <hr style="border-color:#313244;margin:10px 18px">
+  <h2 style="margin-top:8px">Release Notes</h2>
+  <a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
+<a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+<a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
+<a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
+<a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
+<a class="nav-release" href="RELEASE_v2.2.0.html">Release Notes v2.2.0</a>
+<a class="nav-release" href="RELEASE_v2.1.1.html">Release Notes v2.1.1</a>
+<a class="nav-release" href="RELEASE_v2.1.0.html">Release Notes v2.1.0</a>
+<a class="nav-release" href="RELEASE_v2.0.0.html">Release Notes v2.0.0</a>
+<a class="nav-release" href="RELEASE_v1.8.5.html">Release Notes v1.8.5</a>
+<a class="nav-release" href="RELEASE_v1.8.4.html">Release Notes v1.8.4</a>
+<a class="nav-release" href="RELEASE_v1.8.3.html">Release Notes v1.8.3</a>
+<a class="nav-release" href="RELEASE_v1.8.2.html">Release Notes v1.8.2</a>
+<a class="nav-release" href="RELEASE_v1.8.1.html">Release Notes v1.8.1</a>
+<a class="nav-release" href="RELEASE_v1.8.0.html">Release Notes v1.8.0</a>
+<a class="nav-release" href="RELEASE_v1.7.0.html">Release Notes v1.7.0</a>
+<a class="nav-release" href="RELEASE_v1.6.1.html">Release Notes v1.6.1</a>
+<a class="nav-release" href="RELEASE_v1.6.0.html">Release Notes v1.6.0</a>
+<a class="nav-release" href="RELEASE_v1.5.0.html">Release Notes v1.5.0</a>
+<a class="nav-release" href="RELEASE_v1.4.0.html">Release Notes v1.4.0</a>
+<a class="nav-release" href="RELEASE_v1.3.0.html">Release Notes v1.3.0</a>
+<a class="nav-release" href="RELEASE_v1.2.0.html">Release Notes v1.2.0</a>
+<a class="nav-release" href="RELEASE_v1.1.5.html">Release Notes v1.1.5</a>
+<a class="nav-release" href="RELEASE_v1.1.0.html">Release Notes v1.1.0</a>
+<a class="nav-release" href="RELEASE_v1.0.5.html">Release Notes v1.0.5</a>
+  <hr style="border-color:#313244;margin:10px 18px">
+  <h2 style="margin-top:8px">On this page</h2>
+  <a href="#vibrante-node-v251-release-notes" style="padding-left:18px">Vibrante-Node v2.5.1 — Release Notes</a>
+<a href="#summary" style="padding-left:18px">Summary</a>
+<a href="#licensing" style="padding-left:18px">Licensing</a>
+<a href="#distribution-changes" style="padding-left:18px">Distribution changes</a>
+<a href="#build-reproducibility" style="padding-left:18px">Build &amp; reproducibility</a>
+<a href="#release-channels" style="padding-left:18px">Release channels</a>
+<a href="#upgrade-notes" style="padding-left:18px">Upgrade notes</a>
+</nav>
+<main class="content">
+<h1 id="vibrante-node-v251-release-notes">Vibrante-Node v2.5.1 — Release Notes</h1>
+<p><strong>Released:</strong> 2026-12-05<br />
+<strong>Type:</strong> Patch — licensing, packaging and distribution hygiene. No functional runtime change versus v2.5.0.</p>
+<hr />
+<h2 id="summary">Summary</h2>
+<p>v2.5.1 is the release-closure build for the 2.5 line. It ships the complete<br />
+licence payload with every distribution, removes Commercial plugin files from<br />
+the public packages, replaces vendor artwork with original badges, and makes<br />
+the PyPI build reproducible and self-verifying. Feature set, node library and<br />
+MCP tool surface (14 semantic tools) are identical to v2.5.0.</p>
+<hr />
+<h2 id="licensing">Licensing</h2>
+<ul>
+<li><strong><code>LICENSES/</code> directory</strong> shipped in all three distributions: verbatim<br />
+  AGPL-3.0, GPL-3.0 and LGPL-3.0 texts, CC BY 4.0 notice and a per-path scope map.</li>
+<li><strong><code>LICENSE</code> clarified</strong>: the Core Runtime (AGPL-3.0-or-later) explicitly<br />
+  excludes <code>src/utils/</code> and <code>src/nodes/base.py</code> (MIT); built-in node<br />
+  definitions (<code>nodes/*.json</code>) fall under the existing Commercial terms;<br />
+  CC BY 4.0 covers <code>docs/</code>, <code>docs_src/</code>, <code>examples/</code> and <code>node_examples/</code>.</li>
+<li><strong>Package metadata</strong>: every wheel declares<br />
+<code>License-Expression: LicenseRef-Vibrante-Node-Hybrid</code> and carries <code>LICENSE</code>,<br />
+<code>LICENSES/*</code>, <code>COMMERCIAL_LICENSE.md</code> and <code>CLA.md</code> in <code>dist-info/licenses/</code>.</li>
+<li><strong><code>COMMERCIAL_LICENSE.md</code></strong>: dangling <code>TRADEMARK_POLICY.md</code> references replaced<br />
+  by an inline trademark clause. The commercial grant itself is unchanged.</li>
+<li><strong><code>THIRD_PARTY_NOTICES.txt</code></strong> bundled in the GUI package, with verbatim<br />
+  upstream texts and explicitly listed gaps.</li>
+</ul>
+<h2 id="distribution-changes">Distribution changes</h2>
+<ul>
+<li><strong><code>plugins/houdini/</code> is no longer included in the PyPI wheel or sdist.</strong><br />
+  It remains available in the source repository. Houdini users install the<br />
+  plugin from a source checkout (see <em>Integrations → Houdini</em> in the docs).</li>
+<li><strong>Icons</strong>: <code>blender_icon.png</code>, <code>houdini_icon.png</code>, <code>maya_icon.jpg</code>,<br />
+<code>prism_icon.png</code> and the Deadline image were replaced with original neutral<br />
+  letter badges at the same filenames and sizes. All node <code>icon_path</code><br />
+  references keep working.</li>
+<li><strong>Docs</strong>: CC BY 4.0 attribution footer on every page; <code>docs/LICENSE.txt</code>.</li>
+</ul>
+<h2 id="build-reproducibility">Build &amp; reproducibility</h2>
+<ul>
+<li>Dependency locks in <code>packaging/locks/</code> and exact pins for the AppImage.</li>
+<li>New tooling: <code>tools/check_build_inputs.py</code> (51 build-input gates),<br />
+<code>tools/gen_locks.py</code>, <code>tools/gen_third_party_notices.py</code>.</li>
+<li><code>tools/release/build_rc.py</code> now gates every artifact on licence metadata,<br />
+  licence files and the absence of <code>plugins/</code>.</li>
+</ul>
+<h2 id="release-channels">Release channels</h2>
+<table>
+<thead>
+<tr>
+<th>Channel</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyPI <code>vibrante-node-runtime</code>, <code>vibrante-node</code>, <code>vibrante-mcp</code></td>
+<td>Released</td>
+</tr>
+<tr>
+<td>Windows standalone (PyInstaller)</td>
+<td>Not released — bundled PyQt5/Qt licence compliance pending</td>
+</tr>
+<tr>
+<td>Linux AppImage</td>
+<td>Not released — same as Windows</td>
+</tr>
+<tr>
+<td>Debian <code>.deb</code></td>
+<td>Not released — owner decision on node-definition licensing pending</td>
+</tr>
+</tbody>
+</table>
+<h2 id="upgrade-notes">Upgrade notes</h2>
+<pre><code class="language-bash">pip install -U &quot;vibrante-node==2.5.1&quot;        # GUI (pulls vibrante-node-runtime==2.5.1)
+pip install -U &quot;vibrante-mcp==2.5.1&quot;         # standalone MCP server
+</code></pre>
+<p>If you relied on <code>plugins/houdini/</code> from an installed wheel, point Houdini at a<br />
+source checkout of the repository instead.</p>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var links = document.querySelectorAll('.sidebar a');
+    var headings = document.querySelectorAll('h1,h2,h3');
+    window.addEventListener('scroll', function() {
+        var cur = '';
+        headings.forEach(function(h) { if (h.offsetTop <= window.scrollY + 80) cur = h.id; });
+        links.forEach(function(a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+        });
+    });
+});
+</script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
+</body>
+</html>

@@ -51,7 +51,7 @@ redistribution rights inside a public package have not been established.
 
 PyQt5 is a declared dependency of the GUI wheel (not bundled), and PyQt5/Qt are
 embedded in the Windows and AppImage bundles, which are **not** released for
-2.5.0. The texts are shipped so that any later bundle can satisfy GPLv3 §4/§6
+2.5.x. The texts are shipped so that any later bundle can satisfy GPLv3 §4/§6
 and LGPLv3 §4 without another licence-text gap. Shipping a licence text is not
 a claim that the corresponding obligation has been discharged: the bundle
 also needs complete corresponding source, a single consistent licence position

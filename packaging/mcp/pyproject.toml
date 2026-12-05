@@ -16,6 +16,7 @@ build-backend = "setuptools.build_meta"
 name = "vibrante-mcp"
 dynamic = ["version"]
 description = "Standalone MCP stdio server for Vibrante-Node (no Qt/GUI dependency)"
+readme = "README.md"
 requires-python = ">=3.10"
 license = "LicenseRef-Vibrante-Node-Hybrid"
 license-files = ["LICENSE", "LICENSES/*", "COMMERCIAL_LICENSE.md", "CLA.md"]
@@ -25,17 +26,17 @@ authors = [
 keywords = ["vfx", "pipeline", "mcp", "houdini", "automation"]
 
 dependencies = [
-    "vibrante-node-runtime==2.5.0",
+    "vibrante-node-runtime==2.5.1",
     "mcp>=2.0.0,<3",
 ]
 
 [project.optional-dependencies]
 # Forward the runtime's optional integrations without installing them by default.
 vectors = [
-    "vibrante-node-runtime[vectors]==2.5.0",
+    "vibrante-node-runtime[vectors]==2.5.1",
 ]
 llm = [
-    "vibrante-node-runtime[llm]==2.5.0",
+    "vibrante-node-runtime[llm]==2.5.1",
 ]
 
 [project.scripts]

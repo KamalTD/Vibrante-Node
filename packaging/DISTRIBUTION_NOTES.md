@@ -77,7 +77,7 @@ do not by themselves discharge those obligations.
   Houdini logo. Five vendor-supplied images were replaced with neutral
   badges in 2.5.0; see `icons/README.md`.
 * The standalone channels (Windows PyInstaller, Linux AppImage, Debian) are
-  **not** released for 2.5.0. They bundle GPL-licensed PyQt5 binaries next to
+  **not** released for 2.5.x. They bundle GPL-licensed PyQt5 binaries next to
   Commercial-licensed node definitions, which requires an owner licensing
   decision. See the P8 release decision.
 * No commit, tag, push, upload or publication is performed by the build or
