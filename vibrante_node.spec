@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller spec for Vibrante-Node v2.5.1 Windows 64-bit build
+# PyInstaller spec for Vibrante-Node v2.5.2 Windows 64-bit build
 # Run: pyinstaller vibrante_node.spec
 
 import importlib.util
