@@ -1,5 +1,5 @@
 # Windows: PyInstaller bundle (vibrante_node.spec)
-# Dependency lock (version pins only) for the 2.5.1 release.
+# Dependency lock (version pins only) for the 2.5.2 release.
 #
 # Generated: 2026-11-19 by tools/gen_locks.py
 # Environment: CPython 3.13.3, Windows-10-10.0.19045-SP0 / AMD64
@@ -8,7 +8,7 @@
 # are the exact versions the P8 acceptance tests ran against.
 #
 # Build input for the Windows standalone bundle.  This channel is NOT
-# released for 2.5.1: it embeds GPL-3.0 PyQt5 binaries next to
+# released for 2.5.2: it embeds GPL-3.0 PyQt5 binaries next to
 # Commercial-licensed node definitions (issue P8-02).
 #
 # Format: name==version

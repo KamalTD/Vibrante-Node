@@ -8,6 +8,27 @@ Full release notes for each version: see `RELEASE_vX.Y.Z.md` / `releases/` direc
 
 ---
 
+## [v2.5.2] — 2026-12-05
+
+**Type:** Patch — Houdini plugin ships again; licensing decisions recorded (no runtime behaviour change)
+
+### Added
+- `plugins/houdini/PROVENANCE.md`: owner declaration and git chain of title (closes PI-C05 / P8-24).
+- `packaging/LICENSING_DECISIONS.md`: owner decisions for the plugin, the Windows/AppImage bundles (PyQt5 GPL → PySide6 LGPL in 2.6.0) and Debian (self-hosted non-free).
+- `.gitattributes`: LF line endings for shell scripts and Linux packaging files.
+- `check_build_inputs.py` gates: plugin provenance, `*.local.json` exclusion, one-folder PyInstaller build, manual-only Linux workflow (54 checks).
+
+### Changed
+- `plugins/houdini/` is included in the `vibrante-node` wheel and sdist again; `*.local.json` credential overrides are always excluded.
+- `linux-release.yml` runs manually only.
+- `linux/deb/control`: `Section: non-free/graphics`.
+
+### Removed
+- "Plugin not shipped" notes from 22 documentation pages.
+- PyQt5-based Windows `.zip`, AppImage and `.deb` from the v2.5.0 GitHub release.
+
+---
+
 ## [v2.5.1] — 2026-12-05
 
 **Type:** Patch — licensing, packaging and distribution hygiene (no functional runtime change)
