@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from src.runtime.assets.semantic.asset_environment_mapper import BUILTIN_ENVIRONMENTS
-from src.runtime.assets.semantic.asset_role_classifier import BUILTIN_ROLES, _CATEGORY_ROLE_HINTS
+from src.runtime.assets.semantic.asset_role_classifier import BUILTIN_ROLES
 from src.runtime.assets.semantic.asset_storytelling_mapper import STORYTELLING_ROLES
 from src.runtime.assets.semantic.asset_lookdev_mapper import LOOKDEV_TAGS
 from src.runtime.assets.semantic.asset_cinematic_mapper import CINEMATIC_USAGES

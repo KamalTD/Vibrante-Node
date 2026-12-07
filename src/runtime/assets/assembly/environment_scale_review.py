@@ -93,8 +93,7 @@ _HEIGHT_RANGES: Dict[str, Tuple[float, float]] = {
     # Nature
     "tree":           (1.00, 25.0),
     "plant":          (0.10, 3.00),
-    # Lighting
-    "lantern":        (0.20, 0.70),
+    # Lighting ("lantern" is defined above with the same range)
     "torch":          (0.30, 1.20),
     "chandelier":     (0.40, 2.00),
 }

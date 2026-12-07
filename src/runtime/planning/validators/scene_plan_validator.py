@@ -36,13 +36,12 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import List, Optional
 
 from src.runtime.planning.schema.scene_plan import (
     ASSET_PRIORITIES,
     COMPOSITION_RULE_TYPES,
     SHOT_TYPES,
-    ZONE_TYPES,
     ScenePlan,
 )
 

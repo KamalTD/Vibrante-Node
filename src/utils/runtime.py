@@ -2,7 +2,6 @@ import traceback
 import asyncio
 import threading
 import sys
-import time
 from typing import Dict, Any, Callable, Optional, Tuple
 
 class SafeRuntime:

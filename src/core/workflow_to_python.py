@@ -5,12 +5,11 @@ The generated script replicates the workflow logic using plain Python
 and can run independently without Vibrante-Node.
 """
 
-from typing import Dict, List, Set, Tuple, Any, Optional
+from typing import Dict, List, Set, Tuple
 from uuid import UUID
 from collections import defaultdict
 from src.core.models import WorkflowModel, NodeInstanceModel, ConnectionModel
 from src.core.graph import GraphManager
-from src.core.registry import NodeRegistry
 
 
 class WorkflowToPythonConverter:

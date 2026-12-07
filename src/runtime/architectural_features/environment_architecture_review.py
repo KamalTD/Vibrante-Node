@@ -45,7 +45,6 @@ from src.runtime.architectural_features.architectural_plan import (
     ArchitecturalPlan,
     FireplacePlacement,
     BeamPlacement,
-    WallShelfPlacement,
     _INTERIOR_VECTORS,
 )
 

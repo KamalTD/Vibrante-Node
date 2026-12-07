@@ -28,7 +28,6 @@ from typing import Any, Dict, List, Optional
 
 from src.runtime.layout_realization.relationship_metadata_writer import (
     AssetRelationshipMetadata,
-    METADATA_KEYS,
 )
 
 

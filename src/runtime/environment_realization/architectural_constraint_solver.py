@@ -28,7 +28,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from src.runtime.environment_realization.structural_elements import RoomShell, StructuralElement
+from src.runtime.environment_realization.structural_elements import RoomShell
 
 
 @dataclass

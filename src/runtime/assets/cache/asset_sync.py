@@ -19,7 +19,6 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from src.runtime.assets.schema import AssetDescriptor
 
 
 class SyncReport:
@@ -135,7 +134,7 @@ class AssetSync:
                 self._add_to_history(report)
                 return report
 
-            from src.runtime.assets.schema import AssetDescriptor, AssetMetadata
+            from src.runtime.assets.schema import AssetDescriptor
             from src.runtime.assets.cache.asset_storage import get_asset_storage
 
             storage = get_asset_storage()

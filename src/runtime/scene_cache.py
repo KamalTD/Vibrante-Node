@@ -38,7 +38,7 @@ queries the bridge; callers update it explicitly when they perform mutations.
 
 import threading
 import time
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional
 
 
 def _new_dirty_state() -> Dict[str, set]:

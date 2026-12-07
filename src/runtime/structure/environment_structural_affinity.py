@@ -16,7 +16,7 @@ Public API:
 from __future__ import annotations
 
 import threading
-from typing import Dict, FrozenSet, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Affinity tables — (preferred roles, irrelevant roles) per environment

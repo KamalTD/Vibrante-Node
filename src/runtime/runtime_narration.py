@@ -390,7 +390,7 @@ class RuntimeNarration:
             message = _VALIDATION_TEMPLATES["pass"].format(
                 op_count=op_count, risk_level=risk
             )
-            message = f"[dry-run] " + message
+            message = "[dry-run] " + message
         elif not valid:
             top_error = errors[0].get("message", "Unknown error") if errors else "Validation failed."
             message = _VALIDATION_TEMPLATES["fail"].format(

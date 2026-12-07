@@ -1,5 +1,4 @@
 from src.utils.qt_compat import QtWidgets, QtCore, QtGui, exec_dialog, Signal
-import asyncio
 
 QGraphicsScene = QtWidgets.QGraphicsScene
 QGraphicsItem = QtWidgets.QGraphicsItem
@@ -17,7 +16,7 @@ from src.core.models import WorkflowModel, NodeInstanceModel, ConnectionModel, S
 from src.utils.runtime import AsyncRuntime
 from src.ui.canvas.sticky_note import StickyNote
 from src.ui.canvas.backdrop import Backdrop
-from uuid import uuid4, UUID
+from uuid import uuid4
 
 # Simple global clipboard for cross-tab copy/paste
 global_clipboard = {"nodes": None}
@@ -36,6 +35,9 @@ class NodeScene(QGraphicsScene):
         self.backdrops = []
         self.active_edge = None
         self.file_path = None
+        # Set when the workflow was opened from a file; drives the trust gate
+        # before execution (src/core/workflow_trust.py).
+        self.loaded_from_file = None
         
         # Snap target state
         self._snapped_port = None
@@ -371,7 +373,6 @@ class NodeScene(QGraphicsScene):
 
         # --- Build internal WorkflowModel ---
         from src.core.models import WorkflowModel, NodeInstanceModel, ConnectionModel
-        from uuid import uuid4
 
         selected_models = [
             m for m in workflow.nodes
@@ -1079,7 +1080,7 @@ class NodeScene(QGraphicsScene):
             # freshly added node.
             if self.parent() and hasattr(self.parent(), 'log_panel'):
                 lp = self.parent().log_panel
-                new_definition._on_log = lambda msg, level, name=new_definition.name: lp.log(
+                new_definition._on_log = lambda msg, level, name=new_definition.name, lp=lp: lp.log(
                     f"[{name}] {msg}", level
                 )
             new_definition._on_ports_changed = node_widget.rebuild_ports

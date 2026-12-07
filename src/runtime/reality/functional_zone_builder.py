@@ -29,11 +29,9 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from src.runtime.reality.reality_scene_model import (
-    SceneAsset,
     SceneSnapshot,
     STRUCTURAL_TYPES,
     parse_scene,
-    horizontal_distance,
     is_wall_mounted,
     is_ceiling_mounted,
 )

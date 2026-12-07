@@ -39,7 +39,6 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from src.runtime.layout_realization.transform_resolver import ResolvedTransform
 
 _WEIGHTS = {
     "transform_accuracy":       0.25,

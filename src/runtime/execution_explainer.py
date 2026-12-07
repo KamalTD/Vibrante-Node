@@ -133,7 +133,7 @@ class ExecutionExplainer:
         )
 
         sections: List[str] = [
-            f"=== AI Plan Explanation ===",
+            "=== AI Plan Explanation ===",
             intent_line,
             strategy_line,
             "",

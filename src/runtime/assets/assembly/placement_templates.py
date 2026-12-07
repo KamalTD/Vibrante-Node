@@ -26,7 +26,7 @@ Public API:
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 _REQUIRED_FIELDS = frozenset({
     "hero_zone", "midground", "background",

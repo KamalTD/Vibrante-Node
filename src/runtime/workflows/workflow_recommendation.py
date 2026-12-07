@@ -24,9 +24,8 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from src.runtime.workflows.workflow_pack import VALID_ENVIRONMENT_TYPES
 
 # ---------------------------------------------------------------------------
 # Keyword → environment intent mapping

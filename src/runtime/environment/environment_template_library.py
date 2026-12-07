@@ -23,7 +23,7 @@ Public API:
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Dict, List, Optional
 
 from src.runtime.environment.environment_blueprint import EnvironmentBlueprint
 

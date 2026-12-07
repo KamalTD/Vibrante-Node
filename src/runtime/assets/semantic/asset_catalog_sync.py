@@ -22,8 +22,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .asset_catalog import get_asset_catalog, CatalogEntry
-from .asset_metadata_provider import get_asset_metadata_provider
+from .asset_catalog import get_asset_catalog
 from .semantic_asset_enricher import get_semantic_asset_enricher
 from .megascans_metadata_client import get_megascans_metadata_client
 from .asset_catalog_statistics import get_catalog_statistics

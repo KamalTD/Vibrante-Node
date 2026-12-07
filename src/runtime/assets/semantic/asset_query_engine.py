@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .asset_catalog import get_asset_catalog, CatalogEntry
+from .asset_catalog import get_asset_catalog
 from .asset_knowledge_graph import get_asset_knowledge_graph
 from .asset_catalog_statistics import get_catalog_statistics
 from .asset_environment_mapper import BUILTIN_ENVIRONMENTS

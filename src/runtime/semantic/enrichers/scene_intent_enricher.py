@@ -24,7 +24,7 @@ Design rules:
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
 from ..schema.scene_intent_schema import (
     AssetRequirement,

@@ -19,7 +19,6 @@ from typing import Any, Dict, List, Optional
 
 from .asset_fetcher import get_asset_fetcher, FetchResult
 from .project_asset_staging import get_project_asset_staging
-from .download_statistics import get_download_statistics
 
 
 @dataclass

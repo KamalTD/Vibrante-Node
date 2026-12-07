@@ -312,22 +312,7 @@ class RelationshipLayoutEngine:
             "barrel", "crate", "bucket", "bench",
         ]
 
-        def _process_type(atype: str) -> None:
-            for aid in typed.get(atype, []):
-                if aid in placed:
-                    return
-                edges = edges_by_from.get(aid, [])
-                t, n_total, n_valid = self._place_asset(
-                    aid, atype, edges,
-                    transforms, typed, aid_to_asset, aid_to_type, room,
-                )
-                if t is not None:
-                    transforms[aid] = t
-                    placed.add(aid)
-                total_rel += n_total     # these are nonlocal-like via closure
-                valid_rel  += n_valid    # but Python 3 closures don't mutate outer
-
-        # Can't use nonlocal inside a nested def easily — collect via list
+        # Relationship counters: [total, valid]
         counts: List[int] = [0, 0]
 
         for atype in _ORDER:

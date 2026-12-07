@@ -15,8 +15,8 @@ from typing import Any, Dict, List, Optional
 
 from .lighting_strategy_engine import LightingStrategy, get_lighting_strategy_engine
 from .lighting_color_engine import ColorStrategy, get_lighting_color_engine
-from .lighting_exposure_engine import ExposureStrategy, get_lighting_exposure_engine
-from .lighting_hierarchy_engine import FocusHierarchy, get_lighting_hierarchy_engine
+from .lighting_exposure_engine import get_lighting_exposure_engine
+from .lighting_hierarchy_engine import get_lighting_hierarchy_engine
 from .lighting_knowledge import get_lighting_knowledge
 
 _INTENSITY_BY_ROLE: Dict[str, float] = {

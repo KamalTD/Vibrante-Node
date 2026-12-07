@@ -36,9 +36,6 @@ from typing import Any, Dict, List, Optional
 from src.runtime.architectural_features.architectural_plan import (
     ArchitecturalPlan,
     ArchitecturalOpening,
-    FireplacePlacement,
-    BeamPlacement,
-    WallShelfPlacement,
 )
 
 

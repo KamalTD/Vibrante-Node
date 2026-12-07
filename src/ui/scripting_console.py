@@ -231,11 +231,20 @@ print('Hello from Scripting Console!')
         self.debug_output.append(f"> {msg}")
 
     def _git_wrapper(self):
+        def _git(*args):
+            # Argument list, no shell: a commit message such as
+            # 'x"; rm -rf ~; echo "' is passed to git verbatim instead of
+            # being interpreted by the shell.
+            proc = subprocess.run(
+                ["git", *args], capture_output=True, text=True, check=False
+            )
+            return (proc.stdout + proc.stderr).strip()
+
         class Git:
-            def status(self): return subprocess.getoutput("git status")
-            def commit(self, msg): return subprocess.getoutput(f'git commit -m "{msg}"')
-            def push(self): return subprocess.getoutput("git push")
-            def pull(self): return subprocess.getoutput("git pull")
+            def status(self): return _git("status")
+            def commit(self, msg): return _git("commit", "-m", str(msg))
+            def push(self): return _git("push")
+            def pull(self): return _git("pull")
         return Git()
 
     def _run_git(self, args):

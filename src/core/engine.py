@@ -99,7 +99,6 @@ class NetworkExecutor(QObject):
                           stop. Used after a workflow is loaded so init nodes
                           (login/auth/data-init) run automatically.
         """
-        from src.nodes.base import BaseNode
         BaseNode.memory.clear()
         
         self._executed_nodes.clear()

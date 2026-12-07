@@ -12,7 +12,7 @@ Methods:
 from __future__ import annotations
 
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from .embedding_provider import EmbeddingVector, get_embedding_provider
 from .intent_parser import ParsedIntent, get_intent_parser
