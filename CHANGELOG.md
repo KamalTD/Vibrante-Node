@@ -8,6 +8,28 @@ Full release notes for each version: see `RELEASE_vX.Y.Z.md` / `releases/` direc
 
 ---
 
+## [v2.5.3] — 2026-12-07
+
+**Type:** Patch — security hardening; first PyPI release of the v2.5.2 changes
+
+### Added
+- Workflow trust gate (`src/core/workflow_trust.py`): confirmation before running code from a workflow opened from a file; trust stored per file content (SHA-256).
+- CI job `Dependency audit (pip-audit)` (blocking).
+- 26 tests (`tests/unit/test_workflow_trust.py`, `tests/unit/test_workflow_trust_gui.py`).
+
+### Fixed
+- Shell injection through the scripting console `git.commit()` message.
+- Dead `_process_type` helper in `relationship_layout_engine` (`UnboundLocalError` if called); duplicate `"lantern"` key; late-bound loop variable in the node-reload log callback.
+
+### Changed
+- Dependency pins: starlette 1.0.0 → 1.10.0, anyio 4.13.0 → 4.16.0, opentelemetry-api 1.45.0 → 1.46.1 (14 known vulnerabilities → 0).
+- `color_manager` uses `md5(..., usedforsecurity=False)`.
+
+### Removed
+- 133 unused imports.
+
+---
+
 ## [v2.5.2] — 2026-12-05
 
 **Type:** Patch — Houdini plugin ships again; licensing decisions recorded (no runtime behaviour change)
