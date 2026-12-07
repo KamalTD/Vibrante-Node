@@ -85,51 +85,44 @@ The platform focuses on flexibility, extensibility, and developer productivity �
 
 | Dependency | Version | Notes |
 |---|---|---|
-| Python | 3.10+ | Required |
-| PyQt5 | latest | Required for UI mode |
+| Python | 3.10 – 3.13 | Required (Windows and Linux; macOS is not tested) |
+| PyQt5 | latest | Required for UI mode — declared dependency, installed by pip (not bundled) |
 | pydantic | latest | Required |
 | toposort | latest | Required |
 | networkx | latest | Required (graph algorithms) |
 | mcp | ≥ 2.0.0, < 3 | Optional — MCP server mode (extra: `mcp`) |
 | QScintilla | latest | Optional — full code editor (extra: `editor`) |
 
+### From PyPI (recommended)
+
+The current release is **v2.5.3**. PyPI is the only supported install channel for 2.5.x (Windows and Linux):
+
+```bash
+pip install vibrante-node          # visual editor (GUI) + Houdini plugin
+vibrante-node                      # launch the editor
+
+pip install vibrante-mcp           # standalone MCP server, no Qt/GUI
+vibrante-mcp                       # start the MCP stdio server
+```
+
+The three packages `vibrante-node-runtime` (Qt-free core, installed automatically), `vibrante-node` and `vibrante-mcp` are always released together and pinned to the same version. Optional extras: `vibrante-node[editor]` (QScintilla code editor), `vibrante-node[ai]` (Gemini chat), `vibrante-node[mcp]`.
+
 ### From Source
 
 ```bash
 git clone https://github.com/KamalTD/Vibrante-Node.git
 cd Vibrante-Node
-pip install -r requirements.txt
-python src/main.py
+pip install -e .
+vibrante-node
 ```
 
-### Windows Executable
+### Standalone Downloads (Windows / AppImage / .deb) — coming in 2.6.0
 
-Pre-built Windows executables are available on the [Releases](https://github.com/KamalTD/Vibrante-Node/releases) page. No Python installation required.
+There is no Windows `.zip`/`.exe`, AppImage or `.deb` for 2.5.x; the 2.5.0 bundles were withdrawn because they combined PyQt5 and QScintilla (GPL-3.0-only) with the Commercial-licensed node definitions and plugin (details: [packaging/LICENSING_DECISIONS.md](packaging/LICENSING_DECISIONS.md)). Version 2.6.0 moves the GUI to PySide6 (LGPL-3.0) and brings the standalone downloads back. Until then, install with pip as shown above.
 
 ### Linux
 
-Three installation methods available. See **[linux/README.md](linux/README.md)** for full instructions.
-
-**pip (recommended):**
-
-```bash
-pip install vibrante-node
-vibrante-node
-```
-
-**AppImage (self-contained, no Python required):**
-
-```bash
-chmod +x Vibrante-Node-2.5.0-x86_64.AppImage
-./Vibrante-Node-2.5.0-x86_64.AppImage
-```
-
-**Ubuntu/Debian .deb:**
-
-```bash
-sudo dpkg -i vibrante-node_2.5.0_amd64.deb
-vibrante-node
-```
+Use the pip install above. See **[linux/README.md](linux/README.md)** for distro-specific notes (Ubuntu, Rocky/Alma, Fedora).
 
 > **Wayland note:** If the app fails to start, run with `QT_QPA_PLATFORM=xcb vibrante-node`.
 
@@ -138,17 +131,17 @@ vibrante-node
 ## Quick Start — Visual Mode
 
 ```bash
-git clone https://github.com/KamalTD/Vibrante-Node.git
-cd Vibrante-Node
-pip install -r requirements.txt
-python src/main.py
+pip install vibrante-node
+vibrante-node
 ```
 
 1. Press **F5** to execute the active workflow.
 2. Hover any wire to inspect the last value that flowed through it.
 3. Open **File → Load Workflow** and pick any `.json` from `workflows/` to explore prebuilt pipelines.
 4. Press **Ctrl+Shift+G** on any selected group of nodes to collapse them into a reusable Subgraph — the foundation of composable workflow design.
-4. Open **Nodes → Node Builder** to create a custom node with a GUI editor.
+5. Open **Nodes → Node Builder** to create a custom node with a GUI editor.
+
+> **Security (v2.5.3):** before running a workflow **opened from a file** that contains code-running nodes (`python_script`, the Houdini/Maya/Blender headless executors, `prism_eval`, `prism_monkey_patch`, the Deadline submit/status nodes), Vibrante-Node asks **"Run code from this workflow?"** and lists each such node with the first line of its code. Choose **Trust and Run** or **Cancel** (the default). Trust is remembered per file content (SHA-256), so editing the code in a trusted file makes it ask again. Workflows you built or saved yourself and the bundled workflows never ask; tabs restored after a crash always ask. Only run workflows from people you trust.
 
 ---
 
@@ -171,7 +164,9 @@ python src/main.py
 - **Subgraph / Group Node** — collapse any selection into a `GroupNode`; double-click to open and edit (Ctrl+Shift+G)
 - **Node Execution Timing** — log panel reports elapsed time for each node
 
-### Node Library (200+ Bundled Nodes)
+### Node Library (169 Built-in Nodes + 200 Houdini Plugin Nodes)
+
+169 node definitions ship in `nodes/`; the Houdini plugin (included in the `vibrante-node` package) adds 200 more, for 369 in total.
 
 | Category | Count | Examples |
 |---|---|---|
@@ -179,7 +174,7 @@ python src/main.py
 | Maya | 24 | open/save scene, import/export, render, custom Python |
 | Blender | 20 | Alembic, FBX, glTF, OBJ, USD, render |
 | Houdini (headless) | 17 | open/save HIP, Alembic/FBX import-export, headless executor |
-| Houdini AI (MCP) | 181 | scene context, AI planning, transaction, diff, graph builder |
+| Houdini AI (MCP, Houdini plugin) | 181 | scene context, AI planning, transaction, diff, graph builder |
 | Generic MCP | 3 | `mcp_server_init`, `mcp_list_tools`, `mcp_call_tool` |
 | Network | 1 | `http_request` — async GET/POST with headers, timeout |
 | Control Flow | — | `if_condition`, `for_loop`, `while_loop`, `branch` |
@@ -200,7 +195,7 @@ python src/main.py
 - **MCP Server Mode** — run the `vibrante-mcp` console entry point (or `python scripts/run_vibrante_mcp.py` from a source checkout); Claude Desktop, Codex CLI, and Cursor connect via stdio and receive 14 tools for scene inspection, planning, validation, and execution
 - **Safe Transactional Mutations** — all operations are validated, recorded, and reversible; high-risk plans require explicit approval before execution
 - **AI Planning Pipeline** — natural language → plan → preview → approved execution; no arbitrary scene mutation
-- **200+ Houdini AI Nodes** — full semantic assembly pipeline from `hou_mcp_scene_intent_extract` through `hou_mcp_reality_check`
+- **Houdini AI Nodes** — 181 `hou_mcp_*` nodes in the Houdini plugin; full semantic assembly pipeline from `hou_mcp_scene_intent_extract` through `hou_mcp_reality_check`
 
 ### Production Semantic Intelligence *(Advanced, v2.5.0)*
 
@@ -218,7 +213,7 @@ python src/main.py
 
 ### Mode 1 — Visual Workflow Authoring
 
-Open the canvas, drag nodes from the Library panel, connect them, and press **F5**. Data flows left-to-right through typed data pins; execution order is controlled by exec pins (the white square connectors). Every wire is inspectable after a run — hover to see the last value.
+Open the canvas, drag nodes from the Library panel, connect them, and press **F5**. Data flows left-to-right through typed data pins; execution order is controlled by exec pins (the white square connectors). Every wire is inspectable after a run — hover to see the last value. Workflows opened from a file that contain code-running nodes ask for confirmation before the first run (see the security note under [Quick Start](#quick-start--visual-mode)).
 
 ```
 [Source Node] ──data──→ [Transform Node] ──data──→ [Output Node]
@@ -263,8 +258,8 @@ Vibrante-Node/
 │   │   └── ...             # MCP server, AI planning, transactions, analytics (40+ modules)
 │   └── main.py             # Application entry point (UI mode)
 │
-├── nodes/                  # 200+ bundled node definitions (JSON + Python)
-├── plugins/                # DCC plugin — houdini/ (Maya/Blender action nodes are bundled in nodes/)
+├── nodes/                  # 169 built-in node definitions (JSON + Python)
+├── plugins/                # DCC plugin — houdini/ (200 nodes; ships in the vibrante-node package)
 │   └── houdini/
 │       ├── v_nodes_houdini/          # Houdini-specific nodes (bridge + AI runtime)
 │       └── houdini/scripts/python/   # In-Houdini server + launch scripts
@@ -295,7 +290,7 @@ Vibrante-Node is a layered execution platform. The workflow graph drives the exe
 │  asyncio coroutines · topological order · GroupNode recursion│
 ├─────────────────────────────────────────────────────────────┤
 │  Node Library  (src/nodes/ + plugins/)                       │
-│  200+ nodes: General · Houdini · Maya · Blender · Prism · MCP│
+│  369 nodes (169 built-in + 200 Houdini plugin)               │
 ├─────────────────────────────────────────────────────────────┤
 │  Utils & Integrations  (src/utils/)                          │
 │  HouBridge (TCP) · PrismCore · EnvManager · qt_compat        │
@@ -324,7 +319,15 @@ A full Houdini plugin ships in `plugins/houdini/`. It starts a JSON-RPC server (
 
 **v2.4.0 additions:** `get_selection()` (selected node paths), `network_summary(path)` (children with type+category in one round-trip). **v2.5.0 additions:** `VIBRANTE_MEGASCANS_LIBRARY` path checked in startup diagnostics; `vibrante_node.json` expanded with 12 acquisition and storage env vars.
 
-**Setup:** configure `VIBRANTE_NODE_APP` in `plugins/houdini/vibrante_node.json`, install the package in Houdini, then launch from the Vibrante-Node shelf or menu.
+**Setup:** the plugin ships inside the `vibrante-node` PyPI package (not in `vibrante-node-runtime` or `vibrante-mcp`) and is licensed under [plugins/houdini/LICENSE](plugins/houdini/LICENSE) (Commercial terms). Find the installed location with
+
+```bash
+python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"
+```
+
+set `VIBRANTE_NODE_APP` in the Houdini package file `vibrante_node.json` to that folder (the plugin lives under `plugins/houdini/` inside it), install the package in Houdini, then launch from the Vibrante-Node shelf or menu.
+
+> **Requires v2.5.4 or later.** In v2.5.3 the plugin's launcher only understood a source checkout and stops with *"Cannot find src/main.py"* on a pip install; upgrade with `pip install -U vibrante-node`.
 
 ### Maya
 
@@ -348,9 +351,11 @@ Same action-list pattern as Maya. `blender_action_*` nodes + `blender_headless` 
 
 Vibrante-Node can run as a headless MCP server, letting Claude Desktop, Codex CLI, and Cursor plan, validate, and execute Houdini operations through 14 structured tools. No Qt or display server required.
 
-**Install the MCP extra** (a base installation does not include the server):
+**Install the MCP server** (a base installation does not include it):
 
 ```bash
+pip install vibrante-mcp             # standalone MCP server, no Qt/GUI (recommended)
+# or, alongside the editor:
 pip install "vibrante-node[mcp]"     # adds mcp>=2.0.0,<3
 
 # From a source checkout, the same extra is available locally:
@@ -358,7 +363,7 @@ pip install -r requirements.txt     # requirements.txt already includes mcp
 # or: pip install ".[mcp]"
 ```
 
-> If the `mcp` extra is installed, the `vibrante-mcp` console script is on your `PATH` — point your client at it directly (no `args`, no absolute script path). The client examples below use the source-checkout script.
+> If `vibrante-mcp` (or the `mcp` extra) is installed, the `vibrante-mcp` console script is on your `PATH` — point your client at it directly (no `args`, no absolute script path). The client examples below use the source-checkout script.
 
 **Start the MCP server:**
 
@@ -543,9 +548,9 @@ Ensure v_nodes_dir points to plugins/houdini/v_nodes_houdini/
 Set it in Edit → Preferences → Application Paths (requires restart)
 ```
 
-**AppImage fails to start on Linux**
+**App fails to start on Linux (Wayland)**
 ```bash
-QT_QPA_PLATFORM=xcb ./Vibrante-Node-2.5.0-x86_64.AppImage
+QT_QPA_PLATFORM=xcb vibrante-node
 ```
 
 **Node Builder corrupts exec ports on edit**
@@ -591,6 +596,9 @@ Pass approver="your_name" to authorize execution.
 
 | Version | Type | Highlights |
 |---|---|---|
+| [v2.5.3](RELEASE_v2.5.3.md) | Patch | Workflow trust prompt before running code from workflow files; scripting console `git.commit()` no longer uses a shell; blocking pip-audit CI job; first PyPI release of the v2.5.2 changes |
+| [v2.5.2](RELEASE_v2.5.2.md) | Patch | Houdini plugin ships in the `vibrante-node` package again; licensing decisions recorded; standalone 2.5.0 bundles withdrawn (tagged on GitHub only, not published to PyPI) |
+| [v2.5.1](RELEASE_v2.5.1.md) | Patch | Licensing, packaging and distribution hygiene |
 | [v2.5.0](RELEASE_v2.5.0.md) | Minor | Semantic Scene Intent System; 200+ Houdini AI nodes; full environment assembly pipeline (Tiers 8–15.0+); networkx dependency; 250+ new tests |
 | [v2.4.0](RELEASE_v2.4.0.md) | Minor | 26 new nodes (3 generic MCP client + 23 Houdini AI); runtime extensions layer (Tiers 1–6): MCP server, AI planning, transactions; node ID cleanup; 3 bug fixes |
 | [v2.3.0](releases/RELEASE_v2.3.0.md) | Minor | HTTP Request node; Authenticode signing tools; Node Builder fixes; canvas drag-trail fix |

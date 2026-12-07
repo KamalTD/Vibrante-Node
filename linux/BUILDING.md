@@ -1,5 +1,18 @@
 # Vibrante-Node — Linux Build Guide (Maintainers)
 
+> **v2.5.3 — AppImage and `.deb` are not published for 2.5.x.** The 2.5.0
+> AppImage and `.deb` (and the Windows `.zip`) were withdrawn from GitHub on
+> 2026-12-05: they bundled PyQt5/QScintilla (GPL-3.0-only) together with the
+> Commercial-licensed node definitions and Houdini plugin, and those licences
+> cannot both be honoured in one bundle (see
+> [`packaging/LICENSING_DECISIONS.md`](../packaging/LICENSING_DECISIONS.md)).
+> They return in **2.6.0**, which moves the GUI to **PySide6 (LGPL-3.0)**; the
+> `.deb` will be a self-hosted *non-free* package.
+>
+> The AppImage and `.deb` build steps below are kept for maintainers and for
+> the 2.6.0 work.  Do **not** attach PyQt5-based AppImage or `.deb` builds to a
+> 2.5.x release.  `.github/workflows/linux-release.yml` runs manually only.
+
 This document explains how to produce each Linux distribution artifact.
 All commands assume you are at the **repo root** on an x86_64 Linux
 machine (or WSL2 for the AppImage/deb steps).
@@ -61,6 +74,13 @@ python -m build --sdist --no-isolation
 
 ## Method 1 — PyPI wheel
 
+PyPI is the only published channel for 2.5.x.  Three distributions are
+released together at the same version and pinned to each other with `==`:
+`vibrante-node-runtime`, `vibrante-node` and `vibrante-mcp`.  They are
+produced by `tools/release/build_rc.py` (see
+`packaging/DISTRIBUTION_NOTES.md`); the commands below upload the
+`vibrante-node` wheel/sdist built in Step 0.
+
 Upload to PyPI with `twine` (maintainers only):
 
 ```bash
@@ -88,13 +108,13 @@ in `linux/build/cache/` after the first download).
 bash linux/appimage/build_appimage.sh
 
 # Specify a pre-built wheel explicitly:
-bash linux/appimage/build_appimage.sh --wheel dist/vibrante_node-2.4.0-py3-none-any.whl
+bash linux/appimage/build_appimage.sh --wheel dist/vibrante_node-2.5.3-py3-none-any.whl
 
 # Reproducible build (frozen timestamps):
 SOURCE_DATE_EPOCH=0 bash linux/appimage/build_appimage.sh
 
 # Output:
-#   linux/build/Vibrante-Node-2.4.0-x86_64.AppImage
+#   linux/build/Vibrante-Node-2.5.3-x86_64.AppImage
 ```
 
 ### What the script does
@@ -145,13 +165,13 @@ sudo dnf install wget fuse fuse-libs
 bash linux/deb/build_deb.sh
 
 # Specify wheel explicitly:
-bash linux/deb/build_deb.sh --wheel dist/vibrante_node-2.4.0-py3-none-any.whl
+bash linux/deb/build_deb.sh --wheel dist/vibrante_node-2.5.3-py3-none-any.whl
 
 # Specify version explicitly (if wheel filename differs):
-bash linux/deb/build_deb.sh --version 2.4.0
+bash linux/deb/build_deb.sh --version 2.5.3
 
 # Output:
-#   linux/build/vibrante-node_2.4.0_amd64.deb
+#   linux/build/vibrante-node_2.5.3_amd64.deb
 ```
 
 ### What the script does
@@ -181,13 +201,15 @@ bash linux/deb/build_deb.sh --version 2.4.0
 
 ## Version bump checklist
 
-When bumping the version (e.g., 2.4.0 → 2.4.0), update these files
+When bumping the version (e.g., 2.5.3 → 2.6.0), update these files
 **in addition** to the list in the root CLAUDE.md §10.18:
 
 | File | What to change |
 |------|----------------|
-| `src/__init__.py` | `__version__ = "2.4.0"` |
-| `vibrante_node/__init__.py` | `__version__ = "2.4.0"` |
+| `src/__init__.py` | `__version__ = "2.5.3"` |
+| `vibrante_node/__init__.py` | `__version__ = "2.5.3"` |
+| `vibrante_mcp/__init__.py` | `__version__ = "2.5.3"` |
+| `pyproject.toml` | `vibrante-mcp==<version>` pins in the `mcp-standalone` and `all` extras |
 | `pyproject.toml` | `version` in `[tool.setuptools.dynamic]` reads from `src.__version__` — no change needed here |
 | `linux/appimage/requirements-appimage.txt` | Update if dependency minimums change |
 | `linux/BUILDING.md` | Update version strings in examples |

@@ -644,6 +644,30 @@ def make_page(
 </html>"""
 
 
+_GITHUB_BLOB = "https://github.com/KamalTD/Vibrante-Node/blob/main/"
+
+
+def rewrite_md_links(body_html):
+    """Point Markdown-source links at pages that exist in the built portal.
+
+    ``02_getting_started.md#x`` (a sibling source) -> ``02_getting_started.html#x``;
+    ``../README.md`` or ``../releases/RELEASE_v2.3.0.md`` (repository files,
+    not part of the portal) -> the file on GitHub.
+    """
+    def _sub(m):
+        href = m.group(1)
+        if re.match(r"^([a-z]+:|#|/)", href, re.I) or ".md" not in href:
+            return m.group(0)
+        path, _, frag = href.partition("#")
+        frag = "#" + frag if frag else ""
+        if "/" not in path and path.endswith(".md"):
+            return f'href="{path[:-3]}.html{frag}"'
+        repo_path = re.sub(r"^(\.\./)+", "", path)
+        return f'href="{_GITHUB_BLOB}{repo_path}{frag}"'
+
+    return re.sub(r'href="([^"]+)"', _sub, body_html)
+
+
 def make_index(groups, pages, base_path=""):
     CARD_DESCS = {
         "01_introduction":           "What Vibrante-Node is, core philosophy, feature overview, and supported integrations.",
@@ -711,6 +735,14 @@ body {{ grid-template-columns: 0 1fr 0; }}
       <span class="version-badge">v2.5.3 Documentation</span>
     </div>
     {cards_by_group}
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="../LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
   </div>
 </main>
 <aside class="toc"></aside>
@@ -870,6 +902,7 @@ def build(src_dir: Path, out_dir: Path):
         md_proc.reset()
         src_text = page["src"].read_text(encoding="utf-8", errors="replace")
         body_html = md_proc.convert(src_text)
+        body_html = rewrite_md_links(body_html)
         body_html = add_heading_ids(body_html)
         body_html = post_process_callouts(body_html)
 

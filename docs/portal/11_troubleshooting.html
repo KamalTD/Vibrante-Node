@@ -441,21 +441,23 @@ td code { font-size: .85em; }
 <main class="content">
   <div class="content-inner">
     <nav class="breadcrumb"><a href="index.html">Docs</a><span class="breadcrumb-sep">›</span><span>Troubleshooting</span></nav>
-    <div class="val-badge val-badge-ok" title="Verified against source code">&#10003; Verified</div>
+    <div class="val-badge val-badge-warn" title="1 warning(s) — review recommended">&#9888; 1 warning</div>
 <p>﻿# Troubleshooting Guide</p>
-<p>This guide covers the most common problems users and developers encounter with Vibrante-Node v2.5.0, organized by symptom. For each issue you will find: what causes it, how to diagnose it, and how to fix it.</p>
+<p>This guide covers the most common problems users and developers encounter with Vibrante-Node v2.5.3, organized by symptom. For each issue you will find: what causes it, how to diagnose it, and how to fix it.</p>
 <hr />
 <h2 id="1-installation-issues">1. Installation Issues</h2>
 <h3 id="pyqt5-not-found">PyQt5 not found</h3>
 <p><strong>Symptom:</strong> <code>ModuleNotFoundError: No module named 'PyQt5'</code> at startup.</p>
-<p><strong>Cause:</strong> PyQt5 is not installed in the active Python environment.</p>
+<p><strong>Cause:</strong> PyQt5 is not installed in the active Python environment. <code>pip install vibrante-node</code> installs it automatically, so this usually means the app is being run with a different Python than the one you installed into.</p>
 <p><strong>Fix:</strong></p>
-<pre><code class="language-bash">pip install PyQt5
+<pre><code class="language-bash">pip install vibrante-node      # reinstalls PyQt5 as a dependency
+# or, for a source checkout:
+pip install PyQt5
 </code></pre>
-<p>If you are on Python 3.12 or newer and PyQt5 installation fails with a wheel error, use Python 3.11:</p>
-<pre><code class="language-bash">python3.11 -m venv .venv
+<p>Vibrante-Node 2.5.x supports Python 3.10–3.13. If PyQt5 installation fails with a wheel error, upgrade pip first (<code>python -m pip install --upgrade pip</code>) and make sure you are on one of those versions:</p>
+<pre><code class="language-bash">python -m venv .venv
 .venv\Scripts\activate   # Windows
-pip install -r requirements.txt
+pip install vibrante-node
 </code></pre>
 <p>On Linux, also install the system Qt libraries:</p>
 <pre><code class="language-bash">sudo apt-get install python3-pyqt5
@@ -467,7 +469,7 @@ pip install PyQt5 --config-settings --confirm-license=
 <p><strong>Symptom:</strong> The Python editor in the Node Builder or Script Editor shows as a plain text box without syntax highlighting or autocompletion.</p>
 <p><strong>Cause:</strong> QScintilla (<code>PyQt5.Qsci</code>) is not installed. This is not an error — the app falls back to a <code>QPlainTextEdit</code>-based editor automatically.</p>
 <p><strong>Fix (optional):</strong></p>
-<pre><code class="language-bash">pip install QScintilla
+<pre><code class="language-bash">pip install &quot;vibrante-node[editor]&quot;   # or: pip install QScintilla
 </code></pre>
 <p>Restart the app after installing. If QScintilla is installed but the enhanced editor still doesn't appear, check that the version matches your PyQt5 version:</p>
 <pre><code class="language-bash">pip show QScintilla PyQt5
@@ -489,7 +491,10 @@ pip install PyQt5 --config-settings --confirm-license=
 <p><strong>Symptom:</strong> <code>ModuleNotFoundError: No module named 'src'</code> when running scripts or tests.</p>
 <p><strong>Cause:</strong> Python cannot find the <code>src</code> package because the working directory is not the project root, or the project root is not in <code>sys.path</code>.</p>
 <p><strong>Fix for running the app:</strong></p>
-<pre><code class="language-bash"># Always run from the project root (node_based_app/)
+<pre><code class="language-bash"># Installed from PyPI: use the console command (no working-directory requirement)
+vibrante-node
+
+# Source checkout: always run from the project root (node_based_app/)
 cd /path/to/node_based_app
 python -m src.main
 </code></pre>
@@ -502,6 +507,22 @@ from src.core.engine import NetworkExecutor
 </code></pre>
 <p><strong>Fix for tests:</strong> The <code>pytest.ini</code> at the project root sets <code>pythonpath = .</code> which handles this automatically. Always run pytest from the project root.</p>
 <hr />
+<h3 id="i-cant-find-a-windows-exe-zip-appimage-or-deb-for-25x">I can't find a Windows <code>.exe</code>, <code>.zip</code>, AppImage or <code>.deb</code> for 2.5.x</h3>
+<p><strong>Cause:</strong> Standalone downloads are not published for 2.5.x. The 2.5.0 bundles were withdrawn because they combined PyQt5 / QScintilla (GPL-3.0-only) with Commercial-licensed node definitions and plugin.</p>
+<p><strong>Fix:</strong> Install with pip (Python 3.10–3.13):</p>
+<pre><code class="language-bash">pip install vibrante-node
+vibrante-node
+</code></pre>
+<p>Standalone Windows, AppImage and <code>.deb</code> downloads return in <strong>2.6.0</strong> (PySide6-based GUI).</p>
+<hr />
+<h3 id="houdini-plugin-not-found-after-pip-install-vibrante-node">Houdini plugin not found after <code>pip install vibrante-node</code></h3>
+<p><strong>Cause:</strong> The plugin ships inside the <code>vibrante-node</code> package, so it is in your Python's <code>site-packages</code>, not in a separate download.</p>
+<p><strong>Fix:</strong> Print the installed location and point <code>VIBRANTE_NODE_APP</code> in your Houdini package file <code>vibrante_node.json</code> at it (the plugin is under <code>plugins/houdini/</code> inside that folder):</p>
+<pre><code class="language-bash">python -c &quot;import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))&quot;
+</code></pre>
+<p>The plugin is not part of <code>vibrante-node-runtime</code> or <code>vibrante-mcp</code>.</p>
+<p>If Houdini then reports <em>"Cannot find src/main.py"</em>, you are on v2.5.3, whose launcher only understood a source checkout. Upgrade with <code>pip install -U vibrante-node</code> (fixed in v2.5.4).</p>
+<hr />
 <h2 id="2-app-wont-start">2. App Won't Start</h2>
 <h3 id="qt-platform-plugin-error-on-windows">Qt platform plugin error on Windows</h3>
 <p><strong>Symptom:</strong></p>
@@ -512,7 +533,7 @@ This application failed to start because no Qt platform plugin could be initiali
 <p><strong>Fix:</strong></p>
 <pre><code class="language-bash">pip install --force-reinstall PyQt5 PyQt5-Qt5 PyQt5-sip
 </code></pre>
-<p>If using a PyInstaller build (the <code>.exe</code>), ensure the <code>platforms/</code> folder exists next to the executable:</p>
+<p>If using a PyInstaller build you made yourself (no prebuilt <code>.exe</code> is published for 2.5.x), ensure the <code>platforms/</code> folder exists next to the executable:</p>
 <pre><code>vibrante_node.exe
 platforms/
   qwindows.dll
@@ -579,6 +600,7 @@ print(os.environ.get(&quot;v_nodes_dir&quot;, &quot;NOT SET&quot;))
 </code></pre>
 <p><strong>Fix:</strong><br />
 - Ensure you launched the app from Houdini via <strong>Vibrante-Node → Launch</strong> (not by running <code>python -m src.main</code> directly).<br />
+- Check that <code>VIBRANTE_NODE_APP</code> in <code>vibrante_node.json</code> points at the installed <code>vibrante_node</code> folder (or your source checkout) — see <a href="#houdini-plugin-not-found-after-pip-install-vibrante-node">Houdini plugin not found after <code>pip install vibrante-node</code></a>.<br />
 - In <code>src/ui/window.py</code>, confirm <code>load_all_with_extras(bundled_nodes)</code> is called, not <code>load_all(bundled_nodes)</code>.</p>
 <hr />
 <h3 id="register_node-missing"><code>register_node()</code> missing</h3>
@@ -596,6 +618,15 @@ print(os.environ.get(&quot;v_nodes_dir&quot;, &quot;NOT SET&quot;))
 <p><strong>Cause:</strong> The engine cannot find a starting node. The execution engine starts from nodes that have no <code>exec_in</code> connection (their <code>exec_in</code> port is unconnected).</p>
 <p><strong>Fix:</strong> Ensure at least one node in your workflow has no incoming <code>exec_in</code> connection. That node is the entry point.</p>
 <p>If all nodes have <code>exec_in</code> wired (a closed loop), the engine has no starting point. Break the loop by disconnecting one <code>exec_in</code>.</p>
+<hr />
+<h3 id="i-get-a-run-code-from-this-workflow-prompt">I get a "Run code from this workflow?" prompt</h3>
+<p><strong>Symptom:</strong> Pressing Run on a workflow you opened from a file shows a dialog titled <strong>Run code from this workflow?</strong>, listing nodes and the first line of their code. If you click <strong>Cancel</strong>, the log shows <code>Execution cancelled: &lt;file&gt; was not trusted.</code></p>
+<p><strong>Cause:</strong> This is the workflow trust prompt added in v2.5.3, not an error. The workflow contains nodes that run Python code or external programs (<code>python_script</code>, <code>houdini_headless</code>, <code>maya_headless</code>, <code>blender_headless</code>, <code>prism_eval</code>, <code>prism_monkey_patch</code>, <code>deadline_houdini_submit</code>, <code>deadline_maya_submit</code>, <code>deadline_blender_submit</code>, <code>deadline_job_status</code>), and this exact file content has not been trusted before.</p>
+<p><strong>Fix:</strong><br />
+- Review the listed code. If the workflow comes from someone you trust, click <strong>Trust and Run</strong>. Trust is remembered per file content (SHA-256), so you are not asked again for that file.<br />
+- If you are asked again for a file you already trusted, its code changed since you trusted it — review it again.<br />
+- Workflows you build in the current session, save yourself, or that ship with the app are never prompted. Tabs restored after a crash are always prompted.<br />
+- Only run workflows from people you trust.</p>
 <hr />
 <h3 id="circular-dependency-error">Circular dependency error</h3>
 <p><strong>Symptom:</strong> <code>CyclicDependencyError</code> or <code>RecursionError</code> in the log.</p>
@@ -829,6 +860,9 @@ If nodes hold references to large objects and those objects reference back to th
 <p><strong>Fix:</strong> In <code>execute()</code>, return primitive types (strings, numbers, lists of primitives) where possible. Avoid returning the entire input dict as an output.</p>
 <hr />
 <h2 id="14-pyinstaller-build-fails">14. PyInstaller Build Fails</h2>
+<blockquote>
+<p>No prebuilt PyInstaller bundles are published for 2.5.x (they return in 2.6.0). This section applies only to bundles you build yourself.</p>
+</blockquote>
 <p><strong>Symptom:</strong> <code>ModuleNotFoundError</code> at runtime when using the built <code>.exe</code>, even though the app works fine when running from source.</p>
 <p><strong>Cause:</strong> PyInstaller's static analysis misses dynamically-imported modules (like node classes loaded from JSON files at runtime).</p>
 <p><strong>Fix — add hidden imports to <code>vibrante_node.spec</code>:</strong></p>
@@ -938,8 +972,7 @@ self.log_info(s.getvalue())
       <a class="page-nav-link prev" href="10_contribution_guide.html"><span class="page-nav-label">Previous</span><span class="page-nav-title">Contribution Guide</span></a>
       <a class="page-nav-link next" href="12_examples_library.html"><span class="page-nav-label">Next</span><span class="page-nav-title">Examples Library</span></a>
     </nav>
-  </div>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
   <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
   <a href="../LICENSE.txt">Full licence notice</a>.</p>
@@ -947,6 +980,7 @@ self.log_info(s.getvalue())
   and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
   cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
 </section>
+  </div>
 </main>
 
 <!-- ── TOC ────────────────────────────────────────────────────────────── -->
@@ -957,6 +991,8 @@ self.log_info(s.getvalue())
 <a class="toc-link toc-h3" href="#qscintilla-missing-code-editor-shows-plain-text">QScintilla missing — code editor shows plain text</a>
 <a class="toc-link toc-h3" href="#pydantic-version-errors">Pydantic version errors</a>
 <a class="toc-link toc-h3" href="#no-module-named-src">No module named 'src'</a>
+<a class="toc-link toc-h3" href="#i-cant-find-a-windows-exe-zip-appimage-or-deb-for-25x">I can't find a Windows .exe, .zip, AppImage or .deb for 2.5.x</a>
+<a class="toc-link toc-h3" href="#houdini-plugin-not-found-after-pip-install-vibrante-node">Houdini plugin not found after pip install vibrante-node</a>
 <a class="toc-link toc-h2" href="#2-app-wont-start">2. App Won't Start</a>
 <a class="toc-link toc-h3" href="#qt-platform-plugin-error-on-windows">Qt platform plugin error on Windows</a>
 <a class="toc-link toc-h3" href="#linux-no-display-cannot-connect-to-x-server">Linux: no display / cannot connect to X server</a>
@@ -967,6 +1003,7 @@ self.log_info(s.getvalue())
 <a class="toc-link toc-h3" href="#register_node-missing">register_node() missing</a>
 <a class="toc-link toc-h2" href="#4-workflow-wont-run">4. Workflow Won't Run</a>
 <a class="toc-link toc-h3" href="#no-entry-node-nothing-executes">No entry node / nothing executes</a>
+<a class="toc-link toc-h3" href="#i-get-a-run-code-from-this-workflow-prompt">I get a "Run code from this workflow?" prompt</a>
 <a class="toc-link toc-h3" href="#circular-dependency-error">Circular dependency error</a>
 <a class="toc-link toc-h3" href="#all-nodes-are-bypassed">All nodes are bypassed</a>
 <a class="toc-link toc-h2" href="#5-node-produces-wrong-output">5. Node Produces Wrong Output</a>

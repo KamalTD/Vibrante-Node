@@ -1,6 +1,6 @@
 # Vibrante-Node — Node Builder API
 
-**Version:** v2.4.0 | [User Guide](USER_GUIDE.md) | [Automation API](AUTOMATION_API.md) | [Developer Guide](DEVELOPER.md) | [Technical Reference](DOCUMENTATION.md)
+**Version:** v2.5.3 | [User Guide](USER_GUIDE.md) | [Automation API](AUTOMATION_API.md) | [Developer Guide](DEVELOPER.md) | [Technical Reference](DOCUMENTATION.md)
 
 This document is the complete reference for building custom nodes: `BaseNode`, port configuration, lifecycle hooks, the JSON node schema, distribution patterns, and integration with Houdini, Maya, Blender, and Prism Pipeline.
 
@@ -677,7 +677,7 @@ For larger node libraries, distribute a folder of `.json` files. Users point `v_
 
 ### Houdini Plugin Distribution
 
-For Houdini-specific node libraries, place the folder in `plugins/houdini/v_nodes_houdini/` (or configure `v_nodes_dir` to point to it). The Houdini `setup_env()` adds this path to the environment automatically when Vibrante-Node is launched from Houdini.
+For Houdini-specific node libraries, place the folder in `plugins/houdini/v_nodes_houdini/` (or configure `v_nodes_dir` to point to it). The Houdini plugin (200 node definitions) ships inside the `vibrante-node` PyPI package. The Houdini `setup_env()` adds this path to the environment automatically when Vibrante-Node is launched from Houdini.
 
 ### Built-in Nodes (Source)
 

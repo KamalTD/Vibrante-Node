@@ -1169,16 +1169,16 @@ External AI → MCP stdio transport → Runtime Layer → HouBridge → Houdini
 <li>Rollback handlers never raise — exceptions are captured in <code>rollback_errors</code>.</li>
 </ol>
 <h3 id="running-the-mcp-server-standalone">Running the MCP server (standalone)</h3>
-<pre><code class="language-bash">pip install &quot;mcp&gt;=1.0.0&quot;
-python scripts/run_vibrante_mcp.py
+<p>The MCP server is optional. Install the standalone <code>vibrante-mcp</code> package (no Qt / GUI) or the <code>mcp</code> extra, then start the console entry point (or the source-checkout script):</p>
+<pre><code class="language-bash">pip install vibrante-mcp             # or: pip install &quot;vibrante-node[mcp]&quot;; from a checkout: pip install &quot;.[mcp]&quot;
+vibrante-mcp                          # or: python scripts/run_vibrante_mcp.py
 </code></pre>
 <p>The server blocks on stdio until the client disconnects. All 14 semantic tools are available. Houdini-dependent tools connect to the live bridge automatically when port 18811 is reachable.</p>
     <nav class="page-nav">
       <a class="page-nav-link prev" href="05_node_development.html"><span class="page-nav-label">Previous</span><span class="page-nav-title">Node Development Guide</span></a>
       <a class="page-nav-link next" href="07_frontend_architecture.html"><span class="page-nav-label">Next</span><span class="page-nav-title">Frontend Architecture</span></a>
     </nav>
-  </div>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
   <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
   <a href="../LICENSE.txt">Full licence notice</a>.</p>
@@ -1186,6 +1186,7 @@ python scripts/run_vibrante_mcp.py
   and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
   cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
 </section>
+  </div>
 </main>
 
 <!-- ── TOC ────────────────────────────────────────────────────────────── -->

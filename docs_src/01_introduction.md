@@ -1,4 +1,4 @@
-﻿# Vibrante-Node v2.5.0 — Introduction
+﻿# Vibrante-Node v2.5.3 — Introduction
 
 **Vibrante-Node** is a Python node-based visual framework for building modular systems through connected nodes and data flows. It provides an intuitive graph interface where complex logic can be constructed visually by linking nodes together.
 
@@ -88,6 +88,8 @@ Developers who want Claude, Codex CLI, Cursor, or another MCP-compatible AI to b
 
 ## Feature Overview
 
+Vibrante-Node 2.5.3 ships **169 built-in node definitions** (`nodes/`). The Houdini integration plugin, which is included in the `vibrante-node` PyPI package, adds **200** more — **369** in total.
+
 | Feature | Description | Shortcut / API |
 |---|---|---|
 | **Interactive Canvas** | Pan, zoom, rubber-band select on a QGraphicsScene/View canvas | Middle Mouse / Alt+LMB, Ctrl+Wheel, drag |
@@ -121,13 +123,13 @@ Developers who want Claude, Codex CLI, Cursor, or another MCP-compatible AI to b
 
 ### Advanced Runtime Extensions *(optional — v2.4.0+)*
 
-Available when `mcp>=2.0.0,<3` is installed. Headless — no Qt or display server required.
+Available when `mcp>=2.0.0,<3` is installed — either via the standalone `vibrante-mcp` package (`pip install vibrante-mcp`) or the `vibrante-node[mcp]` extra. Headless — no Qt or display server required.
 
 | Feature | Description | Entry Point |
 |---|---|---|
 | **MCP Server** | 14 tools for Claude Desktop, Codex CLI, and Cursor: scene inspection, planning, validation, scene building, and execution | `vibrante-mcp` (or `scripts/run_vibrante_mcp.py`) |
 | **Generic MCP Client Nodes** | Connect any MCP server from inside a workflow | `mcp_server_init`, `mcp_list_tools`, `mcp_call_tool` |
-| **Houdini AI Nodes** | 200+ nodes across 18 intelligence tiers: semantic scene intent, asset intelligence, spatial layout, environment construction, lighting, lookdev, and reality validation | `hou_mcp_*` nodes |
+| **Houdini AI Nodes** | 180+ `hou_mcp_*` nodes (part of the 200-node Houdini plugin) across 18 intelligence tiers: semantic scene intent, asset intelligence, spatial layout, environment construction, lighting, lookdev, and reality validation | `hou_mcp_*` nodes |
 | **Transaction System** | Validated, recorded, reversible mutations with optional rollback | `hou_mcp_transaction` |
 | **AI Planning Pipeline** | Natural-language prompt → validated plan → approval gate → execution | `hou_mcp_ai_*` nodes |
 
@@ -179,7 +181,7 @@ Any step that can be expressed as a Python function with typed inputs and output
 
 The Houdini integration runs a JSON-RPC server (`vibrante_hou_server.py`) inside a live Houdini session over a local TCP socket. Vibrante-Node nodes call `bridge.create_node()`, `bridge.set_parm()`, `bridge.cook_node()`, and other methods to build and run Houdini networks interactively. The bridge supports all common Houdini operations: create/delete nodes, set parameters, wire connections, cook, save hip files, set keyframes, run arbitrary Python code inside Houdini via `bridge.run_code()`.
 
-The Houdini plugin is installed by placing `plugins/houdini/vibrante_node.json` in the Houdini packages folder. It adds the Vibrante-Node menu to Houdini's menu bar, loads a shelf tool, and provides **Launch Vibrante-Node** and **Reconnect** commands.
+The Houdini plugin (200 node definitions plus launcher scripts, shelf, menu and Python panel) ships inside the `vibrante-node` PyPI package. It is installed by copying `plugins/houdini/vibrante_node.json` into the Houdini packages folder and setting `VIBRANTE_NODE_APP` to the installed `vibrante_node` folder (see [Getting Started](02_getting_started.md)). It adds the Vibrante-Node menu to Houdini's menu bar, loads a shelf tool, and provides **Launch Vibrante-Node** and **Reconnect** commands.
 
 ### Maya (Headless Executor)
 
@@ -270,6 +272,9 @@ Vibrante-Node has a layered architecture. The visual canvas drives the execution
 | **v2.3.0** | 2026-05-18 | HTTP Request node (bundled). Authenticode signing tools. Node Builder exec-port corruption fix. Node Builder default-value round-trip fix. Icon-path field isolation fix. Load-node/load-workflow cross-detection. Canvas drag trail fix. http_request UI freeze fix (run_in_executor). Linux packaging (pip, AppImage, .deb). |
 | **v2.4.0** | 2026-05-26 | 26 new nodes (3 generic MCP client + 23 Houdini AI). Runtime extensions layer (Tiers 1–6): MCP server, AI planning pipeline, transaction system, distributed execution, analytics. Node ID cleanup. Subprocess crash log. Bug fixes: build_node_chain ordering, review_execution scoring, preview_execution ImportError. |
 | **v2.5.0** | 2026-06-13 | 200+ new Houdini AI nodes across 18 intelligence tiers. Semantic scene intent extraction (55 environments). Asset intelligence (catalog, vector search, suitability ranking). Spatial layout engine (clusters, surface placement, wall attachment). Environment construction (shell, structural classification). Lighting & lookdev intelligence. Reality validation (geometry-wins, support rules, floating object detection). 14 MCP tools (added `build_scene_from_assets`, `review_execution`). 1,700+ unit tests. |
+| **v2.5.1** | 2026-12-05 | Licensing and packaging hygiene: `LICENSES/` folder and licence metadata in all three PyPI packages (`vibrante-node-runtime`, `vibrante-node`, `vibrante-mcp`), dependency locks, third-party notices. No functional runtime change. |
+| **v2.5.2** | 2026-12-05 | Tagged on GitHub only — never published to PyPI; its changes ship in 2.5.3. Houdini plugin included in the `vibrante-node` package again. PyQt5-based Windows `.zip`, AppImage and `.deb` withdrawn from the v2.5.0 release (standalone downloads return in 2.6.0 with PySide6). |
+| **v2.5.3** | 2026-12-07 | Security hardening: **"Run code from this workflow?"** confirmation before running code from a workflow opened from a file (trust remembered per file content, SHA-256). Scripting console `git.commit()` no longer goes through a shell. Blocking `pip-audit` CI job. 10,000+ tests. |
 
 ---
 
@@ -308,6 +313,9 @@ Vibrante-Node has a layered architecture. The visual canvas drives the execution
 
 | Version | Type | File |
 |---|---|---|
+| v2.5.3 | Patch | [RELEASE_v2.5.3.md](../RELEASE_v2.5.3.md) |
+| v2.5.2 | Patch (GitHub tag only) | [RELEASE_v2.5.2.md](../RELEASE_v2.5.2.md) |
+| v2.5.1 | Patch | [RELEASE_v2.5.1.md](../RELEASE_v2.5.1.md) |
 | v2.5.0 | Minor | [RELEASE_v2.5.0.md](../RELEASE_v2.5.0.md) |
 | v2.4.0 | Minor | [RELEASE_v2.4.0.md](../RELEASE_v2.4.0.md) |
 | v2.3.0 | Minor | [releases/RELEASE_v2.3.0.md](../releases/RELEASE_v2.3.0.md) |
@@ -316,8 +324,8 @@ Vibrante-Node has a layered architecture. The visual canvas drives the execution
 | v2.1.1 | Patch | [releases/RELEASE_v2.1.1.md](../releases/RELEASE_v2.1.1.md) |
 | v2.1.0 | Minor | [releases/RELEASE_v2.1.0.md](../releases/RELEASE_v2.1.0.md) |
 | v2.0.0 | Major | [releases/RELEASE_v2.0.0.md](../releases/RELEASE_v2.0.0.md) |
-| Earlier | — | [releases/](../releases/) |
+| Earlier | — | [releases/](https://github.com/KamalTD/Vibrante-Node/tree/main/releases) |
 
 ---
 
-*Vibrante-Node v2.5.0 — Released 2026-06-13*
+*Vibrante-Node v2.5.3 — Released 2026-12-07*

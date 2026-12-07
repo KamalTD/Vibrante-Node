@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -49,8 +49,11 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="DOCUMENTATION.html">Technical Feature List</a>
   <hr style="border-color:#313244;margin:10px 18px">
   <h2 style="margin-top:8px">Release Notes</h2>
-  <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+  <a class="nav-release" href="RELEASE_v2.5.3.html">Release Notes v2.5.3</a>
+<a class="nav-release" href="RELEASE_v2.5.2.html">Release Notes v2.5.2</a>
+<a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
 <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+<a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
 <a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
 <a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
 <a class="nav-release" href="RELEASE_v2.2.0.html">Release Notes v2.2.0</a>
@@ -121,6 +124,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="#nodeinstancemodel" style="padding-left:32px">NodeInstanceModel</a>
 <a href="#connectionmodel" style="padding-left:32px">ConnectionModel</a>
 <a href="#save-and-load" style="padding-left:32px">Save and Load</a>
+<a href="#workflow-trust-gate-srccoreworkflow_trustpy" style="padding-left:32px">Workflow Trust Gate (src/core/workflow_trust.py)</a>
 <a href="#13-qt-frontend-architecture" style="padding-left:18px">13. Qt Frontend Architecture</a>
 <a href="#qgraphicsscene-nodescene" style="padding-left:32px">QGraphicsScene — NodeScene</a>
 <a href="#nodeview-qgraphicsview" style="padding-left:32px">NodeView — QGraphicsView</a>
@@ -147,7 +151,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </nav>
 <main class="content">
 <h1 id="vibrante-node-developer-guide">Vibrante-Node — Developer Guide</h1>
-<p><strong>Version:</strong> v2.5.0 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
+<p><strong>Version:</strong> v2.5.3 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
 <p>This guide describes the internal architecture of Vibrante-Node: the execution engine, node registry, serialization system, Qt threading model, runtime layer, environment management, and plugin architecture. It is written for contributors, pipeline TDs, and developers who need to understand what happens between a user pressing Run (or an automation script triggering execution) and the last node completing.</p>
 <hr />
 <h2 id="contents">Contents</h2>
@@ -193,7 +197,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 │  validation, analytics  (Tiers 1–6, 40+ modules)        │
 └─────────────────────────────────────────────────────────┘
 </code></pre>
-<p>The Runtime Extensions are an optional addition in v2.4.0 — <code>scripts/run_vibrante_mcp.py</code> starts the full runtime without importing Qt.</p>
+<p>The Runtime Extensions are an optional addition in v2.4.0 — the <code>vibrante-mcp</code> console entry point (or <code>scripts/run_vibrante_mcp.py</code> from a source checkout) starts the full runtime without importing Qt.</p>
 <h3 id="key-files">Key Files</h3>
 <table>
 <thead>
@@ -204,7 +208,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </thead>
 <tbody>
 <tr>
-<td><code>scripts/run_vibrante_mcp.py</code></td>
+<td><code>vibrante-mcp</code> (<code>scripts/run_vibrante_mcp.py</code> from a checkout)</td>
 <td>MCP server entry point (headless mode)</td>
 </tr>
 <tr>
@@ -276,6 +280,10 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <td>Pydantic data models — workflow serialization</td>
 </tr>
 <tr>
+<td><code>src/core/workflow_trust.py</code></td>
+<td>Workflow trust gate — <code>CODE_NODE_IDS</code>, <code>needs_confirmation()</code>, <code>trust()</code> (Qt-free)</td>
+</tr>
+<tr>
 <td><code>src/ui/window.py</code></td>
 <td><code>MainWindow</code> — menus, tabs, toolbar, dock layout</td>
 </tr>
@@ -319,7 +327,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </table>
 <hr />
 <h2 id="2-runtime-layer-ai-orchestration-tiers-16">2. Runtime Layer — AI Orchestration (Tiers 1–6)</h2>
-<p>The <code>src/runtime/</code> module is the orchestration seam between AI/graph nodes and the Houdini bridge. It operates fully independently of the Qt UI and can be started headlessly via <code>scripts/run_vibrante_mcp.py</code>.</p>
+<p>The <code>src/runtime/</code> module is the orchestration seam between AI/graph nodes and the Houdini bridge. It operates fully independently of the Qt UI and can be started headlessly via the <code>vibrante-mcp</code> console entry point (or <code>scripts/run_vibrante_mcp.py</code> from a source checkout).</p>
 <h3 id="design-rules-non-negotiable">Design Rules (Non-Negotiable)</h3>
 <ol>
 <li><strong>MCP is transport only.</strong> The MCP server receives tool calls and routes them through the runtime; it never delegates scene understanding or planning to an LLM directly.</li>
@@ -683,6 +691,17 @@ get_scene_cache().invalidate(&quot;scene_context::&quot;)
 5. Places sticky notes and backdrops.<br />
 6. Restores <code>_undoing</code> to original value.<br />
 7. If a <code>_sync_callback</code> is attached (subgraph tab), calls it.</p>
+<h3 id="workflow-trust-gate-srccoreworkflow_trustpy">Workflow Trust Gate (<code>src/core/workflow_trust.py</code>)</h3>
+<p>Workflow files can carry executable code, so a workflow <strong>opened from a file</strong> is checked before it runs. <code>MainWindow._confirm_workflow_trust()</code> calls <code>workflow_trust.needs_confirmation(model, path)</code>; if the returned report has code, the GUI shows the <strong>"Run code from this workflow?"</strong> dialog (<strong>Trust and Run</strong> / <strong>Cancel</strong>, Cancel is the default) and calls <code>workflow_trust.trust(path)</code> when the user accepts.</p>
+<ul>
+<li><code>CODE_NODE_IDS</code> lists the node types that run code or start processes: <code>python_script</code>, <code>houdini_headless</code>, <code>maya_headless</code>, <code>blender_headless</code>, <code>prism_eval</code>, <code>prism_monkey_patch</code>, <code>deadline_houdini_submit</code>, <code>deadline_maya_submit</code>, <code>deadline_blender_submit</code>, <code>deadline_job_status</code>. <code>python_script</code> nodes are flagged by their embedded <code>python_code</code>.</li>
+<li>Trust is stored per file <strong>content</strong> (SHA-256 of the file bytes, config key <code>trusted_workflow_hashes</code>); editing the code makes the file untrusted again.</li>
+<li>No prompt for workflows built in the current session, workflows the user saved (<code>_trust_saved_workflow()</code>), or bundled workflows. Tabs restored after a crash always prompt.</li>
+<li>The module is Qt-free so it can be unit-tested and reused by headless entry points.</li>
+</ul>
+<blockquote>
+<p><strong>Adding a node type that executes code or launches a process?</strong> Add its <code>node_id</code> to <code>CODE_NODE_IDS</code> in <code>src/core/workflow_trust.py</code>; otherwise workflows using it run without the trust prompt.</p>
+</blockquote>
 <hr />
 <h2 id="13-qt-frontend-architecture">13. Qt Frontend Architecture</h2>
 <h3 id="qgraphicsscene-nodescene">QGraphicsScene — NodeScene</h3>
@@ -842,7 +861,7 @@ async def execute(self, inputs):
 <p>If only synchronous I/O is available, use <code>asyncio.to_thread()</code>.</p>
 <h3 id="large-graphs">Large Graphs</h3>
 <ul>
-<li><code>NodeRegistry.load_all_with_extras()</code> compiles all node classes on startup. 166 nodes adds ~200–400 ms to launch time; this is acceptable.</li>
+<li><code>NodeRegistry.load_all_with_extras()</code> compiles all node classes on startup. The 169 built-in nodes add ~200–400 ms to launch time; this is acceptable.</li>
 <li><code>WorkflowModel</code> serialization is O(N nodes + M wires). Large graphs (&gt;500 nodes) may have noticeable save/load times.</li>
 <li>The <code>_history</code> list stores serialized snapshots per undo step. Limit undo history depth if memory is a concern (configurable in <code>NodeScene</code>).</li>
 </ul>
@@ -857,21 +876,13 @@ async def execute(self, inputs):
 <li><a href="AUTOMATION_API.md">Automation API</a> — <code>NodeRegistry</code> hot-reload, scene manipulation from scripts, MCP runtime API</li>
 <li><a href="DOCUMENTATION.md">Technical Reference</a> — complete signal catalogue, model schemas, MCP tool reference</li>
 <li><code>src/runtime/</code> — Runtime Layer source (40+ modules, Tiers 1–6)</li>
-<li><code>scripts/run_vibrante_mcp.py</code> — MCP server entry point</li>
+<li><code>vibrante-mcp</code> (<code>scripts/run_vibrante_mcp.py</code> from a checkout) — MCP server entry point</li>
 <li><code>src/core/engine.py</code> — <code>NetworkExecutor</code> source</li>
 <li><code>src/core/registry.py</code> — <code>NodeRegistry</code> source</li>
 <li><code>src/core/models.py</code> — Pydantic models source</li>
 <li><code>docs_src/06_backend_architecture.md</code> — deeper execution flow detail with ASCII diagrams</li>
 <li><code>docs_src/07_frontend_architecture.md</code> — Qt canvas architecture in full depth</li>
 </ul>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
-  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
-  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
-  <a href="LICENSE.txt">Full licence notice</a>.</p>
-  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
-  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
-  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
-</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -886,5 +897,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </body>
 </html>

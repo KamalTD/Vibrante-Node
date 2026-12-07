@@ -1,6 +1,6 @@
 # Vibrante-Node — Technical Reference
 
-**Version:** v2.4.0 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Developer Guide](DEVELOPER.md)
+**Version:** v2.5.3 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Developer Guide](DEVELOPER.md)
 
 This is the complete technical reference for Vibrante-Node. Use it as a quick-lookup companion to the other guides. For narrative explanations and examples, refer to the guide documents linked above.
 
@@ -398,7 +398,7 @@ All arrays default to `[]` if absent.
 
 | Variable | Set by | Consumed by | Description |
 |----------|--------|-------------|-------------|
-| `VIBRANTE_NODE_APP` | `vibrante_node.json` | `vibrante_node_houdini.py` | Absolute path to the app root |
+| `VIBRANTE_NODE_APP` | `vibrante_node.json` | `vibrante_node_houdini.py` | Absolute path to the app root (pip installs: the folder printed by `python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"`) |
 | `VIBRANTE_PYTHON_EXE` | `vibrante_node.json` | `vibrante_node_houdini.py` | System Python path for subprocess |
 | `VIBRANTE_HOUDINI_MODE` | `setup_env()` | `qt_compat.py` | `"subprocess"` forces PyQt5 selection |
 | `VIBRANTE_HOU_PORT` | `setup_env()` | `hou_bridge.py` | TCP port for Houdini bridge (default 18811) |
@@ -642,7 +642,8 @@ hip_path = os.environ.get("VIBRANTE_HIP_FILE", "")
 | `"[Errno 2] No such file or directory: '...nodes/...' "` | Nodes directory absent | Fixed in v2.2.x; `os.makedirs(exist_ok=True)` now called automatically |
 | `AttributeError: 'QTextEdit' has no 'setOpenExternalLinks'` | Pre-v2.2.1 exe | Update to v2.2.1+ |
 | Stale ports after editing a node | JSON definition changed on disk | Select node → `Ctrl+R` |
-| "Unknown publisher" on exe launch | Unsigned binary | Dev builds are unsigned; see `tools/sign_release.ps1` |
+| "Unknown publisher" on exe launch | Unsigned binary | No `.exe` is published for 2.5.x — install with `pip install vibrante-node`; standalone builds return in 2.6.0 |
+| "Run code from this workflow?" dialog before a run | Workflow opened from a file contains code-running nodes (`CODE_NODE_IDS` in `src/core/workflow_trust.py`) | Choose **Trust and Run** only for files from people you trust; **Cancel** (default) runs nothing |
 | App shows session restore dialog | Crash or forced kill previously | Choose Restore or Discard |
 | Loop appears to hang | `while_loop` condition never False | Check condition logic; Stop button (`Shift+F5`) still works |
 | Widget grayed out | Port is connected | Normal — widget is a live value monitor |

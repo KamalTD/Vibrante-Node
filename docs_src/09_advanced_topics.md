@@ -1,6 +1,6 @@
 ﻿# 09 — Advanced Topics
 
-**Vibrante-Node v2.5.0 — Technical Reference**
+**Vibrante-Node v2.5.3 — Technical Reference**
 
 This document covers advanced usage patterns, production deployment, DCC integration deep-dives, headless execution, custom executors, security considerations, and version migration. It is intended for pipeline TDs, tool developers, and studio engineers who need to go beyond the basic node-authoring workflow.
 
@@ -73,7 +73,7 @@ v_nodes_dir=C:\nodes\houdini_nodes;C:\nodes\prism_nodes;C:\nodes\nuke_nodes
 
 #### Option B: Houdini package JSON
 
-When Vibrante-Node is launched from Houdini, the `vibrante_node.json` package file can set `v_nodes_dir` for that DCC context:
+When Vibrante-Node is launched from Houdini, the `vibrante_node.json` package file can set `v_nodes_dir` for that DCC context. `VIBRANTE_NODE_APP` is the installed `vibrante_node` package folder (print it with `python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"`) or a source checkout:
 
 ```json
 {
@@ -733,6 +733,8 @@ ensure_shiboken_stub()
 
 ## 9. Production Deployment with PyInstaller
 
+> **2.5.x note:** No prebuilt standalone bundles (Windows `.zip`/`.exe`, AppImage, `.deb`) are published for 2.5.x — the supported install is `pip install vibrante-node`. The 2.5.0 bundles were withdrawn because they combined PyQt5 / QScintilla (GPL-3.0-only) with Commercial-licensed node definitions and plugin (see `packaging/LICENSING_DECISIONS.md`). Standalone downloads return in **2.6.0**, which moves the GUI to PySide6 (LGPL-3.0). Check those licensing constraints before redistributing a bundle you build yourself with the steps below.
+
 Vibrante-Node is bundled for distribution using PyInstaller with the spec file `vibrante_node.spec`.
 
 ### Bundling
@@ -942,6 +944,12 @@ This runs arbitrary Python code with the full privileges of the Python process. 
 - A malicious node JSON file can execute any code on the machine, including file deletion, network access, and registry modification.
 - Users who load workflows from untrusted sources are at risk if those workflows reference malicious node types.
 - Nodes distributed via `v_nodes_dir` are loaded automatically on startup.
+
+### Workflow trust prompt (v2.5.3+)
+
+Before running a workflow **opened from a file** that contains code-running nodes (`python_script`, `houdini_headless`, `maya_headless`, `blender_headless`, `prism_eval`, `prism_monkey_patch`, `deadline_houdini_submit`, `deadline_maya_submit`, `deadline_blender_submit`, `deadline_job_status`), the GUI asks **"Run code from this workflow?"**, listing each node and the first line of its code. **Cancel** is the default; **Trust and Run** remembers the file's content (SHA-256), so editing the code makes it ask again. Workflows built in the current session, saved by the user, or bundled with the app are not prompted; tabs restored after a crash always are. Implementation: `src/core/workflow_trust.py`.
+
+The prompt covers workflows, not node definitions: node JSON files loaded from `nodes/` or `v_nodes_dir` are still executed at registration time without a prompt.
 
 ### Mitigations in production
 

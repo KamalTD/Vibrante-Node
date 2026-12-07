@@ -9,6 +9,8 @@ The primary interface is the visual canvas — workflows are built by connecting
 1. **Visual Workflow Orchestration** — build graphs on the canvas and run via F5.
 2. **Direct Runtime Orchestration** *(advanced)* — Claude, Codex, or Cursor connects to the MCP server (`vibrante-mcp` console entry point, or `scripts/run_vibrante_mcp.py` from a source checkout) via MCP stdio and uses 14 semantic tools to inspect, plan, and execute Houdini scene operations.
 
+Current release: **v2.5.3**. Install with `pip install vibrante-node` (GUI editor + Houdini plugin) or `pip install vibrante-mcp` (standalone MCP server, no Qt/GUI); from a source checkout use `pip install -e .`. There are no standalone Windows/AppImage/`.deb` downloads for 2.5.x — they return in 2.6.0 on PySide6. The repository ships 169 built-in node definitions in `nodes/` and 200 Houdini plugin nodes in `plugins/houdini/v_nodes_houdini/` (369 in total).
+
 ---
 
 ## 1. Node File Format
@@ -39,6 +41,8 @@ Every node is a single `.json` file in `nodes/`. It has this structure:
 - **`category`** — used for grouping in the UI. Use `"Houdini"` for all Houdini-related nodes.
 - **`icon_path`** — use `"icons/houdini.svg"` for Houdini nodes, or `null`.
 - **`python_code`** — the full Python source as a single JSON string (use `\n` for newlines, `\"` for quotes).
+
+> **Workflow trust prompt (v2.5.3):** when a user opens a workflow from a file that contains code-running nodes — `python_script` (embedded `python_code`), `houdini_headless`, `maya_headless`, `blender_headless`, `prism_eval`, `prism_monkey_patch`, `deadline_houdini_submit`, `deadline_maya_submit`, `deadline_blender_submit`, `deadline_job_status` — the app asks **"Run code from this workflow?"** (**Trust and Run** / **Cancel**, default Cancel) before running it. Trust is remembered per file content (SHA-256); editing the code in a trusted file makes it ask again. Workflows built in the current session, saved by the user, or bundled with the app never ask; tabs restored after a crash always ask. Do not try to bypass this prompt in generated workflows or scripts.
 
 ### Port types
 
@@ -345,8 +349,9 @@ Vibrante-Node has a `src/runtime/` module that is the seam between nodes and DCC
 ### 6.1 Direct connection (Claude/Codex without canvas)
 
 ```bash
-# 1. Install the MCP extra (a base installation does not include it)
-pip install ".[mcp]"                  # or: pip install "vibrante-node[mcp]"
+# 1. Install the MCP server (a base installation does not include it)
+pip install vibrante-mcp              # standalone MCP server, no Qt/GUI
+# or, alongside the editor: pip install "vibrante-node[mcp]"  (source checkout: pip install ".[mcp]")
 
 # 2. Optional: start Houdini with the Vibrante plugin loaded and bridge running (port 18811)
 
@@ -356,7 +361,7 @@ vibrante-mcp
 # python scripts/run_vibrante_mcp.py
 ```
 
-Configure Claude Desktop (`~/.claude/settings.json`):
+Configure Claude Desktop (`claude_desktop_config.json` — Windows: `%APPDATA%\Claude\`, macOS: `~/Library/Application Support/Claude/`). Claude Code does not read `mcpServers` from `~/.claude/settings.json`; use `claude mcp add-json` or a `.mcp.json` file instead (see README):
 ```json
 {
   "mcpServers": {
@@ -432,7 +437,7 @@ def register_node():
 
 **Placement rules for new nodes:**
 - DCC-agnostic nodes (e.g. generic MCP client) → `nodes/` (bundled)
-- Houdini-specific AI nodes → `plugins/houdini/v_nodes_houdini/`
+- Houdini-specific AI nodes → `plugins/houdini/v_nodes_houdini/` (the Houdini plugin ships inside the `vibrante-node` PyPI package under Commercial terms, `plugins/houdini/LICENSE`; it is not in `vibrante-node-runtime` or `vibrante-mcp`)
 
 ### 6.5 Forbidden MCP tool names
 

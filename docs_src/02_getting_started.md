@@ -1,4 +1,4 @@
-﻿# Vibrante-Node v2.5.0 — Getting Started
+﻿# Vibrante-Node v2.5.3 — Getting Started
 
 This guide takes you from a fresh machine to running your first workflow. It covers installation, the project layout, a complete first-workflow tutorial, and a detailed explanation of what happens when you press F5.
 
@@ -7,9 +7,9 @@ This guide takes you from a fresh machine to running your first workflow. It cov
 ## Table of Contents
 
 1. [System Requirements](#system-requirements)
-2. [Installation on Windows](#installation-on-windows)
-3. [macOS and Linux Notes](#macos-and-linux-notes)
-4. [Running from Source vs. Running the .exe](#running-from-source-vs-running-the-exe)
+2. [Installation](#installation)
+3. [Platform Notes (Windows, Linux, macOS)](#platform-notes-windows-linux-macos)
+4. [Running from Source vs. the Installed Package](#running-from-source-vs-the-installed-package)
 5. [Project Structure Walkthrough](#project-structure-walkthrough)
 6. [First Launch — What You See](#first-launch--what-you-see)
 7. [Your First Workflow — Step by Step](#your-first-workflow--step-by-step)
@@ -23,12 +23,12 @@ This guide takes you from a fresh machine to running your first workflow. It cov
 
 | Requirement | Minimum | Recommended |
 |---|---|---|
-| **Operating System** | Windows 10 64-bit | Windows 11 64-bit |
-| **Python** | 3.10 | 3.11 |
-| **PyQt5** | 5.15 | 5.15.x latest |
-| **QScintilla** | 2.13 | 2.14 |
-| **pydantic** | 2.0 | 2.x latest |
-| **toposort** | 1.10 | 1.10 |
+| **Operating System** | Windows 10 64-bit or Linux | Windows 11 64-bit |
+| **Python** | 3.10 | 3.10 – 3.13 (all four are tested in CI) |
+| **PyQt5** | 5.15 | Installed automatically by pip |
+| **QScintilla** *(optional)* | 2.13 | `vibrante-node[editor]` extra |
+| **pydantic** | 2.0 | Installed automatically by pip |
+| **toposort** | 1.5 | Installed automatically by pip |
 | **RAM** | 4 GB | 8 GB |
 | **Disk** | 200 MB | 1 GB (for workflows and assets) |
 
@@ -36,21 +36,31 @@ This guide takes you from a fresh machine to running your first workflow. It cov
 
 | Integration | Additional Requirement |
 |---|---|
-| Houdini Bridge | Houdini 19.5 or 20.x with the `plugins/houdini/` package installed |
+| Houdini Bridge | Houdini 19.5 or 20.x with the Houdini plugin package (shipped inside `vibrante-node`) installed |
 | Maya Headless | Autodesk Maya 2022+ with `mayapy` on PATH |
 | Blender Headless | Blender 3.x or 4.x with `blender` on PATH |
 | Prism Pipeline | Prism 2.x installed, `PrismCore` importable from Python |
 | Deadline | Thinkbox Deadline 10.x client installed |
-| Gemini AI | `google-generativeai` Python package, valid API key |
-| MCP Runtime (Claude/Codex/Cursor) | `mcp>=2.0.0,<3` Python package (`pip install "mcp>=2.0.0,<3"`) |
+| Gemini AI | `pip install "vibrante-node[ai]"` (adds `google-generativeai`), valid API key |
+| MCP Runtime (Claude/Codex/Cursor) | `pip install vibrante-mcp` (standalone, no Qt) or `pip install "vibrante-node[mcp]"` |
 
 ---
 
-## Installation on Windows
+## Installation
+
+In 2.5.x, Vibrante-Node is installed **from PyPI with pip**. Three packages are published together, always at the same version:
+
+| Package | What it is |
+|---|---|
+| `vibrante-node-runtime` | Qt-free core — installed automatically as a dependency |
+| `vibrante-node` | The visual editor (GUI) **plus the Houdini integration plugin** |
+| `vibrante-mcp` | Standalone MCP server — no Qt / GUI |
+
+> **Standalone downloads (Windows `.zip`/`.exe`, AppImage, `.deb`) are not available for 2.5.x.** They return in **2.6.0**, which moves the GUI to PySide6 (LGPL-3.0). Until then, pip is the only supported install method.
 
 ### Step 1 — Install Python
 
-Download Python 3.11 from [python.org](https://www.python.org/downloads/). During installation:
+Install Python **3.10, 3.11, 3.12 or 3.13** from [python.org](https://www.python.org/downloads/) (Windows) or your distribution's package manager (Linux). On Windows, during installation:
 
 - Check **Add Python to PATH**.
 - Check **Install pip**.
@@ -62,105 +72,130 @@ python --version
 pip --version
 ```
 
-### Step 2 — Clone the Repository
+A virtual environment is recommended:
 
-```
-git clone https://github.com/your-org/vibrante-node.git
-cd vibrante-node
-```
-
-If you received a ZIP archive instead of a git URL, extract it to a folder of your choice (e.g. `C:\vibrante-node`).
-
-### Step 3 — Install Python Dependencies
-
-From inside the project root (the folder containing `requirements.txt`):
-
-```
-pip install -r requirements.txt
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux
 ```
 
-This installs: `PyQt5`, `QScintilla`, `pydantic`, `toposort`, `pytest`, `pytest-qt`, `google-generativeai`, and `pytest-asyncio`.
+### Step 2 — Install Vibrante-Node
 
-If `QScintilla` fails on your system, the app will still run — it falls back to a plain `QPlainTextEdit`-based code editor automatically. To install QScintilla manually:
-
-```
-pip install QScintilla
+```bash
+pip install vibrante-node
 ```
 
-### Step 4 — Run the Application
+This installs the editor, the Qt-free runtime (`vibrante-node-runtime`), PyQt5, pydantic, toposort, the 169 built-in nodes, the bundled example workflows and the Houdini plugin.
 
+Optional extras:
+
+```bash
+pip install "vibrante-node[editor]"   # QScintilla code editor
+pip install "vibrante-node[ai]"       # Gemini chat
+pip install "vibrante-node[mcp]"      # MCP support inside the GUI install
 ```
-python src/main.py
+
+Without the `editor` extra the app still runs — it falls back to a plain `QPlainTextEdit`-based code editor automatically.
+
+### Step 3 — Run the Application
+
+```bash
+vibrante-node
 ```
 
 The splash screen appears briefly, then the main window opens.
 
+### Step 4 — (Optional) Install the MCP Server
+
+If you only need the headless MCP server for Claude, Codex or Cursor (no GUI, no Qt):
+
+```bash
+pip install vibrante-mcp
+vibrante-mcp                       # start the MCP stdio server
+```
+
+See [Direct Runtime Orchestration — MCP Quick Start](#11-direct-runtime-orchestration--mcp-quick-start-advanced) below.
+
 ### Step 5 — (Optional) Install the Houdini Plugin
 
-If you use Houdini and want to control it from Vibrante-Node:
+The Houdini plugin ships inside the `vibrante-node` package (under `plugins/houdini/`). To connect it to Houdini:
 
-1. Locate your Houdini packages folder. On Windows this is typically:
+> **Requires v2.5.4 or later.** In v2.5.3 the plugin's launcher only understood a source checkout and stops with *"Cannot find src/main.py"* on a pip install; upgrade with `pip install -U vibrante-node`.
+
+1. Find where pip installed Vibrante-Node:
+   ```bash
+   python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"
+   ```
+   The plugin lives in the `plugins/houdini/` folder inside the printed directory.
+2. Locate your Houdini packages folder. On Windows this is typically:
    ```
    C:\Users\<username>\Documents\houdini20.5\packages\
    ```
-2. Copy `plugins/houdini/vibrante_node.json` into that folder.
-3. Open the file in a text editor and set the two required paths:
+3. Copy `plugins/houdini/vibrante_node.json` (from the installed folder) into that packages folder.
+4. Open the copied file in a text editor and set the two required paths:
    ```json
    {
        "env": [
-           { "VIBRANTE_NODE_APP": "C:/vibrante-node" },
+           { "VIBRANTE_NODE_APP": "C:/path/printed/in/step/1" },
            { "VIBRANTE_PYTHON_EXE": "C:/Python311/python.exe" }
        ],
        "path": "$VIBRANTE_NODE_APP/plugins/houdini/houdini"
    }
    ```
-   - `VIBRANTE_NODE_APP` must be the absolute path to the project root (where `src/main.py` lives).
-   - `VIBRANTE_PYTHON_EXE` must point to a Python 3.11 executable that has PyQt5 installed.
-4. Restart Houdini. The **Vibrante-Node** menu appears in the Houdini menu bar.
-5. Use **Vibrante-Node > Launch Vibrante-Node** to start the app from inside Houdini.
+   - `VIBRANTE_NODE_APP` must be the folder printed in step 1 (the plugin is under `plugins/houdini/` inside it). From a source checkout, use the repository root instead.
+   - `VIBRANTE_PYTHON_EXE` must point to a Python executable that has Vibrante-Node (and therefore PyQt5) installed. Its version should match Houdini's own Python (3.11 for Houdini 20.5).
+5. Restart Houdini. The **Vibrante-Node** menu appears in the Houdini menu bar.
+6. Use **Vibrante-Node > Launch Vibrante-Node** to start the app from inside Houdini.
+
+The plugin is licensed under `plugins/houdini/LICENSE` (Commercial License terms — free for individuals, students, open productions and research).
+
+### Installing from a Source Checkout
+
+```bash
+git clone https://github.com/KamalTD/Vibrante-Node.git
+cd Vibrante-Node
+pip install -e .
+vibrante-node                        # or: python src/main.py
+python scripts/run_vibrante_mcp.py   # MCP server from source
+```
 
 ---
 
-## macOS and Linux Notes
+## Platform Notes (Windows, Linux, macOS)
 
-Vibrante-Node is developed and tested on Windows. macOS and Linux are supported on a best-effort basis.
+Vibrante-Node 2.5.x supports **Windows** and **Linux**. CI tests Python 3.10–3.13 on Linux and Python 3.12 on Windows. macOS is not tested.
 
-### PyQt5 on macOS
+### Linux
 
-Install PyQt5 via pip. If you encounter issues with Qt platform plugins:
-
-```bash
-pip install PyQt5
-export QT_QPA_PLATFORM=xcb   # Linux only
-```
-
-On macOS, Homebrew Python 3.11 is recommended over the system Python.
-
-### PyQt5 on Linux
-
-Ubuntu / Debian:
-
-```bash
-sudo apt-get install python3-pyqt5 python3-pyqt5.qsci
-pip install pydantic toposort
-```
-
-Or install everything via pip (requires Qt development libraries):
+`pip install vibrante-node` installs PyQt5 from PyPI. If Qt fails to start with a platform plugin error, install the system X11/OpenGL libraries Qt needs:
 
 ```bash
 sudo apt-get install libgles2-mesa-dev libxcb-xinerama0
-pip install -r requirements.txt
+export QT_QPA_PLATFORM=xcb
 ```
 
-### Known Limitations on Non-Windows
+### macOS
 
-- The Windows `.exe` build (`dist/vibrante_node.exe`) does not run on macOS or Linux.
+macOS is not tested. `pip install vibrante-node` may work, but it is not supported in 2.5.x.
+
+### Known Limitations
+
+- There are no standalone Windows `.exe`/`.zip`, AppImage or `.deb` builds for 2.5.x — they are planned for 2.6.0.
 - Houdini plugin features (`vibrante_node.json`, `pythonrc.py`) are tested only on Windows and Linux.
 - The Blender and Maya headless executors depend on DCC executables being accessible on PATH, which varies by OS.
 
 ---
 
-## Running from Source vs. Running the .exe
+## Running from Source vs. the Installed Package
+
+### Installed package (PyPI)
+
+```
+vibrante-node
+```
+
+This is the normal way to run Vibrante-Node. Bundled nodes, icons and workflows live inside the installed `vibrante_node` package folder. Add your own nodes through a `v_nodes_dir` directory (or **Edit → Preferences**) rather than editing files inside the installed package.
 
 ### From Source
 
@@ -170,15 +205,9 @@ python src/main.py
 
 Use this during development or when you need to modify nodes, add Python nodes, or debug. Changes to `.json` node files are picked up on the next launch (or after Ctrl+Shift+R to reload all nodes). Changes to Python node files or source code require restarting the application.
 
-### From the .exe
+### Standalone bundles (coming in 2.6.0)
 
-The `dist/vibrante_node.exe` is a PyInstaller-bundled single-file executable for Windows. It includes Python 3.10, PyQt5, QScintilla, pydantic, toposort, and all bundled nodes. It does not require a separate Python installation.
-
-**Limitations of the .exe:**
-
-- You cannot modify source files inside the bundle.
-- Custom nodes must be placed next to the `.exe` in a `nodes/` folder — the registry scans this location at startup.
-- For the Houdini plugin, `VIBRANTE_PYTHON_EXE` must still point to a system Python 3.11 with PyQt5 because the plugin launches Vibrante-Node as a subprocess, not the bundled `.exe`.
+Prebuilt Windows (`.zip`/`.exe`), AppImage and `.deb` downloads are **not available for 2.5.x**. The 2.5.0 bundles were withdrawn because they combined PyQt5 / QScintilla (GPL-3.0-only) with Commercial-licensed node definitions and plugin. Version 2.6.0 moves the GUI to PySide6 (LGPL-3.0) and brings these downloads back.
 
 ---
 
@@ -230,12 +259,12 @@ vibrante-node/
 │   ├── if_condition.json
 │   ├── prism_core_init.json
 │   ├── maya_headless.json
-│   └── ...                     (90+ node files)
+│   └── ...                     (169 built-in node definitions)
 │
 ├── plugins/
 │   └── houdini/
 │       ├── vibrante_node.json  Houdini package file (user installs this)
-│       ├── v_nodes_houdini/    Houdini-specific node JSON files
+│       ├── v_nodes_houdini/    Houdini-specific node JSON files (200)
 │       ├── v_scripts_houdini/  Houdini-specific Python scripts (Scripts menu)
 │       └── houdini/
 │           ├── MainMenuCommon.xml
@@ -282,7 +311,7 @@ When Vibrante-Node starts for the first time, the main window is divided into fo
 |           |                                     |                |
 +-----------+-------------------------------------+----------------+
 |  Log Panel                                                       |
-|  [info]  Welcome to Vibrante-Node v2.5.0                        |
+|  [info]  Welcome to Vibrante-Node v2.5.3                        |
 +------------------------------------------------------------------+
 ```
 
@@ -329,7 +358,7 @@ In this tutorial you will build a minimal workflow: a text value flows into a pr
 
 ### Step 1 — Open the Application
 
-Run `python src/main.py` (or double-click the `.exe`). The main window opens with an empty canvas.
+Run `vibrante-node` (or `python src/main.py` from a source checkout). The main window opens with an empty canvas.
 
 ### Step 2 — Add a Console Print Node
 
@@ -611,10 +640,13 @@ Vibrante-Node includes a headless MCP server that lets Claude Desktop, Codex CLI
 
 ### Prerequisites
 
-The MCP server is an **optional extra** — a base installation does not include it:
+The MCP server is **optional** — a base `vibrante-node` installation does not include it:
 
 ```bash
-# Installed distribution (adds mcp>=2.0.0,<3):
+# Standalone MCP server (no Qt / GUI):
+pip install vibrante-mcp
+
+# Or add MCP support to a GUI install (adds mcp>=2.0.0,<3):
 pip install "vibrante-node[mcp]"
 
 # Source checkout (equivalent):
@@ -640,7 +672,9 @@ python scripts/run_vibrante_mcp.py
 
 The server starts on stdio and stays running until the client disconnects.
 
-> If you installed the `mcp` extra, use the `vibrante-mcp` console script as your client's `command` (no `args`). The client configurations below use the source-checkout script.
+> If you installed `vibrante-mcp` (or the `mcp` extra), use the `vibrante-mcp` console script as your client's `command` (no `args`). The client configurations below use the source-checkout script.
+
+The server exposes **14** semantic tools: `initialize_runtime_context`, `query_runtime_state`, `query_scene_context`, `query_capabilities`, `query_workflow_templates`, `query_examples`, `query_node_parameters`, `plan_scene`, `preview_execution`, `validate_execution_plan`, `execute_workflow_transaction`, `check_vibrante_config`, `build_scene_from_assets`, `review_execution`.
 
 ### Configure your AI client
 
@@ -678,4 +712,4 @@ Once connected, follow this sequence:
 
 ---
 
-*Vibrante-Node v2.5.0 — Released 2026-06-13*
+*Vibrante-Node v2.5.3 — Released 2026-12-07*

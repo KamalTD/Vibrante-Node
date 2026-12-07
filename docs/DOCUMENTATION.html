@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -49,8 +49,11 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="DOCUMENTATION.html">Technical Feature List</a>
   <hr style="border-color:#313244;margin:10px 18px">
   <h2 style="margin-top:8px">Release Notes</h2>
-  <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+  <a class="nav-release" href="RELEASE_v2.5.3.html">Release Notes v2.5.3</a>
+<a class="nav-release" href="RELEASE_v2.5.2.html">Release Notes v2.5.2</a>
+<a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
 <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+<a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
 <a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
 <a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
 <a class="nav-release" href="RELEASE_v2.2.0.html">Release Notes v2.2.0</a>
@@ -141,7 +144,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </nav>
 <main class="content">
 <h1 id="vibrante-node-technical-reference">Vibrante-Node — Technical Reference</h1>
-<p><strong>Version:</strong> v2.5.0 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DEVELOPER.md">Developer Guide</a></p>
+<p><strong>Version:</strong> v2.5.3 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DEVELOPER.md">Developer Guide</a></p>
 <p>This is the complete technical reference for Vibrante-Node. Use it as a quick-lookup companion to the other guides. For narrative explanations and examples, refer to the guide documents linked above.</p>
 <hr />
 <h2 id="contents">Contents</h2>
@@ -1289,7 +1292,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <td><code>VIBRANTE_NODE_APP</code></td>
 <td><code>vibrante_node.json</code></td>
 <td><code>vibrante_node_houdini.py</code></td>
-<td>Absolute path to the app root</td>
+<td>Absolute path to the app root (pip installs: the folder printed by <code>python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"</code>)</td>
 </tr>
 <tr>
 <td><code>VIBRANTE_PYTHON_EXE</code></td>
@@ -2137,7 +2140,12 @@ hip_path = os.environ.get(&quot;VIBRANTE_HIP_FILE&quot;, &quot;&quot;)
 <tr>
 <td>"Unknown publisher" on exe launch</td>
 <td>Unsigned binary</td>
-<td>Dev builds are unsigned; see <code>tools/sign_release.ps1</code></td>
+<td>No <code>.exe</code> is published for 2.5.x — install with <code>pip install vibrante-node</code>; standalone builds return in 2.6.0</td>
+</tr>
+<tr>
+<td>"Run code from this workflow?" dialog before a run</td>
+<td>Workflow opened from a file contains code-running nodes (<code>CODE_NODE_IDS</code> in <code>src/core/workflow_trust.py</code>)</td>
+<td>Choose <strong>Trust and Run</strong> only for files from people you trust; <strong>Cancel</strong> (default) runs nothing</td>
 </tr>
 <tr>
 <td>App shows session restore dialog</td>
@@ -2269,7 +2277,7 @@ result = await get_validation_engine().validate_operations(operations)
 <p><strong>Risk weights:</strong> <code>delete_node=10</code>, <code>set_parms/connect_nodes/cook_node=1</code>, all others <code>0</code>. <code>low</code> &lt; 1, <code>medium</code> 1–9, <code>high</code> ≥ 10.</p>
 <hr />
 <h2 id="13-mcp-semantic-tools-reference">13. MCP Semantic Tools Reference</h2>
-<p>The MCP server exposes 14 semantic tools via <code>scripts/run_vibrante_mcp.py</code>. All tools route through the validation and transaction system — raw Houdini API names are never exposed.</p>
+<p>The MCP server exposes 14 semantic tools via the <code>vibrante-mcp</code> console entry point (or <code>scripts/run_vibrante_mcp.py</code> from a source checkout). All tools route through the validation and transaction system — raw Houdini API names are never exposed.</p>
 <h3 id="runtime-tools">Runtime Tools</h3>
 <h4 id="initialize_runtime_context"><code>initialize_runtime_context</code></h4>
 <p>Warm up all runtime singletons and return the system prompt and bootstrap data. <strong>Call first in every session.</strong></p>
@@ -2733,15 +2741,7 @@ result = await get_validation_engine().validate_operations(operations)
 </tr>
 </tbody>
 </table>
-<p>Entry point for external AI clients: <code>scripts/run_vibrante_mcp.py</code></p>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
-  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
-  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
-  <a href="LICENSE.txt">Full licence notice</a>.</p>
-  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
-  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
-  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
-</section>
+<p>Entry point for external AI clients: <code>vibrante-mcp</code> (or <code>scripts/run_vibrante_mcp.py</code> from a source checkout)</p>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -2756,5 +2756,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </body>
 </html>

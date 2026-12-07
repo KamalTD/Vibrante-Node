@@ -1,6 +1,6 @@
 # Vibrante-Node — User Guide
 
-**Version:** v2.4.0 | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Developer Guide](DEVELOPER.md) | [Technical Reference](DOCUMENTATION.md)
+**Version:** v2.5.3 | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Developer Guide](DEVELOPER.md) | [Technical Reference](DOCUMENTATION.md)
 
 ---
 
@@ -366,7 +366,7 @@ result = len(text.split())
 
 ### Code Editor Features
 
-When **QScintilla** is installed (`pip install QScintilla`):
+When **QScintilla** is installed (`pip install "vibrante-node[editor]"`):
 
 - Syntax highlighting (Python, Dracula-inspired dark theme / One-Light theme)
 - Autocomplete for Python keywords and common node methods
@@ -391,6 +391,21 @@ Without QScintilla, a plain text fallback editor is used. The node functions ide
 
 Workflow files are standard `.json` — portable, version-controllable, and human-readable.
 
+### Running Workflows from Other People — Trust Prompt
+
+Workflow files can contain code. When you press **Run** on a workflow that was **opened from a file** and contains code-running nodes, Vibrante-Node first asks **"Run code from this workflow?"**. The dialog lists each such node with the first line of its code.
+
+- **Trust and Run** — runs the workflow and remembers the decision for this file.
+- **Cancel** (default) — nothing runs; the log notes that the workflow was not trusted.
+
+Code-running node types: `python_script` (embedded `python_code`), `houdini_headless`, `maya_headless`, `blender_headless`, `prism_eval`, `prism_monkey_patch`, `deadline_houdini_submit`, `deadline_maya_submit`, `deadline_blender_submit`, `deadline_job_status`.
+
+- Trust is remembered per file **content** (SHA-256). If the code in a trusted file changes, you are asked again.
+- You are **not** asked for workflows built in the current session, workflows you saved yourself, or workflows bundled with the app.
+- You are **always** asked for tabs restored after a crash.
+
+> Only run workflows from people you trust.
+
 ### Tab Management and Dirty Detection
 
 Any edit to a workflow marks its tab with a `*` prefix: `my_graph.json` → `* my_graph.json`.
@@ -402,6 +417,7 @@ Closing a dirty tab shows: **Save | Discard | Cancel**. Closing the application 
 Every **2 minutes**, all non-empty open tabs are written to `~/.vibrante_node_autosave.json`. If the application exits uncleanly (crash, forced kill), the next launch detects this file and shows a **Restore Session** dialog with the recovered tab names.
 
 - Restored tabs start as **dirty** (marked `*`) — they contain unsaved crash content.
+- Running a restored tab that contains code-running nodes always shows the trust prompt (see above).
 - Choosing "Discard" in the restore dialog permanently deletes the autosave.
 - On a clean exit (`File → Exit` or window close), the autosave file is deleted automatically.
 
@@ -421,7 +437,7 @@ Use **Nodes → Load Node From JSON** to install a `.json` node definition file.
 
 ### Library Categories
 
-The Library panel organizes all 200+ bundled nodes into categories:
+The Library panel organizes the 169 built-in nodes (369 with the Houdini plugin) into categories:
 
 | Category | Description |
 |----------|-------------|
@@ -501,7 +517,13 @@ Vibrante-Node communicates with a live Houdini session over a local TCP JSON-RPC
 
 ### Plugin Setup
 
-1. Open `plugins/houdini/vibrante_node.json` and set:
+The Houdini plugin ships inside the `vibrante-node` package (`pip install vibrante-node`), under `plugins/houdini/` in the installed package folder. Find that folder with:
+
+```bash
+python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"
+```
+
+1. Open `plugins/houdini/vibrante_node.json` and set `VIBRANTE_NODE_APP` to that folder (or to your source checkout):
    ```json
    { "VIBRANTE_NODE_APP": "/absolute/path/to/Vibrante-Node" }
    ```
@@ -590,7 +612,7 @@ Run the Vibrante runtime as a standalone MCP server and connect Claude Desktop, 
 Houdini → Vibrante-Node menu → Launch Vibrante-Node
 ```
 
-**Step 2 — Start the MCP server** (install the optional `mcp` extra first: `pip install "vibrante-node[mcp]"`, or `pip install -r requirements.txt` from a checkout):
+**Step 2 — Start the MCP server** (install the standalone server first: `pip install vibrante-mcp` — no Qt/GUI; or `pip install -e ".[mcp]"` from a checkout):
 ```bash
 vibrante-mcp                          # installed console entry point
 python scripts/run_vibrante_mcp.py    # source checkout
@@ -727,10 +749,11 @@ Two buttons at the bottom-left of the Preferences dialog:
 | Canvas search shows no matches | Filtering canvas nodes, not library | The search bar (Ctrl+F) only filters nodes on the current canvas |
 | "Wrong File Type" on workflow load | Selected a node JSON instead of workflow | Use Nodes → Load Node From JSON for node files |
 | Houdini nodes not in library | Plugin `v_nodes_dir` not configured | Verify `VIBRANTE_NODE_APP` in `vibrante_node.json`; check Houdini console |
-| "Unknown publisher" on exe | Unsigned binary | Expected for dev builds; see `tools/sign_release.ps1` |
+| Looking for a `.exe` / AppImage / `.deb` | Not available for 2.5.x | Install with `pip install vibrante-node`; standalone Windows / AppImage / `.deb` builds return in 2.6.0 |
 | Loop appears to hang | While loop condition never becomes False | Add a `loop_break` node or verify condition logic |
 | Type mismatch warning in log | Connected ports of different types | Informational only — connection still works; `any` ports are always compatible |
-| MCP server won't start | `mcp` package missing | `pip install "mcp>=2.0.0,<3"` |
+| MCP server won't start | `mcp` package missing | `pip install vibrante-mcp` (or `pip install "mcp>=2.0.0,<3"` in a checkout) |
+| "Run code from this workflow?" before running | Workflow opened from a file contains code-running nodes | Expected — choose **Trust and Run** only if you trust the file's source (see [§8](#8-workflow-file-management)) |
 | `query_scene_context` returns "bridge not available" | Houdini bridge not running | Launch Vibrante-Node from Houdini menu bar; verify `VIBRANTE_HOU_PORT` |
 | `execute_workflow_transaction` returns `pending_approval` | Plan marked as high-risk | Supply `approver="your_name"` argument to authorize execution |
 | `hou_mcp_ai_plan` not in library | Houdini plugin path missing | Set `v_nodes_dir` to `plugins/houdini/v_nodes_houdini/` in Preferences → Application Paths |

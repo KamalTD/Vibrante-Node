@@ -75,7 +75,7 @@ Vibrante-Node/
 
 ### Prerequisites
 
-- Python 3.10 or 3.11 (3.11 recommended)
+- Python 3.10, 3.11, 3.12 or 3.13 (CI tests all four on Linux and 3.12 on Windows)
 - Git
 - A virtual environment tool (`venv` is fine)
 
@@ -97,6 +97,8 @@ source .venv/bin/activate
 
 # Install all dependencies
 pip install -r requirements.txt
+# or install the package in editable mode (provides the `vibrante-node` command)
+pip install -e .
 
 # Optional: install QScintilla for the full code editor
 pip install QScintilla
@@ -570,7 +572,7 @@ Vibrante-Node uses semantic versioning: `MAJOR.MINOR.PATCH`.
 The version string lives in `src/__init__.py`:
 
 ```python
-__version__ = "2.1.0"
+__version__ = "2.5.3"
 ```
 
 Update this, `RELEASE_vX.Y.Z.md`, and `README.md` version badge in the same commit.

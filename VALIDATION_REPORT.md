@@ -1,8 +1,8 @@
 # Documentation Validation Report
 
 **Errors:** 0  
-**Warnings:** 9  
-**Total findings:** 9
+**Warnings:** 27  
+**Total findings:** 27
 
 ## Code Example Summary
 
@@ -12,7 +12,7 @@
 | Integration (DCC/Prism) | 35 |
 | Python syntax errors | 0 |
 | JSON parse errors | 0 |
-| Skipped (non-checkable) | 111 |
+| Skipped (non-checkable) | 114 |
 
 ## Known Nodes in Source
 
@@ -207,14 +207,30 @@ while_loop
 
 ### `01_introduction.md`
 
-- 🟡 **[node]** line 276: Node `build_scene_from_assets` mentioned in docs but not found in nodes/ or builtins.
-- 🟡 **[node]** line 276: Node `review_execution` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 184: Node `vibrante_node` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 274: Node `build_scene_from_assets` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 274: Node `review_execution` mentioned in docs but not found in nodes/ or builtins.
 
 ### `02_getting_started.md`
 
-- 🟡 **[node]** line 676: Node `initialize_runtime_context` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 198: Node `vibrante_node` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `initialize_runtime_context` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `query_runtime_state` mentioned in docs but not found in nodes/ or builtins.
 - 🟡 **[node]** line 677: Node `query_scene_context` mentioned in docs but not found in nodes/ or builtins.
-- 🟡 **[node]** line 678: Node `plan_scene` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `query_capabilities` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `query_workflow_templates` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `query_examples` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `query_node_parameters` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `plan_scene` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `preview_execution` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `validate_execution_plan` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `execute_workflow_transaction` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `check_vibrante_config` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `build_scene_from_assets` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 677: Node `review_execution` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 706: Node `initialize_runtime_context` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 707: Node `query_scene_context` mentioned in docs but not found in nodes/ or builtins.
+- 🟡 **[node]** line 708: Node `plan_scene` mentioned in docs but not found in nodes/ or builtins.
 
 ### `06_backend_architecture.md`
 
@@ -222,3 +238,11 @@ while_loop
 - 🟡 **[node]** line 741: Node `validation_engine` mentioned in docs but not found in nodes/ or builtins.
 - 🟡 **[node]** line 741: Node `runtime_constraints` mentioned in docs but not found in nodes/ or builtins.
 - 🟡 **[node]** line 768: Node `rollback_errors` mentioned in docs but not found in nodes/ or builtins.
+
+### `09_advanced_topics.md`
+
+- 🟡 **[node]** line 76: Node `vibrante_node` mentioned in docs but not found in nodes/ or builtins.
+
+### `11_troubleshooting.md`
+
+- 🟡 **[node]** line 251: Node `vibrante_node` mentioned in docs but not found in nodes/ or builtins.

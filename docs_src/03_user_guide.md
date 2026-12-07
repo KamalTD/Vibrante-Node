@@ -1,4 +1,4 @@
-﻿# Vibrante-Node v2.5.0 — User Guide
+﻿# Vibrante-Node v2.5.3 — User Guide
 
 This guide is the comprehensive reference for working with Vibrante-Node. It covers every UI element, interaction, and workflow concept in depth — from beginner navigation to advanced features like subgraphs, bypass mode, and live inspection.
 
@@ -705,6 +705,21 @@ The toolbar below the menu bar provides quick access to the most common actions.
 
 Press **F5** or click the **Run** button in the toolbar. The engine serialises the scene, builds the graph, instantiates all nodes, and begins executing.
 
+### Running a Workflow Opened from a File — "Run code from this workflow?"
+
+*New in v2.5.3.* Workflow files can contain nodes that run Python code or external programs on your computer. Before running a workflow **opened from a file** that contains such nodes, Vibrante-Node asks **"Run code from this workflow?"**. The dialog lists each code-running node and the first line of its code.
+
+- **Trust and Run** — runs the workflow and remembers that you trust this file.
+- **Cancel** (the default) — nothing runs; the log panel shows `Execution cancelled: <file> was not trusted.`
+
+Code-running node types: `python_script` (embedded `python_code`), `houdini_headless`, `maya_headless`, `blender_headless`, `prism_eval`, `prism_monkey_patch`, `deadline_houdini_submit`, `deadline_maya_submit`, `deadline_blender_submit`, `deadline_job_status`.
+
+Trust is remembered per file **content** (SHA-256 hash), not per file name. If the code in a trusted file changes, you are asked again.
+
+The prompt does **not** appear for workflows you built in the current session, workflows you saved yourself, or workflows bundled with the application. It **always** appears for tabs restored after a crash (see [Autosave and Crash Recovery](#autosave-and-crash-recovery)).
+
+> Only run workflows from people you trust.
+
 ### Async Behaviour
 
 Execution is fully asynchronous. The Qt event loop remains active throughout, so:
@@ -799,6 +814,8 @@ Would you like to restore your open workflows?
 
 The autosave file is always deleted after the dialog, regardless of the user's choice.
 
+Restored tabs that contain code-running nodes always show the **"Run code from this workflow?"** prompt the first time you run them (see [Workflow Execution](#workflow-execution)).
+
 ---
 
 ## Recent Files
@@ -886,4 +903,4 @@ The node registry re-reads the file, regenerates the Python class, and signals a
 
 ---
 
-*Vibrante-Node v2.5.0 — Released 2026-06-13*
+*Vibrante-Node v2.5.3 — Released 2026-12-07*
