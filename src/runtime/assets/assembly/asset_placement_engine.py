@@ -35,14 +35,13 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from src.runtime.assets.assembly.environment_builder import EnvironmentPlan, EnvironmentZone
+from src.runtime.assets.assembly.environment_builder import EnvironmentPlan
 from src.runtime.assets.assembly.placement_templates import get_placement_templates
 from src.runtime.assets.assembly.bounding_box_extractor import get_bbox_extractor
 from src.runtime.assets.assembly.collision_detector import get_collision_detector
 from src.runtime.assets.assembly.clearance_validator import get_clearance_validator
 from src.runtime.assets.assembly.placement_optimizer import get_placement_optimizer
 from src.runtime.assets.assembly.asset_scale_analyzer import get_asset_scale_analyzer
-from src.runtime.assets.assembly.layout_spacing_engine import get_layout_spacing_engine
 from src.runtime.assets.assembly.placement_relationships import get_placement_relationships
 
 # ---------------------------------------------------------------------------

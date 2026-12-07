@@ -18,7 +18,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .asset_vector_store import get_asset_vector_store, VectorSearchResult
+from .asset_vector_store import get_asset_vector_store
 from .intent_embedding_engine import get_intent_embedding_engine
 from .asset_embedding_builder import get_asset_embedding_builder
 from .retrieval_statistics import get_retrieval_statistics

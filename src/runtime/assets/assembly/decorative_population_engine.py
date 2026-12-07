@@ -31,11 +31,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from src.runtime.assets.assembly.architectural_templates import get_architectural_templates
 from src.runtime.assets.assembly.anchor_asset_engine import (
     AnchorPlan,
     get_anchor_asset_engine,
-    SEMANTIC_RELATIONSHIPS,
 )
 
 

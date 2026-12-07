@@ -50,7 +50,6 @@ from typing import Any, Dict, List, Optional
 
 from src.runtime.assets.geometry.asset_metrics import (
     AssetMetrics,
-    STRUCTURAL_PLACEMENT_TYPES,
     _SURFACE_PROVIDING_TYPES,   # type: ignore[attr-defined]
 )
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 _EXPOSURE_PROFILES: Dict[str, Dict[str, Any]] = {
     "hopeful": {

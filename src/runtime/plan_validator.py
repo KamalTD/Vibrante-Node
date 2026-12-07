@@ -25,7 +25,6 @@ Public API:
     PlanValidator.validate(plan, intent_metadata=None) -> dict
 """
 
-import asyncio
 import threading
 from typing import Any, Dict, List, Optional
 

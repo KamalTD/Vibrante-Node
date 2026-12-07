@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from src.runtime.assets.schema import AssetDescriptor, AssetRecommendation
+from src.runtime.assets.schema import AssetRecommendation
 from src.runtime.assets.discovery import get_asset_discovery_engine
 from src.runtime.assets.validation import get_asset_validation_engine
 from src.runtime.assets.ranking import get_asset_ranking_engine

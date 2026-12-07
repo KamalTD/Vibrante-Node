@@ -38,7 +38,7 @@ Public API:
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from src.runtime.assets.assembly.unit_normalizer import get_unit_normalizer

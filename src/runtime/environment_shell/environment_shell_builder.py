@@ -33,10 +33,9 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from src.runtime.environment_shell.environment_shell_blueprint import (
-    EnvironmentShellBlueprint,
     get_blueprint_factory,
 )
 from src.runtime.environment_shell.shell_floor_builder   import get_shell_floor_builder

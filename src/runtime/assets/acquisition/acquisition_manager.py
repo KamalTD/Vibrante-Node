@@ -26,7 +26,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .download_registry import get_download_registry, RegistryEntry
+from .download_registry import get_download_registry
 from .library_index import get_library_index
 from .fab_library_scanner import get_fab_library_scanner
 from .megascans_scanner import get_megascans_scanner

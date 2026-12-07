@@ -71,7 +71,6 @@ from typing import Any, Dict, List, Optional
 
 from src.runtime.structure.structural_placement_rules import (
     STRUCTURAL_ROLES,
-    get_structural_placement_rules,
 )
 
 _PRODUCTION_THRESHOLD = 0.70

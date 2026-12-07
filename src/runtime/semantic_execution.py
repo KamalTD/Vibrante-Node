@@ -29,10 +29,8 @@ Public API:
     SemanticExecutor.execute(intent, context, dry_run, auto_commit, rollback_on_error) -> dict
 """
 
-import asyncio
 import json
 import threading
-import time
 from typing import Any, Dict, List, Optional
 
 from src.runtime.semantic_registry  import get_semantic_registry

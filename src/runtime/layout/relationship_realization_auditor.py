@@ -685,7 +685,7 @@ def _format_table(records: List[AssetAuditRecord], score: float) -> str:
         f"{'asset_id':<{w1}} {'rule':<{w2}} {'status':<{w3}}"
         f"  {'Δtx':>7} {'Δty':>7} {'Δtz':>7}  {'Δry':>6}  failure"
     )
-    lines = ["", f"RELATIONSHIP REALIZATION AUDIT", sep, header, sep]
+    lines = ["", "RELATIONSHIP REALIZATION AUDIT", sep, header, sep]
 
     for r in records:
         dt = r.delta_translation

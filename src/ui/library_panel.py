@@ -1,4 +1,4 @@
-from src.utils.qt_compat import QtWidgets, QtCore, QtGui, QtSvg, Signal, exec_dialog
+from src.utils.qt_compat import QtWidgets, QtCore, QtGui, QtSvg, Signal
 
 QDockWidget = QtWidgets.QDockWidget
 QTreeWidget = QtWidgets.QTreeWidget

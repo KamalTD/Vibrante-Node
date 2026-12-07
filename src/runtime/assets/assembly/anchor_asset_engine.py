@@ -34,8 +34,6 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from src.runtime.assets.assembly.architectural_templates import get_architectural_templates
-from src.runtime.assets.assembly.environment_zones import get_zone_definitions
 
 
 # ---------------------------------------------------------------------------

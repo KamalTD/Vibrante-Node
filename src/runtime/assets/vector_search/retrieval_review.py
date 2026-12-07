@@ -201,7 +201,6 @@ class RetrievalReview:
         """Run a retrieval and review the results. Never raises."""
         try:
             from .retrieval_pipeline import get_retrieval_pipeline
-            from .intent_parser import get_intent_parser
             result = get_retrieval_pipeline().retrieve(intent_text, top_k=top_k)
             ctx = result.parsed_intent or {}
             return self.review_results(ctx, result.assets)

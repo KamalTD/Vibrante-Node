@@ -24,7 +24,6 @@ QTimer = QtCore.QTimer
 import os
 import re
 import ast
-from src.core.loader import ScriptLoader
 from src.core.registry import NodeRegistry
 from src.core.models import NodeDefinitionJSON, PortModel
 from src.ui.code_editor import CodeEditor

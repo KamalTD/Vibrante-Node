@@ -36,8 +36,6 @@ from typing import Any, Dict, List, Optional
 
 from src.runtime.asset_identity.asset_identity_auditor import (
     IdentityAuditResult,
-    IDENTITY_RESOLVED,
-    IDENTITY_UNCLASSIFIED,
 )
 
 

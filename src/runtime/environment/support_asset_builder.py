@@ -27,7 +27,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from src.runtime.environment.anchor_asset_builder import AnchorPlan, get_anchor_asset_builder
+from src.runtime.environment.anchor_asset_builder import AnchorPlan
 
 
 # ---------------------------------------------------------------------------

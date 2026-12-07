@@ -16,7 +16,6 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from .download_serializer import get_download_serializer
 
 ENV_ASSET_CACHE     = "VIBRANTE_ASSET_CACHE"
 _QUEUE_FILENAME     = "download_queue.json"

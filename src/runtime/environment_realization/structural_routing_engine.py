@@ -62,7 +62,6 @@ from src.runtime.structure.structural_asset_classifier import (
     get_structural_asset_classifier,
 )
 from src.runtime.structure.structural_placement_rules import (
-    STRUCTURAL_ROLES,
     get_structural_placement_rules,
 )
 

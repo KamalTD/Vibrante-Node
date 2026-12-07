@@ -22,7 +22,7 @@ Public API:
 from __future__ import annotations
 
 import threading
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from src.runtime.environment_realization.structural_elements import StructuralElement
 

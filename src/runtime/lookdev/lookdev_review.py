@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 
 from .material_library import get_material_library
 from .lookdev_patterns import get_lookdev_patterns
-from .renderer_profiles import get_renderer_profiles, SUPPORTED_RENDERERS
+from .renderer_profiles import get_renderer_profiles
 
 _PRODUCTION_THRESHOLD = 0.70
 _GRADE_THRESHOLDS = [

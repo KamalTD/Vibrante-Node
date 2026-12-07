@@ -11,7 +11,7 @@ All failures are silently caught — recommendations always return a result.
 """
 
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 _module_lock = threading.Lock()
 _instance: Optional["KnowledgeRecommendationEngine"] = None
