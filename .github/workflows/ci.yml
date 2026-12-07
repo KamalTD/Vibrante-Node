@@ -39,6 +39,27 @@ jobs:
         run: python -m compileall -q src vibrante_node scripts tests
 
   # ---------------------------------------------------------------------------
+  # Dependency vulnerability audit — hard gate.
+  # Audits every pinned version in packaging/locks/*.lock against the PyPA
+  # advisory database.  Fix by upgrading the package locally and running
+  # `python tools/gen_locks.py`.
+  # ---------------------------------------------------------------------------
+  dependency-audit:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit locked dependencies
+        run: |
+          pip install pip-audit
+          cat packaging/locks/pypi-*.lock | grep -E '^[A-Za-z0-9_.-]+==' | sort -u > locked.txt
+          echo "Auditing $(wc -l < locked.txt) pinned packages"
+          pip-audit -r locked.txt --no-deps --disable-pip --progress-spinner off
+
+  # ---------------------------------------------------------------------------
   # Lint — advisory and isolated from the test/build gates (this phase).
   # ---------------------------------------------------------------------------
   lint:

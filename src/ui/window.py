@@ -1,10 +1,9 @@
-import sys
 import os
 import shutil
 import asyncio
 import json
 import time
-from PyQt5.QtWidgets import QMainWindow, QAction, QFileDialog, QVBoxLayout, QWidget, QGraphicsView, QGraphicsScene, QToolBar, QMessageBox, QDockWidget, QMenu, QStyle, QTabWidget, QStatusBar, QLabel, QDialog
+from PyQt5.QtWidgets import QMainWindow, QAction, QFileDialog, QVBoxLayout, QMessageBox, QMenu, QStyle, QTabWidget, QStatusBar, QLabel, QDialog
 from PyQt5.QtCore import Qt, QTimer, QByteArray
 import base64
 from PyQt5.QtGui import QCursor, QIcon
@@ -1630,6 +1629,7 @@ class MainWindow(QMainWindow):
         scene = view.scene()
         scene.from_workflow_model(workflow_model)
         scene.file_path = file_path
+        scene.loaded_from_file = file_path  # trust gate (src/core/workflow_trust.py)
         self.log_panel.log(f"Workflow loaded: {file_path}", "info")
         self._add_recent_file(file_path)
 
@@ -1679,6 +1679,9 @@ class MainWindow(QMainWindow):
                     scene = view.scene()
                     scene.from_workflow_model(workflow_model)
                     scene.file_path = tab_data.get("file_path") or ""
+                    # Recovered content may come from a workflow opened from disk;
+                    # keep the trust gate active for it.
+                    scene.loaded_from_file = "<recovered>"
                     # Recovered data is unsaved crash content — mark dirty so the
                     # user is prompted to save and the * marker is shown.
                     scene._dirty = True
@@ -1758,6 +1761,8 @@ class MainWindow(QMainWindow):
             self.tabs.setTabText(self.tabs.currentIndex(), os.path.basename(file_path))
             scene.mark_clean()
             self.log_panel.log(f"Workflow saved: {file_path}", "success")
+            self._trust_saved_workflow(file_path)
+            scene.loaded_from_file = file_path
             self._add_recent_file(file_path)
 
     def save_workflow_as(self):
@@ -1776,6 +1781,8 @@ class MainWindow(QMainWindow):
             self.tabs.setTabText(self.tabs.currentIndex(), os.path.basename(file_path))
             scene.mark_clean()
             self.log_panel.log(f"Workflow saved as: {file_path}", "success")
+            self._trust_saved_workflow(file_path)
+            scene.loaded_from_file = file_path
             self._add_recent_file(file_path)
 
     @staticmethod
@@ -1815,6 +1822,7 @@ class MainWindow(QMainWindow):
             scene = view.scene()
             scene.from_workflow_model(workflow_model)
             scene.file_path = file_path
+            scene.loaded_from_file = file_path  # trust gate (src/core/workflow_trust.py)
             self.log_panel.log(f"Workflow loaded: {file_path}", "info")
             self._add_recent_file(file_path)
 
@@ -1826,6 +1834,54 @@ class MainWindow(QMainWindow):
         dialog = ExportPythonDialog(workflow_model, self)
         dialog.exec_()
 
+    # ------------------------------------------------------------------
+    # Workflow trust gate (src/core/workflow_trust.py)
+    # ------------------------------------------------------------------
+    def _trust_saved_workflow(self, file_path):
+        """A workflow the user saves is their own content: trust it."""
+        try:
+            from src.core import workflow_trust
+            workflow_trust.trust(file_path)
+        except Exception as e:  # never block saving
+            self.log_panel.log(f"Could not record workflow trust: {e}", "warning")
+
+    def _confirm_workflow_trust(self, scene) -> bool:
+        """Ask before running code from a workflow opened from disk.
+
+        Returns True when execution may proceed.
+        """
+        from src.core import workflow_trust
+
+        source = getattr(scene, "loaded_from_file", None)
+        if not source:
+            return True
+        report = workflow_trust.needs_confirmation(scene.to_workflow_model(), source)
+        if not report.has_code:
+            return True
+
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Warning)
+        box.setWindowTitle("Run code from this workflow?")
+        box.setText(
+            f"'{os.path.basename(source)}' contains nodes that run Python code "
+            "or external programs on this computer."
+        )
+        box.setInformativeText(
+            "Only run workflows from people you trust.\n\n" + report.summary()
+        )
+        run_btn = box.addButton("Trust and Run", QMessageBox.AcceptRole)
+        cancel_btn = box.addButton("Cancel", QMessageBox.RejectRole)
+        box.setDefaultButton(cancel_btn)
+        box.exec_()
+        if box.clickedButton() is not run_btn:
+            self.log_panel.log(
+                f"Execution cancelled: {os.path.basename(source)} was not trusted.", "warning"
+            )
+            return False
+        workflow_trust.trust(source)
+        self.log_panel.log(f"Workflow trusted: {source}", "info")
+        return True
+
     def execute_pipeline(self):
         if self._is_executing:
             return
@@ -1833,6 +1889,10 @@ class MainWindow(QMainWindow):
             
         scene = self.get_current_scene()
         if not scene: 
+            self._is_executing = False
+            return
+
+        if not self._confirm_workflow_trust(scene):
             self._is_executing = False
             return
         

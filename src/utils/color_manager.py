@@ -29,7 +29,8 @@ class ColorManager:
             
         # Generate a unique color based on the category name hash
         # We use HSL to ensure the colors are bright and distinct
-        hash_object = hashlib.md5(category.encode())
+        # Not a security use: a stable hash that maps a category to a colour.
+        hash_object = hashlib.md5(category.encode(), usedforsecurity=False)
         hash_hex = hash_object.hexdigest()
         
         # Use first few chars for hue (0-360)
