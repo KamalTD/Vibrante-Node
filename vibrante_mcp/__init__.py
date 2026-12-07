@@ -7,4 +7,4 @@ distribution (``src.runtime``), and the GUI distribution keeps its historical
 ``vibrante_node.mcp_cli`` console script as a compatibility shim.
 """
 
-__version__ = "2.5.2"
+__version__ = "2.5.3"

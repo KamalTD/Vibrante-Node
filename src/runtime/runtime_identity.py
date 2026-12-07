@@ -14,7 +14,7 @@ Claude / Codex / GPT sessions at connection time.
 from __future__ import annotations
 
 RUNTIME_NAME    = "Vibrante Runtime"
-RUNTIME_VERSION = "2.5.2"
+RUNTIME_VERSION = "2.5.3"
 RUNTIME_TYPE    = "AI-native procedural orchestration runtime"
 EXECUTION_MODEL = "semantic_transactional_execution"
 

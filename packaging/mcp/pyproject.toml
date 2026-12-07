@@ -26,17 +26,17 @@ authors = [
 keywords = ["vfx", "pipeline", "mcp", "houdini", "automation"]
 
 dependencies = [
-    "vibrante-node-runtime==2.5.2",
+    "vibrante-node-runtime==2.5.3",
     "mcp>=2.0.0,<3",
 ]
 
 [project.optional-dependencies]
 # Forward the runtime's optional integrations without installing them by default.
 vectors = [
-    "vibrante-node-runtime[vectors]==2.5.2",
+    "vibrante-node-runtime[vectors]==2.5.3",
 ]
 llm = [
-    "vibrante-node-runtime[llm]==2.5.2",
+    "vibrante-node-runtime[llm]==2.5.3",
 ]
 
 [project.scripts]

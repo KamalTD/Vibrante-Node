@@ -39,7 +39,7 @@ classifiers = [
 # dependency) is supplied by the vibrante-node-runtime distribution.  Pinning
 # the exact version keeps the three distributions in lockstep.
 dependencies = [
-    "vibrante-node-runtime==2.5.2",
+    "vibrante-node-runtime==2.5.3",
     "PyQt5>=5.15,<6",
     "pydantic>=2.0",
     "toposort>=1.5",
@@ -64,7 +64,7 @@ mcp = [
 # distribution, which owns the `vibrante_mcp` package and the canonical
 # `vibrante-mcp` console script.
 mcp-standalone = [
-    "vibrante-mcp==2.5.2",
+    "vibrante-mcp==2.5.3",
 ]
 # Test tooling - unit/integration tests with coverage (pytest-cov pulls coverage[toml])
 test = [
@@ -80,7 +80,7 @@ all = [
     "QScintilla>=2.13",
     "google-generativeai>=0.5",
     "mcp>=2.0.0,<3",
-    "vibrante-mcp==2.5.2",
+    "vibrante-mcp==2.5.3",
 ]
 
 [project.scripts]

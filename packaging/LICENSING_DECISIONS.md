@@ -1,6 +1,6 @@
 # Licensing Decisions — Owner Record
 
-**Owner:** Mahmoud Kamal (KamalTD) · **Recorded:** 2026-12-05 · **Applies from:** 2.5.2
+**Owner:** Mahmoud Kamal (KamalTD) · **Recorded:** 2026-12-05 · **Applies from:** 2.5.2 (tagged), first on PyPI in 2.5.3
 
 This file records the owner's decisions on the three items left open by the
 P8 release closure. Each decision is grounded in the licence terms of the
@@ -148,7 +148,7 @@ LGPL conditions the PySide6 bundles must meet, to be checked by the build:
 
 | Item | Before | Decision | Ships |
 |---|---|---|---|
-| `plugins/houdini/**` | Excluded; "ownership unproven" | Owner-authored, provenance recorded | **Now** (GUI wheel/sdist, from 2.5.2) |
+| `plugins/houdini/**` | Excluded; "ownership unproven" | Owner-authored, provenance recorded | **Now** (GUI wheel/sdist; PyPI from 2.5.3) |
 | Windows bundle | NO-GO | Port GUI to PySide6 (LGPL), drop QScintilla | 2.6.0 |
 | AppImage | NO-GO; auto-build still active | Same as Windows; auto-build disabled now | 2.6.0 |
 | Debian `.deb` | NO-GO | Non-free self-hosted package on PySide6 | 2.6.0 |
