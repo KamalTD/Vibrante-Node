@@ -41,25 +41,79 @@ def _subprocess_log_path():
     return os.path.join(os.path.expanduser("~"), ".vibrante_node_subprocess.log")
 
 
+# This file lives at <app_root>/plugins/houdini/houdini/scripts/python/.
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+_PLUGIN_ROOT = os.path.normpath(os.path.join(_THIS_DIR, "..", "..", ".."))  # .../plugins/houdini
+
+
+def _is_source_checkout(root):
+    """A git checkout / extracted source tree: <root>/src/main.py exists."""
+    return bool(root) and os.path.isfile(os.path.join(root, "src", "main.py"))
+
+
+def _is_installed_package(root):
+    """A pip install: <root> is site-packages/vibrante_node (has app.py + plugins/)."""
+    return (
+        bool(root)
+        and os.path.isfile(os.path.join(root, "app.py"))
+        and os.path.isdir(os.path.join(root, "plugins", "houdini"))
+    )
+
+
 def get_app_root():
     """Return the Vibrante-Node application root directory.
 
+    Two layouts are supported:
+
+    * **Source checkout** -- ``<root>/src/main.py`` and ``<root>/plugins/houdini``.
+    * **pip install** (``pip install vibrante-node``) -- ``<root>`` is the
+      installed ``vibrante_node`` package folder inside site-packages; it holds
+      ``app.py`` and ``plugins/houdini`` while ``src/`` sits next to it.
+
     Resolution order:
-    1. VIBRANTE_NODE_APP environment variable (set by package JSON)
-    2. Computed from this file's location (plugins/houdini/houdini/scripts/python/)
+    1. VIBRANTE_NODE_APP environment variable (set by the Houdini package JSON)
+    2. Derived from this file's location (plugins/houdini/houdini/scripts/python/)
     """
     env_root = os.environ.get("VIBRANTE_NODE_APP", "")
     if env_root and os.path.isdir(env_root):
-        return os.path.normpath(env_root)
+        env_root = os.path.normpath(env_root)
+        if _is_installed_package(env_root):
+            return env_root
+        # A site-packages folder was given instead of the package folder.
+        # Check this before the checkout test: site-packages also contains
+        # src/main.py (installed by the GUI wheel) but has no plugins/ folder.
+        candidate = os.path.join(env_root, "vibrante_node")
+        if _is_installed_package(candidate):
+            return candidate
+        return env_root  # source checkout, or invalid (launch() reports it)
 
-    # Fallback: this file is at plugins/houdini/houdini/scripts/python/
-    # App root is 5 levels up
-    this_dir = os.path.dirname(os.path.abspath(__file__))
-    app_root = os.path.normpath(os.path.join(this_dir, "..", "..", "..", "..", ".."))
-    if os.path.isfile(os.path.join(app_root, "src", "main.py")):
+    app_root = os.path.normpath(os.path.join(_PLUGIN_ROOT, "..", ".."))
+    if _is_source_checkout(app_root) or _is_installed_package(app_root):
         return app_root
 
     return ""
+
+
+def _site_packages_for(app_root):
+    """site-packages folder of a pip-installed app root, else ''."""
+    if _is_installed_package(app_root):
+        return os.path.dirname(app_root)
+    return ""
+
+
+def _launch_command(app_root, python_exe):
+    """Return (argv, cwd, extra_pythonpath) to start the editor, or None.
+
+    Source checkout: ``python src/main.py`` with the checkout as cwd.
+    pip install:     ``python -m vibrante_node.app`` -- the same entry point
+                     as the ``vibrante-node`` console script.
+    """
+    if _is_source_checkout(app_root):
+        return [python_exe, os.path.join(app_root, "src", "main.py")], app_root, ""
+    if _is_installed_package(app_root):
+        site = _site_packages_for(app_root)
+        return [python_exe, "-m", "vibrante_node.app"], os.path.expanduser("~"), site
+    return None
 
 
 def get_houdini_python_path():
@@ -105,20 +159,26 @@ def get_houdini_python_path():
     return candidates[0]
 
 
+def _plugin_subdir(name):
+    """Path to plugins/houdini/<name> for the resolved app root (either layout)."""
+    app_root = get_app_root()
+    if app_root:
+        path = os.path.join(app_root, "plugins", "houdini", name)
+        if os.path.isdir(path):
+            return path
+    # Fall back to the plugin this file belongs to.
+    path = os.path.join(_PLUGIN_ROOT, name)
+    return path if os.path.isdir(path) else ""
+
+
 def _get_houdini_scripts_dir():
     """Return the path to Houdini-specific scripts inside the plugin."""
-    app_root = get_app_root()
-    if not app_root:
-        return ""
-    return os.path.join(app_root, "plugins", "houdini", "v_scripts_houdini")
+    return _plugin_subdir("v_scripts_houdini")
 
 
 def _get_houdini_nodes_dir():
     """Return the path to Houdini-specific nodes inside the plugin."""
-    app_root = get_app_root()
-    if not app_root:
-        return ""
-    return os.path.join(app_root, "plugins", "houdini", "v_nodes_houdini")
+    return _plugin_subdir("v_nodes_houdini")
 
 
 def setup_env(hip_file="", extra_env=None):
@@ -242,6 +302,12 @@ def _find_system_python():
     if user_python and os.path.isfile(user_python):
         return user_python
 
+    # 1b. pip install: the interpreter that owns the site-packages folder the
+    # package was installed into already has PyQt5 and every dependency.
+    owner = _python_owning_install(get_app_root())
+    if owner:
+        return owner
+
     create_flags = subprocess.CREATE_NO_WINDOW if platform.system() == "Windows" else 0
     clean_env = _clean_env_for_test()
 
@@ -308,6 +374,35 @@ def _find_system_python():
         except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
             continue
 
+    return ""
+
+
+def _python_owning_install(app_root):
+    """Return the python executable whose site-packages holds a pip install.
+
+    Covers a plain interpreter (<prefix>/Lib/site-packages on Windows,
+    <prefix>/lib/pythonX.Y/site-packages on Linux) and virtual environments.
+    """
+    site = _site_packages_for(app_root)
+    if not site:
+        return ""
+    if platform.system() == "Windows":
+        prefix = os.path.normpath(os.path.join(site, "..", ".."))
+        candidates = [
+            os.path.join(prefix, "python.exe"),
+            os.path.join(prefix, "Scripts", "python.exe"),
+        ]
+    else:
+        prefix = os.path.normpath(os.path.join(site, "..", "..", ".."))
+        pyver = os.path.basename(os.path.dirname(site))  # e.g. python3.11
+        candidates = [
+            os.path.join(prefix, "bin", pyver),
+            os.path.join(prefix, "bin", "python3"),
+            os.path.join(prefix, "bin", "python"),
+        ]
+    for exe in candidates:
+        if os.path.isfile(exe) and _test_pyqt5(exe):
+            return exe
     return ""
 
 
@@ -447,9 +542,15 @@ def launch(hip_file="", extra_env=None):
         )
         return
 
-    main_script = os.path.join(app_root, "src", "main.py")
-    if not os.path.isfile(main_script):
-        _show_error(f"Cannot find src/main.py at:\n{app_root}")
+    if not (_is_source_checkout(app_root) or _is_installed_package(app_root)):
+        _show_error(
+            "VIBRANTE_NODE_APP does not point to a Vibrante-Node installation:\n"
+            f"{app_root}\n\n"
+            "Use either a source checkout (the folder containing src/main.py) or,\n"
+            "for `pip install vibrante-node`, the folder printed by:\n"
+            '  python -c "import vibrante_node, os; '
+            'print(os.path.dirname(vibrante_node.__file__))"'
+        )
         return
 
     env = setup_env(hip_file=hip_file, extra_env=extra_env)
@@ -463,9 +564,10 @@ def launch(hip_file="", extra_env=None):
     python_exe = _find_system_python()
     if not python_exe:
         _show_error(
-            "Cannot find a Python 3.11 installation with PyQt5.\n\n"
-            "Please install PyQt5 in your system Python 3.11:\n"
-            "  pip install PyQt5\n\n"
+            "Cannot find a Python installation with PyQt5.\n\n"
+            "Install Vibrante-Node into a Python that matches Houdini's\n"
+            "Python version (3.11 for Houdini 20.5):\n"
+            "  pip install vibrante-node\n\n"
             "Or set VIBRANTE_PYTHON_EXE to the correct Python path."
         )
         return
@@ -490,18 +592,24 @@ def launch(hip_file="", extra_env=None):
             pass
 
         log_handle = open(log_path, "a", encoding="utf-8", buffering=1)
+        argv, cwd, extra_path = _launch_command(app_root, python_exe)
+        if extra_path:
+            parts = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
+            if extra_path not in parts:
+                parts.append(extra_path)
+            env["PYTHONPATH"] = os.pathsep.join(parts)
         log_handle.write(
             "\n" + ("=" * 78) + "\n"
             f"[{datetime.datetime.now().isoformat(timespec='seconds')}] "
-            f"launch python={python_exe} script={main_script}\n"
+            f"launch {' '.join(argv)} (cwd={cwd})\n"
             + ("=" * 78) + "\n"
         )
         log_handle.flush()
 
         create_flags = subprocess.CREATE_NEW_PROCESS_GROUP if platform.system() == "Windows" else 0
         proc = subprocess.Popen(
-            [python_exe, main_script],
-            cwd=app_root,
+            argv,
+            cwd=cwd,
             env=env,
             creationflags=create_flags,
             stdout=log_handle,
