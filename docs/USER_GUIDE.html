@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -49,8 +49,11 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="DOCUMENTATION.html">Technical Feature List</a>
   <hr style="border-color:#313244;margin:10px 18px">
   <h2 style="margin-top:8px">Release Notes</h2>
-  <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+  <a class="nav-release" href="RELEASE_v2.5.3.html">Release Notes v2.5.3</a>
+<a class="nav-release" href="RELEASE_v2.5.2.html">Release Notes v2.5.2</a>
+<a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
 <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+<a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
 <a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
 <a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
 <a class="nav-release" href="RELEASE_v2.2.0.html">Release Notes v2.2.0</a>
@@ -114,6 +117,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="#code-editor-features" style="padding-left:32px">Code Editor Features</a>
 <a href="#8-workflow-file-management" style="padding-left:18px">8. Workflow File Management</a>
 <a href="#save-and-load" style="padding-left:32px">Save and Load</a>
+<a href="#running-workflows-from-other-people-trust-prompt" style="padding-left:32px">Running Workflows from Other People — Trust Prompt</a>
 <a href="#tab-management-and-dirty-detection" style="padding-left:32px">Tab Management and Dirty Detection</a>
 <a href="#autosave-and-crash-recovery" style="padding-left:32px">Autosave and Crash Recovery</a>
 <a href="#installing-custom-nodes" style="padding-left:32px">Installing Custom Nodes</a>
@@ -147,7 +151,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </nav>
 <main class="content">
 <h1 id="vibrante-node-user-guide">Vibrante-Node — User Guide</h1>
-<p><strong>Version:</strong> v2.5.0 | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DEVELOPER.md">Developer Guide</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
+<p><strong>Version:</strong> v2.5.3 | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="AUTOMATION_API.md">Automation API</a> | <a href="DEVELOPER.md">Developer Guide</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
 <hr />
 <h2 id="contents">Contents</h2>
 <ol>
@@ -643,7 +647,7 @@ result = len(text.split())
 <li>Close the editor. The script is saved inside the workflow JSON and restored automatically on reload.</li>
 </ol>
 <h3 id="code-editor-features">Code Editor Features</h3>
-<p>When <strong>QScintilla</strong> is installed (<code>pip install QScintilla</code>):</p>
+<p>When <strong>QScintilla</strong> is installed (<code>pip install "vibrante-node[editor]"</code>):</p>
 <ul>
 <li>Syntax highlighting (Python, Dracula-inspired dark theme / One-Light theme)</li>
 <li>Autocomplete for Python keywords and common node methods</li>
@@ -691,6 +695,21 @@ result = len(text.split())
 </tbody>
 </table>
 <p>Workflow files are standard <code>.json</code> — portable, version-controllable, and human-readable.</p>
+<h3 id="running-workflows-from-other-people-trust-prompt">Running Workflows from Other People — Trust Prompt</h3>
+<p>Workflow files can contain code. When you press <strong>Run</strong> on a workflow that was <strong>opened from a file</strong> and contains code-running nodes, Vibrante-Node first asks <strong>"Run code from this workflow?"</strong>. The dialog lists each such node with the first line of its code.</p>
+<ul>
+<li><strong>Trust and Run</strong> — runs the workflow and remembers the decision for this file.</li>
+<li><strong>Cancel</strong> (default) — nothing runs; the log notes that the workflow was not trusted.</li>
+</ul>
+<p>Code-running node types: <code>python_script</code> (embedded <code>python_code</code>), <code>houdini_headless</code>, <code>maya_headless</code>, <code>blender_headless</code>, <code>prism_eval</code>, <code>prism_monkey_patch</code>, <code>deadline_houdini_submit</code>, <code>deadline_maya_submit</code>, <code>deadline_blender_submit</code>, <code>deadline_job_status</code>.</p>
+<ul>
+<li>Trust is remembered per file <strong>content</strong> (SHA-256). If the code in a trusted file changes, you are asked again.</li>
+<li>You are <strong>not</strong> asked for workflows built in the current session, workflows you saved yourself, or workflows bundled with the app.</li>
+<li>You are <strong>always</strong> asked for tabs restored after a crash.</li>
+</ul>
+<blockquote>
+<p>Only run workflows from people you trust.</p>
+</blockquote>
 <h3 id="tab-management-and-dirty-detection">Tab Management and Dirty Detection</h3>
 <p>Any edit to a workflow marks its tab with a <code>*</code> prefix: <code>my_graph.json</code> → <code>* my_graph.json</code>.</p>
 <p>Closing a dirty tab shows: <strong>Save | Discard | Cancel</strong>. Closing the application checks all open tabs.</p>
@@ -698,6 +717,7 @@ result = len(text.split())
 <p>Every <strong>2 minutes</strong>, all non-empty open tabs are written to <code>~/.vibrante_node_autosave.json</code>. If the application exits uncleanly (crash, forced kill), the next launch detects this file and shows a <strong>Restore Session</strong> dialog with the recovered tab names.</p>
 <ul>
 <li>Restored tabs start as <strong>dirty</strong> (marked <code>*</code>) — they contain unsaved crash content.</li>
+<li>Running a restored tab that contains code-running nodes always shows the trust prompt (see above).</li>
 <li>Choosing "Discard" in the restore dialog permanently deletes the autosave.</li>
 <li>On a clean exit (<code>File → Exit</code> or window close), the autosave file is deleted automatically.</li>
 </ul>
@@ -714,7 +734,7 @@ result = len(text.split())
 <hr />
 <h2 id="9-node-library-and-canvas-search">9. Node Library and Canvas Search</h2>
 <h3 id="library-categories">Library Categories</h3>
-<p>The Library panel organizes all 200+ bundled nodes into categories:</p>
+<p>The Library panel organizes the 169 built-in nodes (369 with the Houdini plugin) into categories:</p>
 <table>
 <thead>
 <tr>
@@ -870,8 +890,11 @@ result = len(text.split())
 <h2 id="11-houdini-integration">11. Houdini Integration</h2>
 <p>Vibrante-Node communicates with a live Houdini session over a local TCP JSON-RPC socket.</p>
 <h3 id="plugin-setup">Plugin Setup</h3>
+<p>The Houdini plugin ships inside the <code>vibrante-node</code> package (<code>pip install vibrante-node</code>), under <code>plugins/houdini/</code> in the installed package folder. Find that folder with:</p>
+<pre><code class="language-bash">python -c &quot;import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))&quot;
+</code></pre>
 <ol>
-<li>Open <code>plugins/houdini/vibrante_node.json</code> and set:<br />
+<li>Open <code>plugins/houdini/vibrante_node.json</code> and set <code>VIBRANTE_NODE_APP</code> to that folder (or to your source checkout):<br />
 <code>json
    { "VIBRANTE_NODE_APP": "/absolute/path/to/Vibrante-Node" }</code></li>
 <li>Install the package in Houdini (add the file path to <code>HOUDINI_PACKAGE_DIR</code>).</li>
@@ -934,7 +957,7 @@ result = len(text.split())
 </ul>
 <hr />
 <h2 id="12-ai-orchestration-mcp-runtime">12. AI Orchestration — MCP Runtime</h2>
-<p>Vibrante-Node includes a complete AI orchestration runtime (introduced in v2.4.0, greatly expanded in v2.5.0) accessible in two ways: through visual node graphs (Visual Workflow Orchestration) and through a direct MCP server connection (Direct Runtime Orchestration).</p>
+<p>Vibrante-Node v2.4.0 adds a complete AI orchestration runtime accessible in two ways: through visual node graphs (Visual Workflow Orchestration) and through a direct MCP server connection (Direct Runtime Orchestration).</p>
 <h3 id="visual-workflow-orchestration">Visual Workflow Orchestration</h3>
 <p>Use the <code>hou_mcp_*</code> node family inside a workflow to build AI-driven Houdini pipelines with visual debugging, step-by-step inspection, and interactive approval gates.</p>
 <p><strong>Generic MCP client nodes</strong> (bundled in all installations, <code>category: MCP</code>):</p>
@@ -1023,8 +1046,9 @@ console_print           ── log outcome
 <p><strong>Step 1 — Start the Houdini bridge</strong> (if using Houdini scene operations):</p>
 <pre><code>Houdini → Vibrante-Node menu → Launch Vibrante-Node
 </code></pre>
-<p><strong>Step 2 — Start the MCP server:</strong></p>
-<pre><code class="language-bash">python scripts/run_vibrante_mcp.py
+<p><strong>Step 2 — Start the MCP server</strong> (install the standalone server first: <code>pip install vibrante-mcp</code> — no Qt/GUI; or <code>pip install -e ".[mcp]"</code> from a checkout):</p>
+<pre><code class="language-bash">vibrante-mcp                          # installed console entry point
+python scripts/run_vibrante_mcp.py    # source checkout
 </code></pre>
 <p><strong>Step 3 — Configure your AI client.</strong> See <a href="README.md">README.md</a> for Claude Desktop, Codex CLI, and Cursor configuration.</p>
 <p><strong>Step 4 — In your AI client session:</strong></p>
@@ -1328,9 +1352,9 @@ console_print           ── log outcome
 <td>Verify <code>VIBRANTE_NODE_APP</code> in <code>vibrante_node.json</code>; check Houdini console</td>
 </tr>
 <tr>
-<td>"Unknown publisher" on exe</td>
-<td>Unsigned binary</td>
-<td>Expected for dev builds; see <code>tools/sign_release.ps1</code></td>
+<td>Looking for a <code>.exe</code> / AppImage / <code>.deb</code></td>
+<td>Not available for 2.5.x</td>
+<td>Install with <code>pip install vibrante-node</code>; standalone Windows / AppImage / <code>.deb</code> builds return in 2.6.0</td>
 </tr>
 <tr>
 <td>Loop appears to hang</td>
@@ -1345,7 +1369,12 @@ console_print           ── log outcome
 <tr>
 <td>MCP server won't start</td>
 <td><code>mcp</code> package missing</td>
-<td><code>pip install "mcp&gt;=1.0.0"</code></td>
+<td><code>pip install vibrante-mcp</code> (or <code>pip install "mcp&gt;=2.0.0,&lt;3"</code> in a checkout)</td>
+</tr>
+<tr>
+<td>"Run code from this workflow?" before running</td>
+<td>Workflow opened from a file contains code-running nodes</td>
+<td>Expected — choose <strong>Trust and Run</strong> only if you trust the file's source (see <a href="#8-workflow-file-management">§8</a>)</td>
 </tr>
 <tr>
 <td><code>query_scene_context</code> returns "bridge not available"</td>
@@ -1380,14 +1409,6 @@ console_print           ── log outcome
 <li><a href="DEVELOPER.md">Developer Guide</a> — engine internals and architecture</li>
 <li><a href="DOCUMENTATION.md">Technical Reference</a> — complete API and schema reference</li>
 </ul>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
-  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
-  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
-  <a href="LICENSE.txt">Full licence notice</a>.</p>
-  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
-  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
-  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
-</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1402,5 +1423,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </body>
 </html>

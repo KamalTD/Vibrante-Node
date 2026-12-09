@@ -1,20 +1,36 @@
 # Vibrante-Node — Linux Installation Guide
 
-Choose the method that fits your situation:
+> **v2.5.3 — AppImage and `.deb` are not published for 2.5.x.** The 2.5.0
+> AppImage and `.deb` (and the Windows `.zip`) were withdrawn from GitHub on
+> 2026-12-05: they bundled PyQt5/QScintilla (GPL-3.0-only) together with the
+> Commercial-licensed node definitions and Houdini plugin, and those licences
+> cannot both be honoured in one bundle (see
+> [`packaging/LICENSING_DECISIONS.md`](../packaging/LICENSING_DECISIONS.md)).
+> They return in **2.6.0**, which moves the GUI to **PySide6 (LGPL-3.0)**; the
+> `.deb` will be a self-hosted *non-free* package.
+
+For 2.5.x (current release **v2.5.3**), **pip from PyPI is the only supported
+install method** on Linux:
 
 | Method | Best for | Requires |
 |--------|----------|----------|
-| [pip (PyPI)](#method-1-pip-recommended) | Developers, Houdini/Prism users, pipelines | Python 3.10+ |
-| [AppImage](#method-2-appimage) | Quick try-out, no Python setup | Just the file |
-| [.deb package](#method-3-deb-ubuntu--debian) | Ubuntu/Debian system installs | sudo |
+| [pip (PyPI)](#method-1-pip-recommended) | Everyone on 2.5.x — desktop users, Houdini/Prism users, pipelines | Python 3.10 – 3.13 |
+| [AppImage](#method-2-appimage-coming-in-260) | Not available for 2.5.x — returns in 2.6.0 | — |
+| [.deb package](#method-3-deb-coming-in-260) | Not available for 2.5.x — returns in 2.6.0 (self-hosted, non-free) | — |
 
 ---
 
 ## Method 1: pip (Recommended)
 
-Works on any distro with Python 3.10+.  Integrates with your existing
-Python environment, so the Houdini bridge and Prism plugins can import
-your studio's libraries.
+Works on any distro with Python 3.10, 3.11, 3.12 or 3.13.  Integrates with
+your existing Python environment, so the Houdini bridge and Prism plugins can
+import your studio's libraries.
+
+`pip install vibrante-node` installs the visual editor and the Houdini plugin;
+the Qt-free core (`vibrante-node-runtime`) and PyQt5 are pulled in
+automatically as dependencies.  For the headless MCP server without Qt/GUI,
+install `vibrante-mcp` instead (`pip install vibrante-mcp`, then run
+`vibrante-mcp`).
 
 ### Ubuntu 22.04 / 24.04
 
@@ -63,6 +79,9 @@ pip install "vibrante-node[editor]"
 # Add Gemini AI chat integration
 pip install "vibrante-node[ai]"
 
+# Add the MCP protocol dependency
+pip install "vibrante-node[mcp]"
+
 # Everything at once
 pip install "vibrante-node[all]"
 ```
@@ -83,82 +102,32 @@ export QT_QPA_PLATFORM=xcb
 
 ---
 
-## Method 2: AppImage
+## Method 2: AppImage (coming in 2.6.0)
 
-A single self-contained file.  No installation needed — just download,
-mark executable, and run.  Works on Ubuntu 22.04+, Rocky Linux 9+, and
-most other modern x86_64 distros.
+**Not published for 2.5.x.**  A self-contained x86_64 AppImage returns in
+2.6.0, built on PySide6 (LGPL-3.0).  Until then, use
+[Method 1: pip](#method-1-pip-recommended).
 
-### Download and run
-
-```bash
-# Download the latest release
-wget https://github.com/KamalTDev/vibrante-node/releases/latest/download/Vibrante-Node-2.4.0-x86_64.AppImage
-
-# Mark executable
-chmod +x Vibrante-Node-2.4.0-x86_64.AppImage
-
-# Run
-./Vibrante-Node-2.4.0-x86_64.AppImage
-```
-
-### Optional: integrate with your desktop
-
-```bash
-# Move to a permanent location
-mv Vibrante-Node-2.4.0-x86_64.AppImage ~/Applications/
-
-# (Optional) add a desktop launcher — most desktop envs pick this up
-cp ~/.local/share/applications/  # some AppImage launchers do this automatically
-```
-
-> **Wayland:** The AppImage defaults to `QT_QPA_PLATFORM=xcb`.  If you
-> want to test the Wayland backend, set `QT_QPA_PLATFORM=wayland` before
-> launching.
-
-### Rocky Linux 9 — FUSE requirement
-
-AppImages need FUSE 2 at runtime:
-
-```bash
-sudo dnf install fuse fuse-libs
-```
-
-If FUSE is unavailable, you can extract and run without it:
-
-```bash
-./Vibrante-Node-2.4.0-x86_64.AppImage --appimage-extract
-./squashfs-root/AppRun
-```
+If you still have the withdrawn 2.5.0 AppImage, replace it with the pip
+install.
 
 ---
 
-## Method 3: .deb (Ubuntu / Debian)
+## Method 3: .deb (coming in 2.6.0)
 
-Pre-built `.deb` for Ubuntu 22.04 (jammy) and 24.04 (noble).
-Uses the system `python3-pyqt5` package — lighter than the AppImage.
+**Not published for 2.5.x.**  A `.deb` for Ubuntu/Debian returns in 2.6.0 as
+a self-hosted *non-free* package on PySide6.  Until then, use
+[Method 1: pip](#method-1-pip-recommended).
 
-### Install
-
-```bash
-# Download the .deb
-wget https://github.com/KamalTDev/vibrante-node/releases/latest/download/vibrante-node_2.4.0_amd64.deb
-
-# Install
-sudo dpkg -i vibrante-node_2.4.0_amd64.deb
-
-# Satisfy any missing dependencies (if dpkg reports errors)
-sudo apt-get install -f
-
-# Launch
-vibrante-node
-```
-
-### Uninstall
+If you installed the withdrawn 2.5.0 `.deb`, remove it before switching to
+pip:
 
 ```bash
 sudo dpkg -r vibrante-node
 ```
+
+Maintainers: build instructions for both artifacts remain in
+[BUILDING.md](BUILDING.md).
 
 ---
 
@@ -217,11 +186,11 @@ sudo apt install python3-pyqt5
 pip install --no-deps vibrante-node   # skip PyQt5, use system one
 ```
 
-### AppImage runs but no Houdini/Prism nodes appear
+### No Houdini/Prism nodes appear
 
-The AppImage has no access to your studio's Python libraries.  Use the
-**pip install** method instead — it runs inside your own Python interpreter
-where Prism, houdini, and studio packages are importable.
+Prism and Houdini nodes need your studio's Python libraries.  Install
+Vibrante-Node with pip into the Python interpreter where Prism, houdini, and
+studio packages are importable.
 
 ---
 

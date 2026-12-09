@@ -1381,6 +1381,18 @@ After grouping (B is inside the group):
 <h2 id="workflow-execution">Workflow Execution</h2>
 <h3 id="starting-execution">Starting Execution</h3>
 <p>Press <strong>F5</strong> or click the <strong>Run</strong> button in the toolbar. The engine serialises the scene, builds the graph, instantiates all nodes, and begins executing.</p>
+<h3 id="running-a-workflow-opened-from-a-file-run-code-from-this-workflow">Running a Workflow Opened from a File — "Run code from this workflow?"</h3>
+<p><em>New in v2.5.3.</em> Workflow files can contain nodes that run Python code or external programs on your computer. Before running a workflow <strong>opened from a file</strong> that contains such nodes, Vibrante-Node asks <strong>"Run code from this workflow?"</strong>. The dialog lists each code-running node and the first line of its code.</p>
+<ul>
+<li><strong>Trust and Run</strong> — runs the workflow and remembers that you trust this file.</li>
+<li><strong>Cancel</strong> (the default) — nothing runs; the log panel shows <code>Execution cancelled: &lt;file&gt; was not trusted.</code></li>
+</ul>
+<p>Code-running node types: <code>python_script</code> (embedded <code>python_code</code>), <code>houdini_headless</code>, <code>maya_headless</code>, <code>blender_headless</code>, <code>prism_eval</code>, <code>prism_monkey_patch</code>, <code>deadline_houdini_submit</code>, <code>deadline_maya_submit</code>, <code>deadline_blender_submit</code>, <code>deadline_job_status</code>.</p>
+<p>Trust is remembered per file <strong>content</strong> (SHA-256 hash), not per file name. If the code in a trusted file changes, you are asked again.</p>
+<p>The prompt does <strong>not</strong> appear for workflows you built in the current session, workflows you saved yourself, or workflows bundled with the application. It <strong>always</strong> appears for tabs restored after a crash (see <a href="#autosave-and-crash-recovery">Autosave and Crash Recovery</a>).</p>
+<blockquote>
+<p>Only run workflows from people you trust.</p>
+</blockquote>
 <h3 id="async-behaviour">Async Behaviour</h3>
 <p>Execution is fully asynchronous. The Qt event loop remains active throughout, so:</p>
 <ul>
@@ -1446,6 +1458,7 @@ Would you like to restore your open workflows?
 <li><strong>Discard</strong> — deletes the autosave file and opens fresh.</li>
 </ul>
 <p>The autosave file is always deleted after the dialog, regardless of the user's choice.</p>
+<p>Restored tabs that contain code-running nodes always show the <strong>"Run code from this workflow?"</strong> prompt the first time you run them (see <a href="#workflow-execution">Workflow Execution</a>).</p>
 <hr />
 <h2 id="recent-files">Recent Files</h2>
 <h3 id="accessing-recent-files">Accessing Recent Files</h3>
@@ -1498,13 +1511,12 @@ result = [f for f in files if f.endswith(&quot;.abc&quot;)]
 </ul>
 <p>The node registry re-reads the file, regenerates the Python class, and signals all matching <code>NodeWidget</code> instances to rebuild their ports.</p>
 <hr />
-<p><em>Vibrante-Node v2.5.3 — Released 2026-06-13</em></p>
+<p><em>Vibrante-Node v2.5.3 — Released 2026-12-07</em></p>
     <nav class="page-nav">
       <a class="page-nav-link prev" href="02_getting_started.html"><span class="page-nav-label">Previous</span><span class="page-nav-title">Getting Started</span></a>
       <a class="page-nav-link next" href="04_workflow_tutorials.html"><span class="page-nav-label">Next</span><span class="page-nav-title">Workflow Tutorials</span></a>
     </nav>
-  </div>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
   <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
   <a href="../LICENSE.txt">Full licence notice</a>.</p>
@@ -1512,6 +1524,7 @@ result = [f for f in files if f.endswith(&quot;.abc&quot;)]
   and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
   cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
 </section>
+  </div>
 </main>
 
 <!-- ── TOC ────────────────────────────────────────────────────────────── -->
@@ -1605,6 +1618,7 @@ result = [f for f in files if f.endswith(&quot;.abc&quot;)]
 <a class="toc-link toc-h3" href="#node-builder-shortcuts">Node Builder Shortcuts</a>
 <a class="toc-link toc-h2" href="#workflow-execution">Workflow Execution</a>
 <a class="toc-link toc-h3" href="#starting-execution">Starting Execution</a>
+<a class="toc-link toc-h3" href="#running-a-workflow-opened-from-a-file-run-code-from-this-workflow">Running a Workflow Opened from a File — "Run code from this workflow?"</a>
 <a class="toc-link toc-h3" href="#async-behaviour">Async Behaviour</a>
 <a class="toc-link toc-h3" href="#what-running-means">What "Running" Means</a>
 <a class="toc-link toc-h3" href="#parallel-execution">Parallel Execution</a>

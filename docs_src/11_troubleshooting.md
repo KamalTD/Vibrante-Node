@@ -1,6 +1,6 @@
 ﻿# Troubleshooting Guide
 
-This guide covers the most common problems users and developers encounter with Vibrante-Node v2.5.0, organized by symptom. For each issue you will find: what causes it, how to diagnose it, and how to fix it.
+This guide covers the most common problems users and developers encounter with Vibrante-Node v2.5.3, organized by symptom. For each issue you will find: what causes it, how to diagnose it, and how to fix it.
 
 ---
 
@@ -10,18 +10,20 @@ This guide covers the most common problems users and developers encounter with V
 
 **Symptom:** `ModuleNotFoundError: No module named 'PyQt5'` at startup.
 
-**Cause:** PyQt5 is not installed in the active Python environment.
+**Cause:** PyQt5 is not installed in the active Python environment. `pip install vibrante-node` installs it automatically, so this usually means the app is being run with a different Python than the one you installed into.
 
 **Fix:**
 ```bash
+pip install vibrante-node      # reinstalls PyQt5 as a dependency
+# or, for a source checkout:
 pip install PyQt5
 ```
 
-If you are on Python 3.12 or newer and PyQt5 installation fails with a wheel error, use Python 3.11:
+Vibrante-Node 2.5.x supports Python 3.10–3.13. If PyQt5 installation fails with a wheel error, upgrade pip first (`python -m pip install --upgrade pip`) and make sure you are on one of those versions:
 ```bash
-python3.11 -m venv .venv
+python -m venv .venv
 .venv\Scripts\activate   # Windows
-pip install -r requirements.txt
+pip install vibrante-node
 ```
 
 On Linux, also install the system Qt libraries:
@@ -41,7 +43,7 @@ pip install PyQt5 --config-settings --confirm-license=
 
 **Fix (optional):**
 ```bash
-pip install QScintilla
+pip install "vibrante-node[editor]"   # or: pip install QScintilla
 ```
 
 Restart the app after installing. If QScintilla is installed but the enhanced editor still doesn't appear, check that the version matches your PyQt5 version:
@@ -81,7 +83,10 @@ If another package in your environment pins pydantic v1, use a separate virtual 
 
 **Fix for running the app:**
 ```bash
-# Always run from the project root (node_based_app/)
+# Installed from PyPI: use the console command (no working-directory requirement)
+vibrante-node
+
+# Source checkout: always run from the project root (node_based_app/)
 cd /path/to/node_based_app
 python -m src.main
 ```
@@ -96,6 +101,33 @@ from src.core.engine import NetworkExecutor
 ```
 
 **Fix for tests:** The `pytest.ini` at the project root sets `pythonpath = .` which handles this automatically. Always run pytest from the project root.
+
+---
+
+### I can't find a Windows `.exe`, `.zip`, AppImage or `.deb` for 2.5.x
+
+**Cause:** Standalone downloads are not published for 2.5.x. The 2.5.0 bundles were withdrawn because they combined PyQt5 / QScintilla (GPL-3.0-only) with Commercial-licensed node definitions and plugin.
+
+**Fix:** Install with pip (Python 3.10–3.13):
+```bash
+pip install vibrante-node
+vibrante-node
+```
+Standalone Windows, AppImage and `.deb` downloads return in **2.6.0** (PySide6-based GUI).
+
+---
+
+### Houdini plugin not found after `pip install vibrante-node`
+
+**Cause:** The plugin ships inside the `vibrante-node` package, so it is in your Python's `site-packages`, not in a separate download.
+
+**Fix:** Print the installed location and point `VIBRANTE_NODE_APP` in your Houdini package file `vibrante_node.json` at it (the plugin is under `plugins/houdini/` inside that folder):
+```bash
+python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"
+```
+The plugin is not part of `vibrante-node-runtime` or `vibrante-mcp`.
+
+If Houdini then reports *"Cannot find src/main.py"*, you are on v2.5.3, whose launcher only understood a source checkout. Upgrade with `pip install -U vibrante-node` (fixed in v2.5.4).
 
 ---
 
@@ -116,7 +148,7 @@ This application failed to start because no Qt platform plugin could be initiali
 pip install --force-reinstall PyQt5 PyQt5-Qt5 PyQt5-sip
 ```
 
-If using a PyInstaller build (the `.exe`), ensure the `platforms/` folder exists next to the executable:
+If using a PyInstaller build you made yourself (no prebuilt `.exe` is published for 2.5.x), ensure the `platforms/` folder exists next to the executable:
 ```
 vibrante_node.exe
 platforms/
@@ -216,6 +248,7 @@ print(os.environ.get("v_nodes_dir", "NOT SET"))
 
 **Fix:**
 - Ensure you launched the app from Houdini via **Vibrante-Node → Launch** (not by running `python -m src.main` directly).
+- Check that `VIBRANTE_NODE_APP` in `vibrante_node.json` points at the installed `vibrante_node` folder (or your source checkout) — see [Houdini plugin not found after `pip install vibrante-node`](#houdini-plugin-not-found-after-pip-install-vibrante-node).
 - In `src/ui/window.py`, confirm `load_all_with_extras(bundled_nodes)` is called, not `load_all(bundled_nodes)`.
 
 ---
@@ -247,6 +280,20 @@ This function must be at module level (not inside the class) and must return the
 **Fix:** Ensure at least one node in your workflow has no incoming `exec_in` connection. That node is the entry point.
 
 If all nodes have `exec_in` wired (a closed loop), the engine has no starting point. Break the loop by disconnecting one `exec_in`.
+
+---
+
+### I get a "Run code from this workflow?" prompt
+
+**Symptom:** Pressing Run on a workflow you opened from a file shows a dialog titled **Run code from this workflow?**, listing nodes and the first line of their code. If you click **Cancel**, the log shows `Execution cancelled: <file> was not trusted.`
+
+**Cause:** This is the workflow trust prompt added in v2.5.3, not an error. The workflow contains nodes that run Python code or external programs (`python_script`, `houdini_headless`, `maya_headless`, `blender_headless`, `prism_eval`, `prism_monkey_patch`, `deadline_houdini_submit`, `deadline_maya_submit`, `deadline_blender_submit`, `deadline_job_status`), and this exact file content has not been trusted before.
+
+**Fix:**
+- Review the listed code. If the workflow comes from someone you trust, click **Trust and Run**. Trust is remembered per file content (SHA-256), so you are not asked again for that file.
+- If you are asked again for a file you already trusted, its code changed since you trusted it — review it again.
+- Workflows you build in the current session, save yourself, or that ship with the app are never prompted. Tabs restored after a crash are always prompted.
+- Only run workflows from people you trust.
 
 ---
 
@@ -593,6 +640,8 @@ If nodes hold references to large objects and those objects reference back to th
 ---
 
 ## 14. PyInstaller Build Fails
+
+> No prebuilt PyInstaller bundles are published for 2.5.x (they return in 2.6.0). This section applies only to bundles you build yourself.
 
 **Symptom:** `ModuleNotFoundError` at runtime when using the built `.exe`, even though the app works fine when running from source.
 

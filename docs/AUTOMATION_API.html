@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -49,8 +49,11 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="DOCUMENTATION.html">Technical Feature List</a>
   <hr style="border-color:#313244;margin:10px 18px">
   <h2 style="margin-top:8px">Release Notes</h2>
-  <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+  <a class="nav-release" href="RELEASE_v2.5.3.html">Release Notes v2.5.3</a>
+<a class="nav-release" href="RELEASE_v2.5.2.html">Release Notes v2.5.2</a>
+<a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
 <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+<a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
 <a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
 <a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
 <a class="nav-release" href="RELEASE_v2.2.0.html">Release Notes v2.2.0</a>
@@ -132,7 +135,7 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 </nav>
 <main class="content">
 <h1 id="vibrante-node-automation-scripting-api">Vibrante-Node — Automation &amp; Scripting API</h1>
-<p><strong>Version:</strong> v2.5.0 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="DEVELOPER.md">Developer Guide</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
+<p><strong>Version:</strong> v2.5.3 | <a href="USER_GUIDE.md">User Guide</a> | <a href="NODE_BUILDER_API.md">Node Builder API</a> | <a href="DEVELOPER.md">Developer Guide</a> | <a href="DOCUMENTATION.md">Technical Reference</a></p>
 <p>The Scripting Console and Python automation API give programmatic access to every part of the application — graph construction, execution control, parameter updates, node registry management, and environment configuration.</p>
 <hr />
 <h2 id="contents">Contents</h2>
@@ -397,7 +400,7 @@ for port in defn.inputs:
 <h2 id="7-git-api-gitwrapper">7. Git API — GitWrapper</h2>
 <p><code>git</code> provides source control operations on the project directory.</p>
 <pre><code class="language-python">git.status()                    # Print working tree status
-git.commit(&quot;message&quot;)           # Stage all changes and commit
+git.commit(&quot;message&quot;)           # Stage all changes and commit (no shell involved)
 git.push()                      # Push to remote
 git.pull()                      # Pull from remote
 git.log(n=10)                   # Print last N commits
@@ -639,11 +642,14 @@ print(json.dumps(report, indent=2))
 <h2 id="11-mcp-runtime-api-direct-orchestration">11. MCP Runtime API — Direct Orchestration</h2>
 <p>Vibrante Runtime exposes a full MCP server that external AI clients (Claude Desktop, Codex CLI, Cursor, and any MCP-compatible tool) can connect to <strong>without the visual canvas</strong>. The runtime is fully headless — no Qt dependency, no display required.</p>
 <h3 id="starting-the-mcp-server">Starting the MCP Server</h3>
-<pre><code class="language-bash"># From the repo root
-pip install &quot;mcp&gt;=1.0.0&quot; pydantic toposort
+<p>The MCP server is a separate PyPI package with no Qt/GUI dependency. Install it and start the console entry point (or the source-checkout script):</p>
+<pre><code class="language-bash">pip install vibrante-mcp              # from a checkout: pip install -e &quot;.[mcp]&quot;
 
-python scripts/run_vibrante_mcp.py
+vibrante-mcp                          # or: python scripts/run_vibrante_mcp.py
 </code></pre>
+<blockquote>
+<p>If you installed from PyPI, use the <code>vibrante-mcp</code> console script as your client's <code>command</code> (no <code>args</code>). The client configurations below use the source-checkout script.</p>
+</blockquote>
 <p>The server starts on stdio and blocks until the client disconnects. All 14 semantic tools are immediately available. Houdini-dependent tools (<code>query_scene_context</code>, <code>execute_workflow_transaction</code>) connect to the live bridge automatically when a Houdini session is running.</p>
 <h3 id="ai-client-configuration">AI Client Configuration</h3>
 <p><strong>Claude Desktop</strong> (<code>~/.claude/settings.json</code>):</p>
@@ -757,16 +763,8 @@ registry.register_tool(ToolDefinition(
 <li><a href="DOCUMENTATION.md">Technical Reference</a> — Runtime Layer API reference, MCP Semantic Tools reference</li>
 <li><code>examples/automation/</code> — full collection of automation scripts</li>
 <li><code>examples/nodes/</code> — custom node Python source examples</li>
-<li><code>scripts/run_vibrante_mcp.py</code> — MCP server entry point</li>
+<li><code>vibrante-mcp</code> (or <code>scripts/run_vibrante_mcp.py</code>) — MCP server entry point</li>
 </ul>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
-  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
-  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
-  <a href="LICENSE.txt">Full licence notice</a>.</p>
-  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
-  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
-  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
-</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -781,5 +779,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </body>
 </html>

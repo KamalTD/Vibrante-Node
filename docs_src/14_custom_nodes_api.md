@@ -1,4 +1,4 @@
-﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.0
+﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.3
 
 This document is the authoritative reference for every class, method, attribute,
 and hook exposed to custom node authors. It covers the full lifecycle from
@@ -1116,7 +1116,10 @@ set v_nodes_dir=C:\my_nodes;\\fileserver\studio_nodes
 ### Houdini plugin integration
 
 For nodes specific to Houdini, place them in the plugin's `v_nodes_houdini/`
-folder. The Houdini launch script (`vibrante_node_houdini.py`) sets
+folder. The Houdini plugin (200 node definitions) ships inside the
+`vibrante-node` PyPI package; find it under `plugins/houdini/` in the folder
+printed by
+`python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"`. The Houdini launch script (`vibrante_node_houdini.py`) sets
 `v_nodes_dir` to include this folder automatically.
 
 ```

@@ -30,6 +30,19 @@ authors = [
     { name = "Mahmoud Kamal (KamalTD)", email = "m.kamalvfx@gmail.com" },
 ]
 keywords = ["vfx", "pipeline", "mcp", "houdini", "automation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Multimedia :: Graphics :: 3D Rendering",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+]
 
 # Hard runtime dependencies of the shared import closure:
 #   * networkx is imported at module level by src/runtime/asset_knowledge_graph.py
@@ -53,6 +66,13 @@ llm = [
 mcp = [
     "mcp>=2.0.0,<3",
 ]
+
+[project.urls]
+Homepage = "https://vibrante-node.com"
+Documentation = "https://vibrante-node.com/docs"
+Repository = "https://github.com/KamalTD/Vibrante-Node"
+"Bug Tracker" = "https://github.com/KamalTD/Vibrante-Node/issues"
+Changelog = "https://github.com/KamalTD/Vibrante-Node/blob/main/CHANGELOG.md"
 
 [tool.setuptools.dynamic]
 version = { attr = "src.__version__" }

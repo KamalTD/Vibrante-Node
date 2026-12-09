@@ -1,6 +1,6 @@
 ﻿# 06 — Backend Architecture
 
-**Vibrante-Node v2.5.0 — Technical Reference**
+**Vibrante-Node v2.5.3 — Technical Reference**
 
 This document describes the execution engine, graph model, node registry, and all supporting subsystems that make up the Vibrante-Node backend. It is written for contributors, plugin authors, and advanced users who need to understand what happens between the moment the user clicks **Run** and the moment the last node finishes.
 
@@ -769,10 +769,10 @@ Every path through the Runtime Layer enforces:
 
 ### Running the MCP server (standalone)
 
-The MCP server is an optional extra. Install it and start the console entry point (or the source-checkout script):
+The MCP server is optional. Install the standalone `vibrante-mcp` package (no Qt / GUI) or the `mcp` extra, then start the console entry point (or the source-checkout script):
 
 ```bash
-pip install "vibrante-node[mcp]"     # from a checkout: pip install ".[mcp]"
+pip install vibrante-mcp             # or: pip install "vibrante-node[mcp]"; from a checkout: pip install ".[mcp]"
 vibrante-mcp                          # or: python scripts/run_vibrante_mcp.py
 ```
 

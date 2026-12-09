@@ -20,7 +20,7 @@ authors = [
 ]
 keywords = ["vfx", "pipeline", "node-editor", "houdini", "maya", "blender", "automation"]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: End Users/Desktop",
     "Intended Audience :: Developers",
     "Topic :: Multimedia :: Graphics :: 3D Rendering",
@@ -29,6 +29,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
     "Environment :: X11 Applications :: Qt",
@@ -91,6 +92,8 @@ vibrante-mcp = "vibrante_node.mcp_cli:main"
 Homepage = "https://vibrante-node.com"
 Repository = "https://github.com/KamalTD/Vibrante-Node"
 "Bug Tracker" = "https://github.com/KamalTD/Vibrante-Node/issues"
+Documentation = "https://vibrante-node.com/docs"
+Changelog = "https://github.com/KamalTD/Vibrante-Node/blob/main/CHANGELOG.md"
 
 # ---------------------------------------------------------------------------
 # setuptools configuration

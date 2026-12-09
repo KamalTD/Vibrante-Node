@@ -1,6 +1,6 @@
 ﻿# 07 — Frontend Architecture
 
-**Vibrante-Node v2.5.0 — Technical Reference**
+**Vibrante-Node v2.5.3 — Technical Reference**
 
 This document describes the Qt5 widget hierarchy, rendering pipeline, event model, history system, and all supporting UI subsystems. It targets contributors who need to understand the canvas, add new UI panels, create custom graphics items, or modify how nodes and edges are drawn.
 
@@ -774,7 +774,7 @@ Do not re-raise `ImportError` if QScintilla is missing. The fallback implementat
 
 To install the full editor:
 ```
-pip install QScintilla
+pip install "vibrante-node[editor]"   # or: pip install QScintilla
 ```
 
 ---

@@ -1,6 +1,6 @@
 # Vibrante-Node — Automation & Scripting API
 
-**Version:** v2.4.0 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Developer Guide](DEVELOPER.md) | [Technical Reference](DOCUMENTATION.md)
+**Version:** v2.5.3 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Developer Guide](DEVELOPER.md) | [Technical Reference](DOCUMENTATION.md)
 
 The Scripting Console and Python automation API give programmatic access to every part of the application — graph construction, execution control, parameter updates, node registry management, and environment configuration.
 
@@ -276,7 +276,7 @@ for port in defn.inputs:
 
 ```python
 git.status()                    # Print working tree status
-git.commit("message")           # Stage all changes and commit
+git.commit("message")           # Stage all changes and commit (no shell involved)
 git.push()                      # Push to remote
 git.pull()                      # Pull from remote
 git.log(n=10)                   # Print last N commits
@@ -590,15 +590,15 @@ Vibrante Runtime exposes a full MCP server that external AI clients (Claude Desk
 
 ### Starting the MCP Server
 
-The MCP server is an optional extra. Install it and start the console entry point (or the source-checkout script):
+The MCP server is a separate PyPI package with no Qt/GUI dependency. Install it and start the console entry point (or the source-checkout script):
 
 ```bash
-pip install "vibrante-node[mcp]"     # from a checkout: pip install ".[mcp]"
+pip install vibrante-mcp              # from a checkout: pip install -e ".[mcp]"
 
 vibrante-mcp                          # or: python scripts/run_vibrante_mcp.py
 ```
 
-> If you installed the `mcp` extra, use the `vibrante-mcp` console script as your client's `command` (no `args`). The client configurations below use the source-checkout script.
+> If you installed from PyPI, use the `vibrante-mcp` console script as your client's `command` (no `args`). The client configurations below use the source-checkout script.
 
 The server starts on stdio and blocks until the client disconnects. All 14 semantic tools are immediately available. Houdini-dependent tools (`query_scene_context`, `execute_workflow_transaction`) connect to the live bridge automatically when a Houdini session is running.
 

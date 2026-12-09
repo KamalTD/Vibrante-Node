@@ -23,13 +23,13 @@
 
 Vibrante-Node presents a `QGraphicsScene`-based canvas in which node widgets, port items, and edge items represent computational units and the data connections between them. Execution is driven by an asyncio-based engine (`NetworkExecutor`) that resolves topological order and drives each node's asynchronous `execute()` coroutine. The UI remains responsive during pipeline execution via a zero-interval `QTimer`-stepped event loop (`_EventLoopRunner`) on the Qt main thread, without requiring a third-party async/Qt bridge library.
 
-Nodes are defined as Python classes paired with JSON definition files. The framework ships 177 bundled node definitions across categories including Prism Pipeline, Maya, Blender, Houdini, control flow, data structures, string/math utilities, file system, and HTTP. Users can author and distribute custom nodes without modifying the core application. A built-in Node Builder GUI generates Python class stubs from a port configuration table and keeps the code editor and port definitions in bidirectional sync.
+Nodes are defined as Python classes paired with JSON definition files. The framework ships 169 built-in node definitions across categories including Prism Pipeline, Maya, Blender, Houdini, control flow, data structures, string/math utilities, file system, and HTTP. Users can author and distribute custom nodes without modifying the core application. A built-in Node Builder GUI generates Python class stubs from a port configuration table and keeps the code editor and port definitions in bidirectional sync.
 
 ---
 
 ## History
 
-Vibrante-Node was first released in 2024 under the GitHub username [KamalTD](https://github.com/KamalTD). The project uses semantic versioning. Key release milestones:
+Vibrante-Node was first released in 2024 under the GitHub username [KamalTD](https://github.com/KamalTD). The project uses semantic versioning. The current release is **v2.5.3** (2026-12-07). Key release milestones:
 
 | Version | Release Date | Type | Key additions |
 |---|---|---|---|
@@ -42,6 +42,10 @@ Vibrante-Node was first released in 2024 under the GitHub username [KamalTD](htt
 | v2.2.1 | 2026-05-15 | Patch | About dialog crash fix, LICENSE file bundled in Windows exe |
 | v2.3.0 | 2026-05-18 | Minor | HTTP Request node, Authenticode signing scripts, Node Builder correctness fixes, canvas drag-trail fix |
 | v2.4.0 | 2026-05-26 | Minor | Complete AI orchestration MCP runtime (Tiers 1–6), 26 new nodes, MCP server entry point, query_node_parameters tool, node ID cleanup |
+| v2.5.0 | 2026-06-13 | Minor | Semantic Scene Intent System, full environment assembly pipeline (Tiers 8–15.0+), 200+ Houdini AI nodes |
+| v2.5.1 | 2026-12-05 | Patch | Licensing, packaging and distribution hygiene |
+| v2.5.2 | 2026-12-05 | Patch | Houdini plugin ships in the `vibrante-node` package again; licensing decisions recorded (tagged on GitHub, not published to PyPI) |
+| v2.5.3 | 2026-12-07 | Patch | Workflow trust prompt before running code from workflow files, scripting console shell-injection fix, blocking dependency audit in CI |
 
 ---
 
@@ -70,7 +74,7 @@ The `NetworkExecutor` resolves execution order via topological sort, then drives
 - **Execution timing** — the log panel reports elapsed time per node (e.g. `Node 'Get Asset' finished in 0.34s`)
 - **Init-first ordering** — `init_priority` ensures authentication or connection nodes are fully initialized before downstream consumers run
 
-### Node Library (177 bundled nodes)
+### Node Library (169 built-in nodes)
 
 | Category | Count | Notes |
 |---|---|---|
@@ -85,7 +89,7 @@ The `NetworkExecutor` resolves execution order via topological sort, then drives
 | File system | — | Read, write, append, create folder, list directory |
 | Network | 1 | HTTP GET/POST with JSON body, custom headers, and configurable timeout |
 
-In addition, 19 Houdini live bridge nodes are available as a separate plugin in `plugins/houdini/v_nodes_houdini/` and are not counted in the 177 bundled total.
+In addition, the Houdini plugin in `plugins/houdini/v_nodes_houdini/` provides 200 Houdini node definitions (live bridge nodes and `hou_mcp_*` AI nodes). The plugin ships inside the `vibrante-node` PyPI package; with it, 369 nodes are available.
 
 ### Developer SDK
 
@@ -141,7 +145,7 @@ The canvas is a `QGraphicsScene` / `QGraphicsView` pair. Node widgets, port item
 
 ### Houdini (Live Bridge)
 
-A Houdini plugin ships in `plugins/houdini/`. It starts a JSON-RPC server (`vibrante_hou_server.py`) inside a running Houdini session; the `HouBridge` client communicates over a local TCP socket with `TCP_NODELAY` and per-call `threading.Lock` protection. The bridge exposes approximately 20 methods:
+A Houdini plugin ships in `plugins/houdini/` and is included in the `vibrante-node` PyPI package (Commercial terms, `plugins/houdini/LICENSE`). It starts a JSON-RPC server (`vibrante_hou_server.py`) inside a running Houdini session; the `HouBridge` client communicates over a local TCP socket with `TCP_NODELAY` and per-call `threading.Lock` protection. The bridge exposes approximately 20 methods:
 
 | Method | Description |
 |---|---|
@@ -154,7 +158,7 @@ A Houdini plugin ships in `plugins/houdini/`. It starts a JSON-RPC server (`vibr
 | `scene_info`, `save_hip` | Scene metadata and persistence |
 | `set_display_flag`, `set_render_flag`, `layout_children` | Visualization flags and layout |
 
-Setup requires configuring `VIBRANTE_NODE_APP` (path to the application root) in `plugins/houdini/vibrante_node.json`, then registering the package in Houdini. The integration launches from the Vibrante-Node shelf tool or the **Vibrante-Node** menu added to the Houdini menu bar.
+Setup requires setting `VIBRANTE_NODE_APP` in the Houdini package file `vibrante_node.json` to the installed `vibrante_node` folder (printed by `python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"`; the plugin lives under `plugins/houdini/` inside it), then registering the package in Houdini. The integration launches from the Vibrante-Node shelf tool or the **Vibrante-Node** menu added to the Houdini menu bar.
 
 ### Maya and Blender (Headless Batch)
 
@@ -183,6 +187,7 @@ Features built on this format include:
 - **Autosave and crash recovery** — all open tabs are written to `~/.vibrante_node_autosave.json` every two minutes; a restore dialog appears on the next launch if the application exited unexpectedly
 - **Unsaved-changes detection** — dirty tabs are marked with a `*` prefix; closing a tab or the application prompts Save / Discard / Cancel per dirty tab
 - **Recent files** — File → Open Recent lists the last 10 saved or loaded workflow files
+- **Workflow trust prompt** (v2.5.3) — before running a workflow opened from a file that contains code-running nodes (`python_script`, DCC headless executors, `prism_eval`, `prism_monkey_patch`, Deadline nodes), the application asks "Run code from this workflow?" and lists each node with the first line of its code (**Trust and Run** / **Cancel**, default Cancel). Trust is remembered per file content (SHA-256); workflows built or saved in the application and bundled workflows never ask, tabs restored after a crash always ask
 - **Settings portability** — the full configuration profile (Python paths, node directories, environment variables) can be exported to a JSON file and restored on another machine
 
 ---
@@ -191,8 +196,12 @@ Features built on this format include:
 
 | Platform | Distribution methods |
 |---|---|
-| Windows | Pre-built `.exe` with embedded Windows `VERSIONINFO` resource (no Python required); from source (Python 3.10+) |
-| Linux | `pip install vibrante-node`; AppImage (self-contained binary, no Python required); `.deb` package for Ubuntu/Debian |
+| Windows | `pip install vibrante-node` (Python 3.10–3.13); from source |
+| Linux | `pip install vibrante-node` (Python 3.10–3.13); from source |
+
+The headless MCP server installs separately with `pip install vibrante-mcp`. PyQt5 is a declared dependency installed by pip, not bundled. macOS is not tested.
+
+Standalone downloads (Windows `.zip`, AppImage, `.deb`) are not available for 2.5.x: the 2.5.0 bundles were withdrawn because they combined GPL-3.0-only PyQt5/QScintilla with Commercial-licensed nodes and plugin. They return in 2.6.0, which moves the GUI to PySide6 (LGPL-3.0); the `.deb` will be a self-hosted non-free package.
 
 > **Wayland note:** PyQt5's Wayland backend is unstable on some distributions. If the application fails to start on a Wayland desktop, set `QT_QPA_PLATFORM=xcb` before launching.
 
@@ -232,7 +241,8 @@ Licensing inquiries: [contact@vibrante-node.com](mailto:contact@vibrante-node.co
 - [GitHub repository — github.com/KamalTD/Vibrante-Node](https://github.com/KamalTD/Vibrante-Node)
 - [Documentation — vibrante-node.com/docs](https://vibrante-node.com/docs)
 - [Release notes — vibrante-node.com/release-notes](https://vibrante-node.com/release-notes)
-- [GitHub Releases — download page](https://github.com/KamalTD/Vibrante-Node/releases)
+- [PyPI — vibrante-node](https://pypi.org/project/vibrante-node/)
+- [GitHub Releases](https://github.com/KamalTD/Vibrante-Node/releases)
 
 ---
 

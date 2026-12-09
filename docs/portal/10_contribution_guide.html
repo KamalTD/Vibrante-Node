@@ -452,7 +452,7 @@ td code { font-size: .85em; }
 <p><strong>No breaking changes without a major version bump.</strong> If a change would break existing nodes, existing workflows, or existing user scripts that import from <code>src</code>, it requires a major version increment and a migration guide. Prefer additive changes: add new methods rather than changing existing signatures, add new optional parameters rather than reordering existing ones.</p>
 <hr />
 <h2 id="2-repository-structure">2. Repository Structure</h2>
-<pre><code>node_based_app/
+<pre><code>Vibrante-Node/
 ├── src/                        # Core application source
 │   ├── core/
 │   │   ├── engine.py           # Async execution engine (NetworkExecutor)
@@ -486,16 +486,14 @@ td code { font-size: .85em; }
 │   └── qt_compat.py            # PyQt5/PyQt6 compatibility shim
 ├── nodes/                      # JSON node definitions (user-visible)
 ├── plugins/
-│   ├── houdini/                # Houdini plugin package
-│   │   ├── vibrante_node.json  # Houdini package file
-│   │   ├── v_nodes_houdini/    # Houdini-specific JSON nodes
-│   │   ├── v_scripts_houdini/  # Scripts menu .py files
-│   │   └── houdini/            # Added to HOUDINI_PATH
-│   └── maya/                   # Maya headless plugin
+│   └── houdini/                # Houdini plugin package (the only DCC plugin)
+│       ├── vibrante_node.json  # Houdini package file
+│       ├── v_nodes_houdini/    # Houdini-specific JSON nodes
+│       ├── v_scripts_houdini/  # Scripts menu .py files
+│       └── houdini/            # Added to HOUDINI_PATH
 ├── tests/                      # pytest test suite
 │   ├── unit/                   # Unit tests for individual nodes and utilities
-│   ├── integration/            # Multi-node workflow tests
-│   └── ui/                     # pytest-qt UI tests
+│   └── integration/            # Multi-node workflow tests
 ├── docs_src/                   # Documentation source (Markdown)
 ├── examples/                   # Example workflows (.json files)
 ├── icons/                      # SVG/PNG icons for nodes
@@ -507,14 +505,14 @@ td code { font-size: .85em; }
 <h2 id="3-setting-up-a-development-environment">3. Setting Up a Development Environment</h2>
 <h3 id="prerequisites">Prerequisites</h3>
 <ul>
-<li>Python 3.10 or 3.11 (3.11 recommended)</li>
+<li>Python 3.10, 3.11, 3.12 or 3.13 (CI tests all four on Linux and 3.12 on Windows)</li>
 <li>Git</li>
 <li>A virtual environment tool (<code>venv</code> is fine)</li>
 </ul>
 <h3 id="steps">Steps</h3>
 <pre><code class="language-bash"># Clone the repository
-git clone https://github.com/your-org/vibrante-node.git
-cd vibrante-node/node_based_app
+git clone https://github.com/KamalTD/Vibrante-Node.git
+cd Vibrante-Node
 
 # Create and activate a virtual environment
 python -m venv .venv
@@ -527,6 +525,8 @@ source .venv/bin/activate
 
 # Install all dependencies
 pip install -r requirements.txt
+# or install the package in editable mode (provides the `vibrante-node` command)
+pip install -e .
 
 # Optional: install QScintilla for the full code editor
 pip install QScintilla
@@ -534,8 +534,8 @@ pip install QScintilla
 # Run the application
 python -m src.main
 
-# Run the test suite
-pytest
+# Run the test suite (per directory — see the Testing section)
+pytest tests/unit
 </code></pre>
 <h3 id="requirementstxt-key-dependencies">requirements.txt Key Dependencies</h3>
 <table>
@@ -555,12 +555,20 @@ pytest
 <td>Data models and validation</td>
 </tr>
 <tr>
-<td><code>urllib.request</code></td>
-<td>HTTP (stdlib, no install required)</td>
+<td><code>toposort</code></td>
+<td>Topological sort for execution order</td>
 </tr>
 <tr>
-<td><code>Pillow</code></td>
-<td>PIL image processing node</td>
+<td><code>networkx</code></td>
+<td>Graph algorithms</td>
+</tr>
+<tr>
+<td><code>mcp&gt;=2.0.0,&lt;3</code></td>
+<td>MCP server mode (optional <code>mcp</code> extra)</td>
+</tr>
+<tr>
+<td><code>QScintilla</code></td>
+<td>Full code editor (optional <code>editor</code> extra)</td>
 </tr>
 <tr>
 <td><code>pytest</code></td>
@@ -573,6 +581,10 @@ pytest
 <tr>
 <td><code>pytest-asyncio</code></td>
 <td>Async test support</td>
+</tr>
+<tr>
+<td><code>pytest-cov</code></td>
+<td>Coverage reporting</td>
 </tr>
 </tbody>
 </table>
@@ -832,10 +844,8 @@ scene.remove_node(widget)
 │   ├── test_registry.py        # Registry load tests
 │   ├── test_models.py          # Pydantic model validation
 │   └── test_engine.py          # Execution engine tests
-├── integration/
-│   └── test_workflows.py       # End-to-end workflow execution
-└── ui/
-    └── test_canvas.py          # pytest-qt widget tests
+└── integration/
+    └── test_workflows.py       # End-to-end workflow execution
 </code></pre>
 <h3 id="writing-a-node-test">Writing a node test</h3>
 <pre><code class="language-python">import pytest
@@ -906,22 +916,21 @@ def test_canvas_search_opens(main_window, qtbot):
     assert main_window._current_view()._canvas_search_bar.isVisible()
 </code></pre>
 <h3 id="running-tests">Running tests</h3>
-<pre><code class="language-bash"># Run all tests
-pytest
+<pre><code class="language-bash"># Run a single module (recommended)
+pytest tests/unit/test_registry.py -v
 
-# Run with verbose output
-pytest -v
-
-# Run a specific file
-pytest tests/unit/test_nodes.py
+# Run a whole directory
+pytest tests/unit
+pytest tests/integration
 
 # Run with coverage
-pytest --cov=src --cov-report=term-missing
-
-# Run only UI tests (requires display)
-pytest tests/ui/ -v
+pytest tests/unit --cov=src --cov-report=term-missing
 </code></pre>
-<p>All tests in <code>tests/unit/</code> and <code>tests/integration/</code> must pass before a PR is merged. UI tests are optional in headless CI environments but must pass locally.</p>
+<p>All tests in <code>tests/unit/</code> and <code>tests/integration/</code> must pass before a PR is merged.</p>
+<blockquote>
+<p><strong>Do not run the entire test tree in a single <code>pytest</code> process</strong> (documented host constraint F-05). Run per-directory or per-file as shown above; CI shards the suite across separate processes, one pytest process per shard.</p>
+<p><strong>Registered markers only.</strong> <code>pytest</code> runs with <code>--strict-markers</code> (set in <code>pytest.ini</code>), so any custom marker must be declared in the <code>markers</code> section of <code>pytest.ini</code>. An unregistered marker fails the run with <code>'&lt;marker&gt;' not found in 'markers' configuration option</code>.</p>
+</blockquote>
 <hr />
 <h2 id="10-pull-request-process">10. Pull Request Process</h2>
 <h3 id="branch-naming">Branch naming</h3>
@@ -943,7 +952,7 @@ docs: add GroupNode subgraph tutorial
 <p>Reference issue numbers where applicable: <code>Fixes #42</code>.</p>
 <h3 id="what-reviewers-check">What reviewers check</h3>
 <ol>
-<li><strong>Does it break existing tests?</strong> Run <code>pytest</code> and confirm all pass.</li>
+<li><strong>Does it break existing tests?</strong> Run <code>pytest tests/unit</code> (or the affected modules) and confirm all pass.</li>
 <li><strong>Does it break existing workflows?</strong> Load the sample workflows in <code>examples/</code> and verify they still run.</li>
 <li><strong>Is the API additive?</strong> No removed or renamed public methods or signals.</li>
 <li><strong>Is the JSON format backward-compatible?</strong> New fields must be optional with defaults.</li>
@@ -977,7 +986,7 @@ docs: add GroupNode subgraph tutorial
 </tbody>
 </table>
 <p>The version string lives in <code>src/__init__.py</code>:</p>
-<pre><code class="language-python">__version__ = &quot;2.1.0&quot;
+<pre><code class="language-python">__version__ = &quot;2.5.3&quot;
 </code></pre>
 <p>Update this, <code>RELEASE_vX.Y.Z.md</code>, and <code>README.md</code> version badge in the same commit.</p>
 <hr />
@@ -1075,8 +1084,7 @@ All Qt widget operations must happen on the main thread. If your <code>execute()
       <a class="page-nav-link prev" href="09_advanced_topics.html"><span class="page-nav-label">Previous</span><span class="page-nav-title">Advanced Topics</span></a>
       <a class="page-nav-link next" href="11_troubleshooting.html"><span class="page-nav-label">Next</span><span class="page-nav-title">Troubleshooting</span></a>
     </nav>
-  </div>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
   <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
   <a href="../LICENSE.txt">Full licence notice</a>.</p>
@@ -1084,6 +1092,7 @@ All Qt widget operations must happen on the main thread. If your <code>execute()
   and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
   cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
 </section>
+  </div>
 </main>
 
 <!-- ── TOC ────────────────────────────────────────────────────────────── -->

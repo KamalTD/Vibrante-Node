@@ -442,7 +442,7 @@ td code { font-size: .85em; }
   <div class="content-inner">
     <nav class="breadcrumb"><a href="index.html">Docs</a><span class="breadcrumb-sep">›</span><span>Custom Nodes API</span></nav>
     <div class="val-badge val-badge-ok" title="Verified against source code">&#10003; Verified</div>
-<p>﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.0</p>
+<p>﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.3</p>
 <p>This document is the authoritative reference for every class, method, attribute,<br />
 and hook exposed to custom node authors. It covers the full lifecycle from<br />
 <code>__init__</code> through execution, persistence, dynamic ports, and packaging.</p>
@@ -1697,7 +1697,10 @@ set v_nodes_dir=C:\my_nodes;\\fileserver\studio_nodes
 </code></pre>
 <h3 id="houdini-plugin-integration">Houdini plugin integration</h3>
 <p>For nodes specific to Houdini, place them in the plugin's <code>v_nodes_houdini/</code><br />
-folder. The Houdini launch script (<code>vibrante_node_houdini.py</code>) sets<br />
+folder. The Houdini plugin (200 node definitions) ships inside the<br />
+<code>vibrante-node</code> PyPI package; find it under <code>plugins/houdini/</code> in the folder<br />
+printed by<br />
+<code>python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))"</code>. The Houdini launch script (<code>vibrante_node_houdini.py</code>) sets<br />
 <code>v_nodes_dir</code> to include this folder automatically.</p>
 <pre><code>plugins/houdini/
 └── v_nodes_houdini/
@@ -1735,8 +1738,7 @@ the last load succeeded.</p>
       <a class="page-nav-link prev" href="13_general_purpose_automation.html"><span class="page-nav-label">Previous</span><span class="page-nav-title">General Purpose Automation</span></a>
       
     </nav>
-  </div>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+    <section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
   <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
   <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
   <a href="../LICENSE.txt">Full licence notice</a>.</p>
@@ -1744,6 +1746,7 @@ the last load succeeded.</p>
   and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
   cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
 </section>
+  </div>
 </main>
 
 <!-- ── TOC ────────────────────────────────────────────────────────────── -->

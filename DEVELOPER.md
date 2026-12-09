@@ -1,6 +1,6 @@
 # Vibrante-Node — Developer Guide
 
-**Version:** v2.4.0 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Technical Reference](DOCUMENTATION.md)
+**Version:** v2.5.3 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Technical Reference](DOCUMENTATION.md)
 
 This guide describes the internal architecture of Vibrante-Node: the execution engine, node registry, serialization system, Qt threading model, runtime layer, environment management, and plugin architecture. It is written for contributors, pipeline TDs, and developers who need to understand what happens between a user pressing Run (or an automation script triggering execution) and the last node completing.
 
@@ -78,6 +78,7 @@ The Runtime Extensions are an optional addition in v2.4.0 — the `vibrante-mcp`
 | `src/core/graph.py` | `GraphManager` — topological sort, entry-node detection |
 | `src/core/registry.py` | `NodeRegistry` — node type registration, hot-reload |
 | `src/core/models.py` | Pydantic data models — workflow serialization |
+| `src/core/workflow_trust.py` | Workflow trust gate — `CODE_NODE_IDS`, `needs_confirmation()`, `trust()` (Qt-free) |
 | `src/ui/window.py` | `MainWindow` — menus, tabs, toolbar, dock layout |
 | `src/ui/canvas/scene.py` | `NodeScene` — QGraphicsScene, wiring, group/ungroup |
 | `src/ui/canvas/view.py` | `NodeView` — QGraphicsView, zoom, pan, minimap host |
@@ -493,6 +494,17 @@ class ConnectionModel(BaseModel):
 6. Restores `_undoing` to original value.
 7. If a `_sync_callback` is attached (subgraph tab), calls it.
 
+### Workflow Trust Gate (`src/core/workflow_trust.py`)
+
+Workflow files can carry executable code, so a workflow **opened from a file** is checked before it runs. `MainWindow._confirm_workflow_trust()` calls `workflow_trust.needs_confirmation(model, path)`; if the returned report has code, the GUI shows the **"Run code from this workflow?"** dialog (**Trust and Run** / **Cancel**, Cancel is the default) and calls `workflow_trust.trust(path)` when the user accepts.
+
+- `CODE_NODE_IDS` lists the node types that run code or start processes: `python_script`, `houdini_headless`, `maya_headless`, `blender_headless`, `prism_eval`, `prism_monkey_patch`, `deadline_houdini_submit`, `deadline_maya_submit`, `deadline_blender_submit`, `deadline_job_status`. `python_script` nodes are flagged by their embedded `python_code`.
+- Trust is stored per file **content** (SHA-256 of the file bytes, config key `trusted_workflow_hashes`); editing the code makes the file untrusted again.
+- No prompt for workflows built in the current session, workflows the user saved (`_trust_saved_workflow()`), or bundled workflows. Tabs restored after a crash always prompt.
+- The module is Qt-free so it can be unit-tested and reused by headless entry points.
+
+> **Adding a node type that executes code or launches a process?** Add its `node_id` to `CODE_NODE_IDS` in `src/core/workflow_trust.py`; otherwise workflows using it run without the trust prompt.
+
 ---
 
 ## 13. Qt Frontend Architecture
@@ -679,7 +691,7 @@ If only synchronous I/O is available, use `asyncio.to_thread()`.
 
 ### Large Graphs
 
-- `NodeRegistry.load_all_with_extras()` compiles all node classes on startup. 166 nodes adds ~200–400 ms to launch time; this is acceptable.
+- `NodeRegistry.load_all_with_extras()` compiles all node classes on startup. The 169 built-in nodes add ~200–400 ms to launch time; this is acceptable.
 - `WorkflowModel` serialization is O(N nodes + M wires). Large graphs (>500 nodes) may have noticeable save/load times.
 - The `_history` list stores serialized snapshots per undo step. Limit undo history depth if memory is a concern (configurable in `NodeScene`).
 

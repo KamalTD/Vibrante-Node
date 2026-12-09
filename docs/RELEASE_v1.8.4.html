@@ -49,7 +49,10 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <a href="DOCUMENTATION.html">Technical Feature List</a>
   <hr style="border-color:#313244;margin:10px 18px">
   <h2 style="margin-top:8px">Release Notes</h2>
-  <a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+  <a class="nav-release" href="RELEASE_v2.5.3.html">Release Notes v2.5.3</a>
+<a class="nav-release" href="RELEASE_v2.5.2.html">Release Notes v2.5.2</a>
+<a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
+<a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
 <a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
 <a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
 <a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
@@ -184,14 +187,6 @@ blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8;
 <li><strong><code>for_loop</code> users</strong>: If your graph relied on <code>for_loop</code> firing <code>exec_out</code> per iteration, insert a <code>loop_body</code> node between <code>for_loop.exec_out</code> → <code>loop_body.exec_in</code> and connect <code>for_loop.indices</code> → <code>loop_body.items</code>. The <code>loop_body</code> fires <code>exec_out</code> once per item.</li>
 <li>The <code>docs/</code> folder is now required alongside the executable. It is included automatically in the PyInstaller build.</li>
 </ul>
-<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
-  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
-  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
-  <a href="LICENSE.txt">Full licence notice</a>.</p>
-  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
-  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
-  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
-</section>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -206,5 +201,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
 </body>
 </html>
