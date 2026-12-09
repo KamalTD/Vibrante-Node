@@ -22,12 +22,12 @@ VSVersionInfo(
           [
             StringStruct(u'CompanyName',      u'Vibrante-Node'),
             StringStruct(u'FileDescription',  u'Vibrante-Node Pipeline Editor'),
-            StringStruct(u'FileVersion',      u'2.5.3.0'),
+            StringStruct(u'FileVersion',      u'2.5.4.0'),
             StringStruct(u'InternalName',     u'Vibrante-Node'),
             StringStruct(u'LegalCopyright',   u'Copyright (C) 2024-2026 Mahmoud Kamal (KamalTD)'),
             StringStruct(u'OriginalFilename', u'Vibrante-Node.exe'),
             StringStruct(u'ProductName',      u'Vibrante-Node'),
-            StringStruct(u'ProductVersion',   u'2.5.3.0'),
+            StringStruct(u'ProductVersion',   u'2.5.4.0'),
             StringStruct(u'Comments',         u'https://vibrante-node.com'),
           ]
         )

@@ -1,6 +1,6 @@
 # Vibrante-Node — Developer Guide
 
-**Version:** v2.5.3 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Technical Reference](DOCUMENTATION.md)
+**Version:** v2.5.4 | [User Guide](USER_GUIDE.md) | [Node Builder API](NODE_BUILDER_API.md) | [Automation API](AUTOMATION_API.md) | [Technical Reference](DOCUMENTATION.md)
 
 This guide describes the internal architecture of Vibrante-Node: the execution engine, node registry, serialization system, Qt threading model, runtime layer, environment management, and plugin architecture. It is written for contributors, pipeline TDs, and developers who need to understand what happens between a user pressing Run (or an automation script triggering execution) and the last node completing.
 

@@ -9,7 +9,7 @@ The primary interface is the visual canvas — workflows are built by connecting
 1. **Visual Workflow Orchestration** — build graphs on the canvas and run via F5.
 2. **Direct Runtime Orchestration** *(advanced)* — Claude, Codex, or Cursor connects to the MCP server (`vibrante-mcp` console entry point, or `scripts/run_vibrante_mcp.py` from a source checkout) via MCP stdio and uses 14 semantic tools to inspect, plan, and execute Houdini scene operations.
 
-Current release: **v2.5.3**. Install with `pip install vibrante-node` (GUI editor + Houdini plugin) or `pip install vibrante-mcp` (standalone MCP server, no Qt/GUI); from a source checkout use `pip install -e .`. There are no standalone Windows/AppImage/`.deb` downloads for 2.5.x — they return in 2.6.0 on PySide6. The repository ships 169 built-in node definitions in `nodes/` and 200 Houdini plugin nodes in `plugins/houdini/v_nodes_houdini/` (369 in total).
+Current release: **v2.5.4**. Install with `pip install vibrante-node` (GUI editor + Houdini plugin) or `pip install vibrante-mcp` (standalone MCP server, no Qt/GUI); from a source checkout use `pip install -e .`. There are no standalone Windows/AppImage/`.deb` downloads for 2.5.x — they return in 2.6.0 on PySide6. The repository ships 169 built-in node definitions in `nodes/` and 200 Houdini plugin nodes in `plugins/houdini/v_nodes_houdini/` (369 in total).
 
 ---
 

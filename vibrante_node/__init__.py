@@ -1,2 +1,2 @@
 """Vibrante-Node — VFX pipeline visual node editor."""
-__version__ = "2.5.3"
+__version__ = "2.5.4"

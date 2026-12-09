@@ -8,6 +8,22 @@ Full release notes for each version: see `RELEASE_vX.Y.Z.md` / `releases/` direc
 
 ---
 
+## [v2.5.4] — 2026-12-09
+
+**Type:** Patch — Houdini plugin works with `pip install vibrante-node`
+
+### Fixed
+- Houdini plugin launcher accepts a pip install (`VIBRANTE_NODE_APP` = installed `vibrante_node` folder, or `site-packages`) and launches `python -m vibrante_node.app`; v2.5.3 stopped with "Cannot find src/main.py".
+
+### Changed
+- PyPI metadata: Beta status, Python 3.13 classifier, Documentation/Changelog URLs.
+- Documentation, README and website synced with 2.5.x; docs portal `.md` links rewritten, licence footer on the portal index.
+
+### Added
+- `tests/unit/test_houdini_plugin_launcher.py` (8 tests).
+
+---
+
 ## [v2.5.3] — 2026-12-07
 
 **Type:** Patch — security hardening; first PyPI release of the v2.5.2 changes
