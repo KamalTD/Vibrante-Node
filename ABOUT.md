@@ -29,7 +29,7 @@ Nodes are defined as Python classes paired with JSON definition files. The frame
 
 ## History
 
-Vibrante-Node was first released in 2024 under the GitHub username [KamalTD](https://github.com/KamalTD). The project uses semantic versioning. The current release is **v2.5.3** (2026-12-07). Key release milestones:
+Vibrante-Node was first released in 2024 under the GitHub username [KamalTD](https://github.com/KamalTD). The project uses semantic versioning. The current release is **v2.5.4** (2026-12-09). Key release milestones:
 
 | Version | Release Date | Type | Key additions |
 |---|---|---|---|

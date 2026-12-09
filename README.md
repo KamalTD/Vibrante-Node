@@ -95,7 +95,7 @@ The platform focuses on flexibility, extensibility, and developer productivity â
 
 ### From PyPI (recommended)
 
-The current release is **v2.5.3**. PyPI is the only supported install channel for 2.5.x (Windows and Linux):
+The current release is **v2.5.4**. PyPI is the only supported install channel for 2.5.x (Windows and Linux):
 
 ```bash
 pip install vibrante-node          # visual editor (GUI) + Houdini plugin
@@ -327,7 +327,7 @@ python -c "import vibrante_node, os; print(os.path.dirname(vibrante_node.__file_
 
 set `VIBRANTE_NODE_APP` in the Houdini package file `vibrante_node.json` to that folder (the plugin lives under `plugins/houdini/` inside it), install the package in Houdini, then launch from the Vibrante-Node shelf or menu.
 
-> **Requires v2.5.4 or later.** In v2.5.3 the plugin's launcher only understood a source checkout and stops with *"Cannot find src/main.py"* on a pip install; upgrade with `pip install -U vibrante-node`.
+> **Requires v2.5.4 or later.** In v2.5.3 and earlier the plugin's launcher only understood a source checkout and stops with *"Cannot find src/main.py"* on a pip install; upgrade with `pip install -U vibrante-node`.
 
 ### Maya
 
@@ -596,6 +596,7 @@ Pass approver="your_name" to authorize execution.
 
 | Version | Type | Highlights |
 |---|---|---|
+| [v2.5.4](RELEASE_v2.5.4.md) | Patch | Houdini plugin launches the editor from a pip install (`python -m vibrante_node.app`); PyPI metadata: Beta, Python 3.13 |
 | [v2.5.3](RELEASE_v2.5.3.md) | Patch | Workflow trust prompt before running code from workflow files; scripting console `git.commit()` no longer uses a shell; blocking pip-audit CI job; first PyPI release of the v2.5.2 changes |
 | [v2.5.2](RELEASE_v2.5.2.md) | Patch | Houdini plugin ships in the `vibrante-node` package again; licensing decisions recorded; standalone 2.5.0 bundles withdrawn (tagged on GitHub only, not published to PyPI) |
 | [v2.5.1](RELEASE_v2.5.1.md) | Patch | Licensing, packaging and distribution hygiene |

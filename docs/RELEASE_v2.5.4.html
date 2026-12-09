@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Notes v2.5.4 — Vibrante-Node v2.5.4</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+       background: #1e1e2e; color: #cdd6f4; line-height: 1.7; }
+.sidebar { position: fixed; top: 0; left: 0; width: 220px; height: 100vh;
+           background: #181825; overflow-y: auto; padding: 20px 0; z-index: 100; }
+.sidebar h2 { font-size: 13px; color: #6c7086; text-transform: uppercase;
+              letter-spacing: .08em; padding: 0 18px 10px; }
+.sidebar a  { display: block; padding: 6px 18px; color: #a6adc8; text-decoration: none;
+              font-size: 13px; border-left: 3px solid transparent; transition: all .15s; }
+.sidebar a:hover, .sidebar a.active { color: #cba6f7; border-left-color: #cba6f7;
+                                       background: #1e1e2e; }
+.sidebar .nav-release { font-size: 12px; padding: 4px 18px; }
+.content { margin-left: 220px; max-width: 920px; padding: 40px 48px; }
+h1 { font-size: 2em; color: #cba6f7; border-bottom: 2px solid #313244; padding-bottom: 10px; margin: 28px 0 16px; }
+h2 { font-size: 1.45em; color: #89b4fa; margin: 32px 0 12px; }
+h3 { font-size: 1.15em; color: #94e2d5; margin: 22px 0 8px; }
+h4 { font-size: 1em; color: #f5c2e7; margin: 16px 0 6px; }
+p  { margin-bottom: 14px; color: #cdd6f4; }
+a  { color: #89b4fa; }
+ul, ol { margin: 10px 0 14px 22px; }
+li { margin-bottom: 5px; }
+code { background: #313244; color: #f38ba8; padding: 2px 6px; border-radius: 4px; font-size: .88em; font-family: 'Consolas','Courier New',monospace; }
+pre  { background: #181825; border: 1px solid #313244; border-radius: 8px;
+       padding: 18px 20px; overflow-x: auto; margin: 14px 0 20px; }
+pre code { background: none; color: #a6e3a1; padding: 0; font-size: .9em; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0 20px; font-size: .92em; }
+th { background: #313244; color: #cba6f7; padding: 9px 14px; text-align: left; }
+td { border-top: 1px solid #313244; padding: 8px 14px; }
+tr:nth-child(even) td { background: #1e1e2e; }
+hr { border: none; border-top: 1px solid #313244; margin: 28px 0; }
+blockquote { border-left: 4px solid #6c7086; padding-left: 16px; color: #a6adc8; margin: 14px 0; }
+@media (max-width: 700px) { .sidebar { display: none; } .content { margin-left: 0; padding: 24px 18px; } }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <h2>Vibrante-Node</h2>
+  <a href="USER_GUIDE.html">User Guide</a>
+<a href="NODE_BUILDER_API.html">Node Builder API</a>
+<a href="AUTOMATION_API.html">Automation API</a>
+<a href="DEVELOPER.html">Developer Documentation</a>
+<a href="DOCUMENTATION.html">Technical Feature List</a>
+  <hr style="border-color:#313244;margin:10px 18px">
+  <h2 style="margin-top:8px">Release Notes</h2>
+  <a class="nav-release" href="RELEASE_v2.5.4.html">Release Notes v2.5.4</a>
+<a class="nav-release" href="RELEASE_v2.5.3.html">Release Notes v2.5.3</a>
+<a class="nav-release" href="RELEASE_v2.5.2.html">Release Notes v2.5.2</a>
+<a class="nav-release" href="RELEASE_v2.5.1.html">Release Notes v2.5.1</a>
+<a class="nav-release" href="RELEASE_v2.5.0.html">Release Notes v2.5.0</a>
+<a class="nav-release" href="RELEASE_v2.4.0.html">Release Notes v2.4.0</a>
+<a class="nav-release" href="RELEASE_v2.3.0.html">Release Notes v2.3.0</a>
+<a class="nav-release" href="RELEASE_v2.2.1.html">Release Notes v2.2.1</a>
+<a class="nav-release" href="RELEASE_v2.2.0.html">Release Notes v2.2.0</a>
+<a class="nav-release" href="RELEASE_v2.1.1.html">Release Notes v2.1.1</a>
+<a class="nav-release" href="RELEASE_v2.1.0.html">Release Notes v2.1.0</a>
+<a class="nav-release" href="RELEASE_v2.0.0.html">Release Notes v2.0.0</a>
+<a class="nav-release" href="RELEASE_v1.8.5.html">Release Notes v1.8.5</a>
+<a class="nav-release" href="RELEASE_v1.8.4.html">Release Notes v1.8.4</a>
+<a class="nav-release" href="RELEASE_v1.8.3.html">Release Notes v1.8.3</a>
+<a class="nav-release" href="RELEASE_v1.8.2.html">Release Notes v1.8.2</a>
+<a class="nav-release" href="RELEASE_v1.8.1.html">Release Notes v1.8.1</a>
+<a class="nav-release" href="RELEASE_v1.8.0.html">Release Notes v1.8.0</a>
+<a class="nav-release" href="RELEASE_v1.7.0.html">Release Notes v1.7.0</a>
+<a class="nav-release" href="RELEASE_v1.6.1.html">Release Notes v1.6.1</a>
+<a class="nav-release" href="RELEASE_v1.6.0.html">Release Notes v1.6.0</a>
+<a class="nav-release" href="RELEASE_v1.5.0.html">Release Notes v1.5.0</a>
+<a class="nav-release" href="RELEASE_v1.4.0.html">Release Notes v1.4.0</a>
+<a class="nav-release" href="RELEASE_v1.3.0.html">Release Notes v1.3.0</a>
+<a class="nav-release" href="RELEASE_v1.2.0.html">Release Notes v1.2.0</a>
+<a class="nav-release" href="RELEASE_v1.1.5.html">Release Notes v1.1.5</a>
+<a class="nav-release" href="RELEASE_v1.1.0.html">Release Notes v1.1.0</a>
+<a class="nav-release" href="RELEASE_v1.0.5.html">Release Notes v1.0.5</a>
+  <hr style="border-color:#313244;margin:10px 18px">
+  <h2 style="margin-top:8px">On this page</h2>
+  <a href="#vibrante-node-v254-release-notes" style="padding-left:18px">Vibrante-Node v2.5.4 — Release Notes</a>
+<a href="#upgrading" style="padding-left:18px">Upgrading</a>
+<a href="#fixed" style="padding-left:18px">Fixed</a>
+<a href="#houdini-plugin-could-not-launch-the-editor-from-a-pip-install" style="padding-left:32px">Houdini plugin could not launch the editor from a pip install</a>
+<a href="#changed" style="padding-left:18px">Changed</a>
+<a href="#tests" style="padding-left:18px">Tests</a>
+</nav>
+<main class="content">
+<h1 id="vibrante-node-v254-release-notes">Vibrante-Node v2.5.4 — Release Notes</h1>
+<p><strong>Released:</strong> 2026-12-09<br />
+<strong>Type:</strong> Patch — Houdini plugin works with <code>pip install vibrante-node</code>; PyPI metadata update.</p>
+<hr />
+<h2 id="upgrading">Upgrading</h2>
+<pre><code class="language-bash">pip install -U &quot;vibrante-node==2.5.4&quot;        # GUI + Houdini plugin
+pip install -U &quot;vibrante-mcp==2.5.4&quot;         # standalone MCP server
+</code></pre>
+<p>No workflow, node or configuration changes are needed.</p>
+<hr />
+<h2 id="fixed">Fixed</h2>
+<h3 id="houdini-plugin-could-not-launch-the-editor-from-a-pip-install">Houdini plugin could not launch the editor from a pip install</h3>
+<p>Since 2.5.2/2.5.3 the Houdini plugin ships inside the <code>vibrante-node</code> package,<br />
+but its launcher only understood a source checkout: it required<br />
+<code>&lt;VIBRANTE_NODE_APP&gt;/src/main.py</code>. In a pip install <code>src/</code> sits next to the<br />
+<code>vibrante_node</code> package in <code>site-packages</code>, so following the documented setup<br />
+stopped Houdini with <em>"Cannot find src/main.py"</em>.</p>
+<p><code>plugins/houdini/houdini/scripts/python/vibrante_node_houdini.py</code> now:</p>
+<ul>
+<li>accepts both layouts for <code>VIBRANTE_NODE_APP</code>: a source checkout, or the<br />
+  installed <code>vibrante_node</code> package folder; a <code>site-packages</code> folder is<br />
+  resolved to the package inside it;</li>
+<li>launches pip installs with <code>python -m vibrante_node.app</code> (the same entry<br />
+  point as the <code>vibrante-node</code> command) and keeps <code>python src/main.py</code> for<br />
+  checkouts;</li>
+<li>prefers the Python interpreter that owns the install (it already has PyQt5).</li>
+</ul>
+<p>Setup for a pip install:</p>
+<pre><code class="language-bash">python -c &quot;import vibrante_node, os; print(os.path.dirname(vibrante_node.__file__))&quot;
+</code></pre>
+<p>Put the printed folder in <code>VIBRANTE_NODE_APP</code> in the Houdini package file<br />
+<code>vibrante_node.json</code>. The launch path was verified end to end against a real<br />
+PyPI install (the editor starts and registers all 200 Houdini plugin nodes).</p>
+<h2 id="changed">Changed</h2>
+<ul>
+<li>PyPI metadata: development status <strong>Beta</strong>, Python 3.13 classifier, and<br />
+  Documentation / Changelog project URLs.</li>
+<li>Documentation, README and website synced with 2.5.x: pip is the install<br />
+  channel until 2.6.0; 169 built-in + 200 Houdini plugin nodes; 14 MCP tools;<br />
+  Python 3.10–3.13.</li>
+<li>Docs portal: licence footer on the index page; links to <code>.md</code> sources now<br />
+  point to portal pages or GitHub.</li>
+</ul>
+<h2 id="tests">Tests</h2>
+<ul>
+<li><code>tests/unit/test_houdini_plugin_launcher.py</code> — 8 tests (7 fail on the 2.5.3<br />
+  launcher).</li>
+</ul>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var links = document.querySelectorAll('.sidebar a');
+    var headings = document.querySelectorAll('h1,h2,h3');
+    window.addEventListener('scroll', function() {
+        var cur = '';
+        headings.forEach(function(h) { if (h.offsetTop <= window.scrollY + 80) cur = h.id; });
+        links.forEach(function(a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+        });
+    });
+});
+</script>
+<section class="licence-attribution" style="margin-top:40px;padding-top:14px;border-top:1px solid #313244;font-size:.82em;color:#a6adc8">
+  <p>Documentation &amp;copy; 2024&amp;ndash;2026 Mahmoud Kamal (KamalTD), licensed under
+  <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
+  <a href="LICENSE.txt">Full licence notice</a>.</p>
+  <p>Search and syntax highlighting load <a href="https://lunrjs.com/">lunr.js</a> 2.3.9 (MIT)
+  and <a href="https://highlightjs.org/">highlight.js</a> 11.9.0 (BSD-3-Clause) from
+  cdn.jsdelivr.net at view time; neither library is redistributed with these files.</p>
+</section>
+</body>
+</html>

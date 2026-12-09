@@ -1,4 +1,4 @@
-﻿# Vibrante-Node v2.5.3 — Introduction
+﻿# Vibrante-Node v2.5.4 — Introduction
 
 **Vibrante-Node** is a Python node-based visual framework for building modular systems through connected nodes and data flows. It provides an intuitive graph interface where complex logic can be constructed visually by linking nodes together.
 
@@ -274,6 +274,7 @@ Vibrante-Node has a layered architecture. The visual canvas drives the execution
 | **v2.5.0** | 2026-06-13 | 200+ new Houdini AI nodes across 18 intelligence tiers. Semantic scene intent extraction (55 environments). Asset intelligence (catalog, vector search, suitability ranking). Spatial layout engine (clusters, surface placement, wall attachment). Environment construction (shell, structural classification). Lighting & lookdev intelligence. Reality validation (geometry-wins, support rules, floating object detection). 14 MCP tools (added `build_scene_from_assets`, `review_execution`). 1,700+ unit tests. |
 | **v2.5.1** | 2026-12-05 | Licensing and packaging hygiene: `LICENSES/` folder and licence metadata in all three PyPI packages (`vibrante-node-runtime`, `vibrante-node`, `vibrante-mcp`), dependency locks, third-party notices. No functional runtime change. |
 | **v2.5.2** | 2026-12-05 | Tagged on GitHub only — never published to PyPI; its changes ship in 2.5.3. Houdini plugin included in the `vibrante-node` package again. PyQt5-based Windows `.zip`, AppImage and `.deb` withdrawn from the v2.5.0 release (standalone downloads return in 2.6.0 with PySide6). |
+| **v2.5.4** | 2026-12-09 | Houdini plugin launches the editor from a `pip install vibrante-node` (`python -m vibrante_node.app`); PyPI metadata: Beta, Python 3.13. |
 | **v2.5.3** | 2026-12-07 | Security hardening: **"Run code from this workflow?"** confirmation before running code from a workflow opened from a file (trust remembered per file content, SHA-256). Scripting console `git.commit()` no longer goes through a shell. Blocking `pip-audit` CI job. 10,000+ tests. |
 
 ---
@@ -313,6 +314,7 @@ Vibrante-Node has a layered architecture. The visual canvas drives the execution
 
 | Version | Type | File |
 |---|---|---|
+| v2.5.4 | Patch | [RELEASE_v2.5.4.md](../RELEASE_v2.5.4.md) |
 | v2.5.3 | Patch | [RELEASE_v2.5.3.md](../RELEASE_v2.5.3.md) |
 | v2.5.2 | Patch (GitHub tag only) | [RELEASE_v2.5.2.md](../RELEASE_v2.5.2.md) |
 | v2.5.1 | Patch | [RELEASE_v2.5.1.md](../RELEASE_v2.5.1.md) |
@@ -328,4 +330,4 @@ Vibrante-Node has a layered architecture. The visual canvas drives the execution
 
 ---
 
-*Vibrante-Node v2.5.3 — Released 2026-12-07*
+*Vibrante-Node v2.5.4 — Released 2026-12-09*

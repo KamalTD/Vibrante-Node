@@ -1,4 +1,4 @@
-﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.3
+﻿# Custom Nodes SDK / API Reference — Vibrante-Node v2.5.4
 
 This document is the authoritative reference for every class, method, attribute,
 and hook exposed to custom node authors. It covers the full lifecycle from
